@@ -66,6 +66,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
 
   // ---------- Détails de façade, déduits des volumes du relevé (masses bâties « bati »)
   const hasard = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+  const dehors = (x: number, z: number) => estLibre(x, z) && !(x > -23.3 && x < -6.7 && z > 8.2 && z < 17.3);   // pas dans la salle du café
   let graine = 1;
   for (const p of pieces) {
     if (p.k !== 'bati') continue;
@@ -79,20 +80,20 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
     // Quatre faces : seulement celles qui donnent sur un espace libre
     for (const [axe, larg, prof] of [[ex, D, W], [ex.clone().negate(), D, W], [ez, W, D], [ez.clone().negate(), W, D]] as [THREE.Vector3, number, number][]) {
       const n = axe.clone().normalize(); const centreFace = c.clone().addScaledVector(n, prof / 2);
-      if (!estLibre(centreFace.x + n.x * 2, centreFace.z + n.z * 2)) continue;
+      if (!dehors(centreFace.x + n.x * 2, centreFace.z + n.z * 2)) continue;
       const tg = new THREE.Vector3(-n.z, 0, n.x); const ry = Math.atan2(n.x, n.z);
       // Fenêtres alignées sur la texture : centre tous les 3 m, à 1,5 m modulo 3 le long de la façade
       const u0 = centreFace.x * tg.x + centreFace.z * tg.z; const debut = Math.ceil((u0 - larg / 2 - 1.5) / 3) * 3 + 1.5;
       for (let u = debut; u <= u0 + larg / 2 - 1; u += 3) {
         const du = u - u0; const base = centreFace.clone().addScaledVector(tg, du);
-        if (!estLibre(base.x + n.x * 1.2, base.z + n.z * 1.2)) continue;
+        if (!dehors(base.x + n.x * 1.2, base.z + n.z * 1.2)) continue;
         for (let k = 0; k < etages; k++) {
           const y = 3.4 + k * 3.1 + 0.8; const h = hasard(graine++);
           if (k === 0 && h < 0.18) poseurs.tous.ajouter('balcon', base.x, y - 0.12, base.z, ry);
           else if (h < 0.28) poseurs.tous.ajouter('jardiniere', base.x + n.x * 0.12, y - 0.02, base.z + n.z * 0.12, ry);
         }
         const h2 = hasard(graine++);
-        if (h2 < 0.12) poseurs.tous.ajouter('lanterne_murale', base.x, 2.9, base.z, ry);
+        if (h2 < 0.12 && c.y - Hh / 2 < 0.5) poseurs.tous.ajouter('lanterne_murale', base.x, 2.9, base.z, ry);
       }
     }
   }
