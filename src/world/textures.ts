@@ -155,3 +155,10 @@ export const ecorce = () => toile(256, (c, t, r) => {
   for (let i = 0; i < 90; i++) { c.fillStyle = tons[Math.floor(r() * tons.length)]; c.beginPath(); c.ellipse(r() * t, r() * t, 6 + r() * 16, 10 + r() * 30, (r() - 0.5) * 0.5, 0, 6.3); c.fill(); }
   grain(c, t, r, 1500, 0.08);
 }, 53);
+
+/** Toile de jute des sacs de sable : trame serrée, beige sale. */
+export const toileJute = () => { const t = toile(128, (c, t, r) => {
+  c.fillStyle = '#a39676'; c.fillRect(0, 0, t, t);
+  for (let i = 0; i < t; i += 4) { c.fillStyle = `rgba(60,50,30,${0.12 + r() * 0.14})`; c.fillRect(i, 0, 1.5, t); c.fillStyle = `rgba(255,245,215,${0.05 + r() * 0.1})`; c.fillRect(0, i, t, 1.5); }
+  grain(c, t, r, 500, 0.12);
+}, 87); t.repeat.set(6, 3); return t; };

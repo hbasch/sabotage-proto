@@ -60,7 +60,8 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
       geo.computeVertexNormals();
       const tex = toileStore(c1, c2); tex.repeat.set(l.Largeur / 1.0, 1);
       const m = new THREE.Mesh(geo, new THREE.MeshStandardNodeMaterial({ map: tex, side: THREE.DoubleSide, alphaTest: 0.5, roughness: 0.95 })); m.castShadow = true; o.add(m);
-    } else if (l.Objet === 'affiche') {                                    // archive ou texte, une variante par année
+    } else if (l.Objet === 'affiche' || l.Objet === 'cadre') {             // archive ou texte, une variante par année ; « cadre » : sous cadre de bois
+      if (l.Objet === 'cadre') { const c = new THREE.Mesh(new THREE.BoxGeometry(l.Largeur + 0.1, l.Hauteur + 0.1, 0.03), mats.bois_fonce); c.position.set(x, y, z); c.rotation.y = ry; groupe.add(c); }
       afficheur.poser(x + Math.sin(ry) * 0.02, y, z + Math.cos(ry) * 0.02, ry, variantesParAnnee(l.Texte, l.Annees), Math.max(l.Largeur, l.Hauteur), l.Largeur * 1.6);
       continue;
     } else if (l.Objet === 'document') {                                   // archive posée à plat (journal sur le comptoir…)

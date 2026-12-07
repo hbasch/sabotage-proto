@@ -56,3 +56,7 @@ jardiniere_minot,jardiniere,1000,450,0,180,1,,,,
 chambre_table,table_bois,-2730,2195,863,90,1,,,,
 chambre_poste,poste_tsf,-2712,2192,937,90,1,,,,
 comptoir_journal,document,-990,-1420,107,163,1,1941,ARC_JOURNAL_COMPTOIR_1941,0.36,0.49
+cadre_cafe_1,cadre,-1697,-1960,185,0,1,,ARC_A006 ;; ARC_A114 ;; ARC_A114,0.6,0.9
+cadre_cafe_2,cadre,-1697,-1640,185,0,1,,ARC_A015 ;; ARC_A047 ;; ARC_A084,0.6,0.9
+cadre_cafe_3,cadre,-1697,-1090,185,0,1,,ARC_A012 ;; ARC_A101 ;; ARC_A101,0.6,0.9
+cadre_cafe_4,cadre,-1697,-880,185,0,1,,ARC_A017 ;; ARC_A056 ;; ARC_A003,0.6,0.9

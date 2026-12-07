@@ -11,7 +11,7 @@ import { estDevantureDuReleve } from './devantures';
 import { construireImmeubles } from './immeubles';
 import type { Donnees, Lieu } from '../game/donnees';
 import { creerMateriaux } from './materiaux';
-import { ecorce, feuillage, panneau } from './textures';
+import { ecorce, feuillage, panneau, toileJute } from './textures';
 
 interface Piece { k: string; g?: string; m: number[] }
 const q = brut as unknown as { pieces: Piece[]; murs: Mur[]; solChambre: { p: [number, number][]; y: number } };
@@ -57,7 +57,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   const mats = creerMateriaux();
   const boite = new THREE.BoxGeometry(1, 1, 1);
   const parCle = new Map<string, Piece[]>();
-  for (const p of q.pieces) { if (p.k === 'feuillage' || p.k === 'tronc' || estDevantureDuReleve(p)) continue; const c = `${p.k}|${p.g ?? ''}`; (parCle.get(c) ?? parCle.set(c, []).get(c)!).push(p); }
+  for (const p of q.pieces) { if (p.k === 'feuillage' || p.k === 'tronc' || p.k === 'sacs' || estDevantureDuReleve(p)) continue; const c = `${p.k}|${p.g ?? ''}`; (parCle.get(c) ?? parCle.set(c, []).get(c)!).push(p); }
   const parGroupe = new Map<string, THREE.Object3D[]>();
   const m4 = new THREE.Matrix4();
   for (const [cle, pieces] of parCle) {
@@ -67,6 +67,25 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
     mesh.instanceMatrix.needsUpdate = true; mesh.frustumCulled = false; mesh.castShadow = k !== 'vitre'; mesh.receiveShadow = true;
     groupe.add(mesh);
     if (g) (parGroupe.get(g) ?? parGroupe.set(g, []).get(g)!).push(mesh);
+  }
+  // Sacs de sable des contrôles : chaque bloc du relevé devient un muret de sacs empilés en quinconce.
+  {
+    const parG = new Map<string, THREE.BufferGeometry[]>(); let s = 3; const h = () => { const v = Math.sin(s++ * 12.9898) * 43758.5453; return v - Math.floor(v); };
+    const sac = new THREE.SphereGeometry(1, 10, 7); { const p = sac.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, Math.sign(p.getX(i)) * Math.abs(p.getX(i)) ** 0.55, Math.sign(p.getY(i)) * Math.abs(p.getY(i)) ** 0.7, Math.sign(p.getZ(i)) * Math.abs(p.getZ(i)) ** 0.6); sac.computeVertexNormals(); }
+    for (const p of q.pieces) if (p.k === 'sacs') {
+      const m = new THREE.Matrix4().fromArray(p.m); const cols = [0, 1, 2].map(i => new THREE.Vector3().setFromMatrixColumn(m, i));
+      const iH = cols.reduce((a, c, i) => (Math.abs(c.y) > Math.abs(cols[a].y) ? i : a), 0); const hz = cols.filter((_, i) => i !== iH).sort((a, b) => b.length() - a.length());
+      const L = hz[0].length(), E = hz[1].length(), Ht = cols[iH].length(), dir = hz[0].clone().normalize(), nrm = hz[1].clone().normalize();
+      const c = new THREE.Vector3().setFromMatrixPosition(m); const y0 = c.y - Ht / 2, ry = Math.atan2(-dir.z, dir.x);
+      const rangs = Math.max(1, Math.round(Ht / 0.19)), prof = Math.max(1, Math.round(E / 0.34)), l = parG.get(p.g ?? '') ?? parG.set(p.g ?? '', []).get(p.g ?? '')!;
+      for (let r = 0; r < rangs; r++) { const n = Math.max(1, Math.round(L / 0.62)) - (r % 2); for (let i = 0; i < n; i++) for (let k = 0; k < prof; k++) {
+        const t = (i + 0.5) / n - 0.5, e = prof > 1 ? (k + 0.5) / prof - 0.5 : 0;
+        const g = sac.clone(); g.applyMatrix4(new THREE.Matrix4().compose(c.clone().setY(y0 + (r + 0.5) * Ht / rangs).addScaledVector(dir, t * (L - (r % 2) * 0.3)).addScaledVector(nrm, e * E), new THREE.Quaternion().setFromEuler(new THREE.Euler((h() - 0.5) * 0.12, ry + (h() - 0.5) * 0.25, (h() - 0.5) * 0.1)), new THREE.Vector3(0.33 + h() * 0.03, Ht / rangs * 0.62, Math.min(0.2, E / prof * 0.6))));
+        l.push(g);
+      } }
+    }
+    const jute = new THREE.MeshStandardNodeMaterial({ map: toileJute(), roughness: 1 });
+    for (const [g, geos] of parG) { const o = new THREE.Mesh(mergeGeometries(geos, false)!, jute); o.castShadow = o.receiveShadow = true; groupe.add(o); if (g) (parGroupe.get(g) ?? parGroupe.set(g, []).get(g)!).push(o); }
   }
   // La butte : le sol s'arrête au bord, Paris est en contrebas
   const sol = new THREE.Mesh(new THREE.PlaneGeometry(320, 137), mats.sol); sol.rotation.x = -Math.PI / 2; sol.position.set(10, 0, 51.5); sol.receiveShadow = true; groupe.add(sol);

@@ -65,7 +65,7 @@ export function verifier(d: Donnees): string[] {
   }
   // Affiches : chaque nom ARC_… cité (variantes « ;; », faces « | », replis « > ») doit exister
   const cites = (v: string) => v.split(/\s*(?:;;|\||>)\s*/).filter(s => /^ARC_/.test(s));
-  for (const l of d.decor) if (l.Objet === 'affiche') for (const v of cites(l.Texte)) if (!arch.has(v)) err.push(`decor ${l.Name} : Archive inconnue "${v}"`);
+  for (const l of d.decor) if (l.Objet === 'affiche' || l.Objet === 'cadre') for (const v of cites(l.Texte)) if (!arch.has(v)) err.push(`decor ${l.Name} : Archive inconnue "${v}"`);
   for (const l of d.decor) if (l.Objet === 'document' && !arch.has(l.Texte)) err.push(`decor ${l.Name} : Archive inconnue "${l.Texte}"`);
   for (const l of d.lieux) for (const v of cites([l.Etat1939, l.Etat1941, l.Etat1942].join(' ;; '))) if (!arch.has(v)) err.push(`lieux ${l.Name} : Archive inconnue "${v}"`);
   unique(d.devantures.map(v => v.Name), 'devantures');
