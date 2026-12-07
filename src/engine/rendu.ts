@@ -15,7 +15,7 @@ export async function creerRendu(parent: HTMLElement): Promise<Rendu> {
   const renderer = new THREE.WebGPURenderer({ antialias: true });
   await renderer.init();
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.0;
   const canvas = renderer.domElement; parent.append(canvas);
   const scene = new THREE.Scene();
