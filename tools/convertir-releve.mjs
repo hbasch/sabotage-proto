@@ -34,7 +34,9 @@ const pieces = [], murs = [];
 function ajouter(k, coinsUE, { mur = true, g } = {}) {
   const c = coinsUE.map(versThree);
   const centre = mul(c.reduce(add), 1 / 8);
-  const ex = sub(c[4], c[0]), ey = sub(c[2], c[0]), ez = sub(c[1], c[0]);   // arêtes complètes
+  let ex = sub(c[4], c[0]); const ey = sub(c[2], c[0]), ez = sub(c[1], c[0]);   // arêtes complètes
+  // Le passage Unreal vers three.js retourne le repère : on remet la boîte à l'endroit, sinon ses normales pointent vers l'intérieur.
+  if (ex[0] * (ey[1] * ez[2] - ey[2] * ez[1]) - ex[1] * (ey[0] * ez[2] - ey[2] * ez[0]) + ex[2] * (ey[0] * ez[1] - ey[1] * ez[0]) < 0) ex = mul(ex, -1);
   if (len(ex) < 0.02 || len(ey) < 0.02 || len(ez) < 0.02) return;
   const m = [...ex, 0, ...ey, 0, ...ez, 0, ...centre, 1].map(r2);
   pieces.push(g ? { k, g, m } : { k, m });
@@ -51,7 +53,7 @@ src.brushes.forEach((b, i) => {
   z0 = Math.max(z0, 0);
   const c = coins([b.origin[0], b.origin[1], (z0 + z1) / 2], [b.extent[0], b.extent[1], (z1 - z0) / 2]);
   if (i === 60) solChambre = { p: enveloppe(c.map(versThree).map(q => [r2(q[0]), r2(q[2])])), y: r2(z1 / 100) };
-  ajouter('bati', c);
+  ajouter(i >= 57 ? 'chambre' : 'bati', c);
 });
 
 // --- Pièces modulaires et gros immeubles
@@ -67,10 +69,18 @@ for (const b of src.boxes) {
     continue;
   }
   if (/Sandbag/.test(chemin)) { ajouter('sacs', c, { g: b.xform.loc[0] > -2000 ? 'controle41' : 'barrage' }); continue; }
-  if (/StreetLamp/.test(chemin)) { ajouter('reverbere', c); continue; }
+  if (/StreetLamp/.test(chemin)) {                 // l'emprise du relevé englobe la potence : on refait un mât et une lanterne
+    const ctr = mul(c.reduce(add), 1 / 8);
+    ajouter('reverbere', coins([ctr[0], ctr[1], 190], [7, 7, 190]));
+    ajouter('lanterne', coins([ctr[0], ctr[1], 405], [16, 16, 25]), { mur: false });
+    continue;
+  }
   if (/Door/.test(chemin)) { ajouter('porte', c, { mur: false }); continue; }
   if (/hop[Ff]ront|RestaurantFront/.test(chemin)) { ajouter('devanture', c); continue; }
   if (/CanalWall|BalconyBarrier/.test(chemin)) { ajouter('garde', c); continue; }
+  if (/Window/.test(chemin)) { ajouter('fenetre', c); continue; }
+  if (/Roof/.test(chemin)) { ajouter('toit', c); continue; }
+  if (/Gutter/.test(chemin)) { ajouter('gouttiere', c, { mur: false }); continue; }
   ajouter('immeuble', c);
 }
 
@@ -88,13 +98,22 @@ for (const s of src.segments) {
   ajouter(k, c);
 }
 
-// --- Intérieur du Bougnat : le relevé n'en donne que l'emprise. Salle simple avec une porte côté rue.
+// --- Intérieur du Bougnat : le relevé n'en donne que l'emprise. Salle simple avec porte et vitrine côté rue.
 {
-  const X0 = -1700, X1 = -850, Y0 = -2300, Y1 = -700, H = 320, E = 15, PX0 = -1520, PX1 = -1400;  // cm Unreal
-  const mur = (x0, x1, y0, y1, z0 = 0, z1 = H, k = 'cafe') => ajouter(k, coins([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], [(x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2]));
-  mur(X0, X1, Y0 - E, Y0); mur(X0 - E, X0, Y0, Y1); mur(X1, X1 + E, Y0, Y1);
-  mur(X0, PX0, Y1, Y1 + E); mur(PX1, X1, Y1, Y1 + E); mur(PX0, PX1, Y1, Y1 + E, 220, H);   // façade avec porte
-  // vitrine : allège de 90 cm déjà incluse dans les murs pleins pour l'instant
+  const X0 = -1700, X1 = -850, Y0 = -2300, Y1 = -700, H = 320, E = 15;      // cm Unreal
+  const PX0 = -1520, PX1 = -1400;                                            // porte
+  const VX0 = -1340, VX1 = -940;                                             // vitrine
+  const bloc = (k, x0, x1, y0, y1, z0, z1, mur = true) => ajouter(k, coins([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], [(x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2]), { mur });
+  bloc('cafe', X0, X1, Y0 - E, Y0, 0, H); bloc('cafe', X0 - E, X0, Y0 - E, Y1 + E, 0, H); bloc('cafe', X1, X1 + E, Y0 - E, Y1 + E, 0, H);
+  bloc('cafe', X0, PX0, Y1, Y1 + E, 0, H);                                   // façade : à gauche de la porte
+  bloc('devanture', PX0, PX1, Y1, Y1 + E, 225, H, false);                    // linteau de la porte
+  bloc('cafe', PX1, VX0, Y1, Y1 + E, 0, H);                                  // trumeau
+  bloc('devanture', VX0, VX1, Y1, Y1 + E, 0, 85);                            // allège de la vitrine
+  bloc('devanture', VX0, VX1, Y1, Y1 + E, 245, H, false);                    // linteau de la vitrine
+  bloc('vitre', VX0, VX1, Y1 + 5, Y1 + 8, 85, 245);                          // la vitre (bloque le passage)
+  bloc('cafe', VX1, X1, Y1, Y1 + E, 0, H);
+  bloc('plafond', X0 - E, X1 + E, Y0 - E, Y1 + E, H, H + 20, false);
+  bloc('carrelage', X0, X1, Y0, Y1, 0, 2, false);
 }
 
 const sortie = { unite: 'm', repere: 'three (x=Y_ue, y=Z_ue, z=-X_ue)', pieces, murs, solChambre };

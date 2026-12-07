@@ -48,4 +48,9 @@ UTF-8, virgule. La première colonne `Name` est unique : c'est la clé de ligne 
 
 ## État
 
-Couche 1 : la slice se joue de bout en bout, en texte et en volumes gris à la première personne (E pour tout, ZQSD ou WASD pour marcher). Les lieux sans intérieur (Minot, Blum, librairie) se jouent à leur porte. Les scènes `CACHER_41`, `RECUP_42` et `CONTROLE_42` remplacent en texte des mécaniques à venir (cônes de vision, objet porté). Les dialogues sont un premier jet à réécrire.
+- La slice se joue de bout en bout, en 3D à la première personne (E pour tout, ZQSD ou WASD pour marcher) et en texte seul (`#texte`).
+- Première passe graphique : soleil et ombres, ciel, brume, occlusion ambiante, façades à fenêtres, pavés, intérieur du Bougnat. Ambiance par année (1939 franche, 1941 désaturée, 1942 entre les deux) et par moment (matin, journée, soir). Vitres calfeutrées, sacs de sable, ardoise et affiches changent selon l'année.
+- Les textures sont dessinées par le code (`src/world/textures.ts`). Restent à brancher : scans Poly Haven et personnages Rocketbox.
+- Les scènes `CACHER_41`, `RECUP_42` et `CONTROLE_42` remplacent en texte des mécaniques à venir (cônes de vision, objet porté).
+- Les lieux sans intérieur (Minot, Blum, librairie) se jouent à leur porte.
+- Les dialogues sont un premier jet à réécrire.

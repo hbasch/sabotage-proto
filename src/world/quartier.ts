@@ -1,76 +1,150 @@
-// Construit le quartier en volumes gris à partir de quartier.json (issu du relevé) et de lieux.csv.
+// Construit le quartier à partir de quartier.json (issu du relevé) et de lieux.csv, et règle l'ambiance du moment.
 import * as THREE from 'three/webgpu';
+import { mix, normalize, positionLocal, smoothstep, uniform } from 'three/tsl';
 import brut from './quartier.json';
 import type { Mur } from './collision';
 import type { Donnees, Lieu } from '../game/donnees';
+import { creerMateriaux } from './materiaux';
+import { panneau } from './textures';
 
 interface Piece { k: string; g?: string; m: number[] }
 const q = brut as unknown as { pieces: Piece[]; murs: Mur[]; solChambre: { p: [number, number][]; y: number } };
-
-const GRIS: Record<string, number> = {
-  bati: 0x9c9a95, fond: 0x8d8b86, immeuble: 0xa9a7a1, devanture: 0x8f8780, toit: 0x77756f, garde: 0x6f6d68, cafe: 0xb4b0a6,
-  tronc: 0x6b655c, feuillage: 0x86907f, reverbere: 0x55534f, porte: 0x5f6f7c, sacs: 0x9a8f78, meuble: 0x8a7f70,
-};
 
 /** Position three.js (mètres) d'un lieu donné en cm Unreal. */
 export const posLieu = (l: Lieu) => new THREE.Vector3(l.Y / 100, l.Z / 100, -l.X / 100);
 
 export interface Quartier {
   groupe: THREE.Group;
-  /** Murs actifs pour le jour donné (certains groupes n'existent que certaines années). */
   murs(jour: string, ouverts: Set<string>): Mur[];
-  /** Affiche ou cache les groupes selon le jour. */
-  reglerJour(jour: string): void;
+  /** Règle tout ce qui dépend du moment : groupes présents, lumière, ciel, vitres, ardoise, affiches. */
+  reglerMoment(jour: string, phase: string): void;
+  /** À appeler à chaque image : le soleil et le ciel suivent le joueur. */
+  suivre(pos: THREE.Vector3): void;
 }
 
 // Groupes de pièces présents seulement certains jours.
 const PRESENCE: Record<string, string[]> = { controle41: ['1941', '1941b', '1942', 'fin'], barrage: ['1942', 'fin'] };
 const present = (g: string | undefined, jour: string) => !g || !PRESENCE[g] || PRESENCE[g].includes(jour);
+const annee = (jour: string) => (jour === '1939' ? 'Etat1939' : jour.startsWith('1941') ? 'Etat1941' : 'Etat1942') as 'Etat1939' | 'Etat1941' | 'Etat1942';
 
-export function construireQuartier(d: Donnees): Quartier {
+// Ambiances. soleil : [azimut, hauteur] en degrés. La saturation baisse avec les années (photo documentaire).
+interface Ambiance { soleil: [number, number]; couleur: number; force: number; ciel: number; horizon: number; ambiante: number; saturation: number }
+const JOURS: Record<string, { couleur: number; force: number; ciel: number; horizon: number; saturation: number }> = {
+  '1939': { couleur: 0xfff0d2, force: 3.4, ciel: 0x6f9fd6, horizon: 0xdfe6e8, saturation: 1.0 },
+  '1941': { couleur: 0xf3ead9, force: 3.0, ciel: 0x8a9bb0, horizon: 0xd9d9d2, saturation: 0.62 },
+  '1942': { couleur: 0xfdf4e2, force: 3.1, ciel: 0x7fa3cf, horizon: 0xe2e6e2, saturation: 0.78 },
+};
+function ambiance(jour: string, phase: string): Ambiance {
+  const j = JOURS[jour === '1941b' ? '1941' : jour === 'fin' ? '1942' : jour];
+  if (phase === 'retour') return { ...j, soleil: [-70, 14], couleur: 0xffc890, force: j.force * 0.9, horizon: 0xe8cdb0, ambiante: 1.05 };   // soir, avant le couvre-feu
+  if (phase === 'journee' || phase === 'fin') return { ...j, soleil: [25, 58], ambiante: 1.0 };
+  return { ...j, soleil: [110, 30], ambiante: 0.9 };                                                                                    // matin
+}
+
+export function construireQuartier(d: Donnees, saturation: { value: number }): Quartier {
   const groupe = new THREE.Group();
+  const mats = creerMateriaux();
   const boite = new THREE.BoxGeometry(1, 1, 1);
   const parCle = new Map<string, Piece[]>();
-  for (const p of q.pieces) { const c = `${p.k}|${p.g ?? ''}`; (parCle.get(c) ?? parCle.set(c, []).get(c)!).push(p); }
+  for (const p of q.pieces) { if (p.k === 'feuillage' || p.k === 'tronc') continue; const c = `${p.k}|${p.g ?? ''}`; (parCle.get(c) ?? parCle.set(c, []).get(c)!).push(p); }
   const parGroupe = new Map<string, THREE.Object3D[]>();
   const m4 = new THREE.Matrix4();
   for (const [cle, pieces] of parCle) {
     const [k, g] = cle.split('|');
-    const mat = new THREE.MeshLambertMaterial({ color: GRIS[k] ?? 0x999999, side: THREE.DoubleSide });
-    const mesh = new THREE.InstancedMesh(boite, mat, pieces.length);
+    const mesh = new THREE.InstancedMesh(boite, mats.parGenre[k] ?? mats.parGenre.immeuble, pieces.length);
     pieces.forEach((p, i) => mesh.setMatrixAt(i, m4.fromArray(p.m)));
-    mesh.instanceMatrix.needsUpdate = true; mesh.frustumCulled = false;
+    mesh.instanceMatrix.needsUpdate = true; mesh.frustumCulled = false; mesh.castShadow = k !== 'vitre'; mesh.receiveShadow = true;
     groupe.add(mesh);
     if (g) (parGroupe.get(g) ?? parGroupe.set(g, []).get(g)!).push(mesh);
   }
-  // Sol
-  const sol = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshLambertMaterial({ color: 0x7d7b76 }));
-  sol.rotation.x = -Math.PI / 2; groupe.add(sol);
+  const sol = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), mats.sol); sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; groupe.add(sol);
+
+  // Arbres : un tronc et trois masses de feuillage
+  const tronc = new THREE.CylinderGeometry(0.16, 0.22, 4, 8), boule = new THREE.IcosahedronGeometry(1, 1);
+  for (const p of q.pieces) if (p.k === 'tronc') {
+    const x = p.m[12], z = p.m[14];
+    const t = new THREE.Mesh(tronc, mats.parGenre.tronc); t.position.set(x, 2, z); t.castShadow = true; groupe.add(t);
+    [[0, 5.2, 0, 2.3], [1.1, 4.4, 0.6, 1.6], [-0.9, 4.6, -0.8, 1.7]].forEach(([dx, y, dz, r]) => { const f = new THREE.Mesh(boule, mats.parGenre.feuillage); f.position.set(x + dx, y, z + dz); f.scale.setScalar(r); f.castShadow = true; groupe.add(f); });
+  }
 
   // Mobilier du Bougnat, placé par lieux.csv (Type table ou comptoir)
   const mursMeubles: Mur[] = [];
-  const meuble = new THREE.MeshLambertMaterial({ color: GRIS.meuble });
+  const bois = new THREE.MeshStandardNodeMaterial({ color: 0x5a4636, roughness: 0.6 }), marbre = new THREE.MeshStandardNodeMaterial({ color: 0xd9d4c8, roughness: 0.35 }), fonte = new THREE.MeshStandardNodeMaterial({ color: 0x25262a, roughness: 0.5 });
   const carre = (x: number, z: number, dx: number, dz: number): [number, number][] => [[x - dx, z - dz], [x + dx, z - dz], [x + dx, z + dz], [x - dx, z + dz]];
+  const pose = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; groupe.add(o); return o; };
+  const plateau = new THREE.CylinderGeometry(0.42, 0.42, 0.04, 20), pied = new THREE.CylinderGeometry(0.04, 0.04, 0.72, 8), socle = new THREE.CylinderGeometry(0.22, 0.25, 0.04, 12);
+  const assise = new THREE.CylinderGeometry(0.19, 0.19, 0.04, 12), dossier = new THREE.BoxGeometry(0.34, 0.4, 0.03), jambe = new THREE.CylinderGeometry(0.018, 0.018, 0.45, 6);
   for (const l of d.lieux) {
     const p = posLieu(l);
     if (l.Type === 'table') {
-      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.06, 16), meuble); t.position.set(p.x, 0.74, p.z);
-      const pied = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.72, 8), meuble); pied.position.set(p.x, 0.36, p.z);
-      groupe.add(t, pied); mursMeubles.push({ p: carre(p.x, p.z, 0.35, 0.35), y0: 0, y1: 0.77 });
+      pose(plateau, marbre, p.x, 0.75, p.z); pose(pied, fonte, p.x, 0.37, p.z); pose(socle, fonte, p.x, 0.02, p.z);
+      for (const a of [0.5, 3.4]) { const cx = p.x + Math.cos(a) * 0.72, cz = p.z + Math.sin(a) * 0.72; pose(assise, bois, cx, 0.46, cz); pose(jambe, bois, cx, 0.225, cz).scale.set(8, 1, 8); const dz = pose(dossier, bois, cx + Math.cos(a) * 0.18, 0.72, cz + Math.sin(a) * 0.18); dz.rotation.y = -a + Math.PI / 2; }
+      mursMeubles.push({ p: carre(p.x, p.z, 0.35, 0.35), y0: 0, y1: 0.77 });
     } else if (l.Type === 'comptoir') {
-      const c = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.1, 0.6), meuble); c.position.set(p.x, 0.55, p.z - 0.5);
-      groupe.add(c); mursMeubles.push({ p: carre(p.x, p.z - 0.5, 1.6, 0.3), y0: 0, y1: 1.1 });
+      pose(new THREE.BoxGeometry(3.2, 1.06, 0.6), bois, p.x, 0.53, p.z - 0.5);
+      pose(new THREE.BoxGeometry(3.3, 0.05, 0.7), new THREE.MeshStandardNodeMaterial({ color: 0x9aa0a3, roughness: 0.25, metalness: 0.6 }), p.x, 1.085, p.z - 0.5);   // dessus en zinc
+      mursMeubles.push({ p: carre(p.x, p.z - 0.5, 1.6, 0.3), y0: 0, y1: 1.1 });
     }
   }
 
-  // Lumière provisoire (la passe graphique vient plus tard)
-  groupe.add(new THREE.HemisphereLight(0xe6ecf2, 0x8a847a, 2.2));
-  const soleil = new THREE.DirectionalLight(0xfff2dc, 1.6); soleil.position.set(40, 80, 30); groupe.add(soleil);
+  // Panneaux dont le texte change selon l'année : ardoise du café, colonne d'affiches
+  const majPanneaux: ((col: 'Etat1939' | 'Etat1941' | 'Etat1942') => void)[] = [];
+  const ardoise = d.lieux.find(l => l.Name === 'ardoise');
+  if (ardoise) {
+    const p = posLieu(ardoise); const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.9 });
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.25), mat); o.position.set(p.x, 1.75, p.z + 0.02); groupe.add(o);
+    const cadre = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.35, 0.03), bois); cadre.position.set(p.x, 1.75, p.z); groupe.add(cadre);
+    majPanneaux.push(col => { mat.map?.dispose(); mat.map = panneau(ardoise[col].split(' / '), 'ardoise'); mat.needsUpdate = true; });
+  }
+  const affiches = d.lieux.find(l => l.Name === 'affiches');
+  if (affiches) {
+    const p = posLieu(affiches);
+    pose(new THREE.CylinderGeometry(0.75, 0.75, 3.2, 20), new THREE.MeshStandardNodeMaterial({ color: 0x4d5a4a, roughness: 0.8 }), p.x, 1.6, p.z);
+    pose(new THREE.ConeGeometry(0.95, 0.7, 20), new THREE.MeshStandardNodeMaterial({ color: 0x3c463a, roughness: 0.7 }), p.x, 3.55, p.z);
+    const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.95 });
+    for (const a of [0, 2.1, 4.2]) { const o = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.25), mat); o.position.set(p.x + Math.sin(a) * 0.77, 1.7, p.z + Math.cos(a) * 0.77); o.rotation.y = a; groupe.add(o); }
+    mursMeubles.push({ p: carre(p.x, p.z, 0.7, 0.7), y0: 0, y1: 3.2 });
+    majPanneaux.push(col => { mat.map?.dispose(); mat.map = panneau(affiches[col].split(' / '), col === 'Etat1939' ? 'affiche' : 'avis'); mat.needsUpdate = true; });
+  }
 
+  // Lumières
+  const hemi = new THREE.HemisphereLight(0xcfe0f2, 0x8a8172, 1.0); groupe.add(hemi);
+  const soleil = new THREE.DirectionalLight(0xffffff, 3); soleil.castShadow = true;
+  soleil.shadow.mapSize.set(2048, 2048); soleil.shadow.bias = -0.0004; soleil.shadow.normalBias = 0.06;
+  const oc = soleil.shadow.camera; oc.left = oc.bottom = -75; oc.right = oc.top = 75; oc.near = 1; oc.far = 400;
+  groupe.add(soleil, soleil.target);
+  const bougnat = d.lieux.find(l => l.Name === 'bougnat_table3');
+  if (bougnat) { const p = posLieu(bougnat); for (const dz of [-3.5, 3.5]) { const l = new THREE.PointLight(0xffd9a0, 14, 14, 1.6); l.position.set(p.x, 2.7, p.z + dz * 0); l.position.x += dz; groupe.add(l); } }
+  const chambre = d.lieux.find(l => l.Name === 'chambre');
+  if (chambre) { const p = posLieu(chambre); const l = new THREE.PointLight(0xffe2b8, 9, 10, 1.6); l.position.set(p.x, p.y + 2, p.z); groupe.add(l); }
+
+  // Ciel : une grande sphère en dégradé, centrée sur le joueur
+  const cZenith = uniform(new THREE.Color(0x6f9fd6)), cHorizon = uniform(new THREE.Color(0xdfe6e8));
+  const matCiel = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, fog: false, depthWrite: false });
+  matCiel.colorNode = mix(cHorizon, cZenith, smoothstep(0.0, 0.55, normalize(positionLocal).y));
+  const ciel = new THREE.Mesh(new THREE.SphereGeometry(450, 24, 12), matCiel); ciel.renderOrder = -1; groupe.add(ciel);
+  const brume = new THREE.Fog(0xdfe6e8, 25, 260);
+
+  const dirSoleil = new THREE.Vector3(0.3, 0.8, 0.3); let moment = '';
   const tous = [...q.murs, ...mursMeubles];
   return {
     groupe,
     murs: (jour, ouverts) => tous.filter(m => present(m.g, jour) && !(m.g && ouverts.has(m.g))),
-    reglerJour: jour => { for (const [g, objets] of parGroupe) for (const o of objets) o.visible = present(g, jour); },
+    reglerMoment(jour, phase) {
+      if (moment === jour + phase) return; moment = jour + phase;
+      for (const [g, objets] of parGroupe) for (const o of objets) o.visible = present(g, jour);
+      const a = ambiance(jour, phase);
+      const az = a.soleil[0] * Math.PI / 180, h = a.soleil[1] * Math.PI / 180; dirSoleil.set(Math.sin(az) * Math.cos(h), Math.sin(h), Math.cos(az) * Math.cos(h));
+      soleil.color.set(a.couleur); soleil.intensity = a.force; hemi.intensity = a.ambiante; hemi.color.set(a.ciel).lerp(new THREE.Color(0xffffff), 0.55);
+      cZenith.value.set(a.ciel); cHorizon.value.set(a.horizon); brume.color.set(a.horizon);
+      saturation.value = a.saturation; mats.calfeutre.value = jour === '1939' ? 0 : 1;
+      for (const maj of majPanneaux) maj(annee(jour));
+      if (groupe.parent) (groupe.parent as THREE.Scene).fog = brume;
+    },
+    suivre(pos) {
+      ciel.position.copy(pos);
+      soleil.target.position.set(Math.round(pos.x / 4) * 4, 0, Math.round(pos.z / 4) * 4);
+      soleil.position.copy(soleil.target.position).addScaledVector(dirSoleil, 200);
+    },
   };
 }

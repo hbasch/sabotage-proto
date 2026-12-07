@@ -1,0 +1,46 @@
+// Matériaux du quartier. Les textures sont plaquées en coordonnées du monde (mètres) :
+// des volumes de tailles différentes reçoivent ainsi des fenêtres et des pavés à la même échelle.
+import * as THREE from 'three/webgpu';
+import { dot, float, floor, hash, mix, normalWorld, positionWorld, select, smoothstep, step, texture, uniform, vec2, vec3 } from 'three/tsl';
+import * as T from './textures';
+
+export interface Materiaux { parGenre: Record<string, THREE.Material>; sol: THREE.Material; calfeutre: { value: number } }
+
+export function creerMateriaux(): Materiaux {
+  const calfeutre = uniform(0);                              // 0 en 1939, 1 à partir de 1941 : vitres peintes, volets tirés
+  const tEnduit = T.enduit(), tFacade = T.facade(false), tFacadeNuit = T.facade(true), tRdc = T.rezDeChaussee(), tZinc = T.zinc(), tPaves = T.paves(), tCarrelage = T.carrelage();
+
+  // Coordonnée le long d'un mur, quelle que soit son orientation.
+  const tangente = vec2(normalWorld.z.negate(), normalWorld.x);
+  const u = dot(positionWorld.xz, tangente), v = positionWorld.y;
+  const dessus = step(0.6, normalWorld.y);                   // faces tournées vers le ciel
+  const pied = mix(float(0.62), float(1), smoothstep(0, 1.6, v));   // assombrit le bas des murs (fausse occlusion)
+
+  const mat = (couleur: unknown, rugosite = 0.92) => { const m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide }); (m as unknown as { colorNode: unknown }).colorNode = couleur; m.roughness = rugosite; m.metalness = 0; return m; };
+
+  // Façades des masses bâties : rez-de-chaussée, puis étages à fenêtres. Une teinte par maison (tous les 9 m).
+  const maison = floor(u.div(9)).add(floor(positionWorld.x.add(positionWorld.z).div(60)).mul(7.3));
+  const teinte = mix(vec3(1.0, 0.96, 0.86), vec3(0.80, 0.80, 0.80), hash(maison)).mul(mix(float(0.86), float(1.04), hash(maison.add(31))));
+  const uvEtage = vec2(u.div(3), v.sub(3.4).div(3.1).negate());
+  const etage = mix(texture(tFacade, uvEtage), texture(tFacadeNuit, uvEtage), calfeutre);
+  const rdc = texture(tRdc, vec2(u.div(3), v.div(3.4).negate()));
+  const mur = select(v.lessThan(3.4), rdc, etage).rgb.mul(teinte).mul(pied);
+  const toit = texture(tZinc, positionWorld.xz.div(2)).rgb;
+  const facade = mat(mix(mur, toit, dessus));
+
+  const uni = (r: number, g: number, b: number) => texture(tEnduit, vec2(u.div(3), v.div(3))).rgb.mul(vec3(r, g, b)).mul(pied);
+  const plat = (hex: number, rug = 0.9) => new THREE.MeshStandardNodeMaterial({ color: hex, roughness: rug, metalness: 0, side: THREE.DoubleSide });
+  const c = (hex: number) => { const k = new THREE.Color(hex); return vec3(k.r, k.g, k.b); };
+
+  const sol = mat(texture(tPaves, positionWorld.xz.div(2)).rgb.mul(vec3(1.22, 1.14, 1.0)), 0.95);
+  const parGenre: Record<string, THREE.Material> = {
+    bati: facade, fond: facade,
+    immeuble: mat(uni(1.0, 0.97, 0.9)), chambre: mat(uni(0.98, 0.95, 0.88)), cafe: mat(uni(1.0, 0.93, 0.8)),
+    plafond: plat(0xd8d2c2), carrelage: mat(texture(tCarrelage, positionWorld.xz.div(0.8)).rgb, 0.6),
+    toit: mat(texture(tZinc, positionWorld.xz.add(positionWorld.y).div(2)).rgb), gouttiere: plat(0x5c6164), garde: plat(0x8d887c, 0.9), lanterne: mat(mix(c(0xe8e2c8), c(0x26304a), calfeutre), 0.4),
+    fenetre: mat(mix(c(0x46525a), c(0x1c2230), calfeutre), 0.35), vitre: mat(mix(c(0x8fa3a8), c(0x1c2230), calfeutre), 0.2),
+    devanture: plat(0x4d3b30, 0.7), porte: plat(0x3e4a44, 0.7),
+    tronc: plat(0x4a4038), feuillage: plat(0x5f7a4c), reverbere: plat(0x2e3133, 0.5), sacs: plat(0x8d8268),
+  };
+  return { parGenre, sol, calfeutre };
+}

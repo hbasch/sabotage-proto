@@ -17,8 +17,8 @@ blum,lieu,Chez les Blum,-4000,-4300,0,,,
 controle41,lieu,Coin du café,-600,-450,0,Rien,Soldat et sacs de sable,Soldat et sacs de sable
 barrage,lieu,Entrée de la ruelle,-4100,-2850,0,Rien,Rien,Barrage posé
 photo,lieu,Devant le Bougnat,-1460,-250,0,,,
-ardoise,decor,Ardoise du Bougnat,-870,-1500,150,Bien remplie,"Courte, prix en hausse","Presque vide, tickets de rationnement"
-affiches,decor,Affiches et colonne Morris,300,1200,0,Publicités,"Propagande, avis allemands",Avis d’exécution d’otages
+ardoise,decor,Ardoise du Bougnat,-870,-1500,150,"Café 1 F / Vin rouge 1,50 F / Limonade 1 F / Omelette 4 F / Plat du jour 8 F / Charbon, bois, livraisons","Café national 1,50 F / Vin 3 F / Plat du jour 14 F / Charbon : sur inscription","Café national / Plat du jour : tickets exigés / Jours sans alcool : mardi, jeudi, samedi"
+affiches,decor,Affiches et colonne Morris,300,1200,0,GRAND BAL du 14 juillet / place du Tertre / Orchestre musette,AVIS / BEKANNTMACHUNG / Tout Français mis en état d’arrestation sera considéré comme otage,AVIS / Dix otages ont été fusillés / Le commandant militaire en France
 vitres,decor,Vitres,0,0,0,Normales,Calfeutrées,Calfeutrées
 reverberes,decor,Réverbères,850,200,0,Normaux,Peints,Peints
 lumiere,decor,Lumière,0,0,0,Été franc,Été légèrement désaturé,"Printemps, oiseaux"

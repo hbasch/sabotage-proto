@@ -14,10 +14,9 @@ const colonneJour = (jour: string) => (jour === '1939' ? 'Lieu1939' : jour.start
 
 export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
   racine.innerHTML = ''; const cadre = document.createElement('div'); cadre.className = 'jeu3d'; racine.append(cadre);
-  const { renderer, scene, camera, canvas, moteur } = await creerRendu(cadre);
+  const rendu = await creerRendu(cadre); const { renderer, scene, camera, canvas, moteur } = rendu;
   const controles = new Controles(canvas);
-  const quartier = construireQuartier(jeu.d); scene.add(quartier.groupe);
-  scene.background = new THREE.Color(0xc9d2da); scene.fog = new THREE.Fog(0xc9d2da, 30, 220);
+  const quartier = construireQuartier(jeu.d, rendu.saturation); scene.add(quartier.groupe);
   const hud = creerHud(cadre, jeu, moteur);
   const lieu = (n: string) => jeu.d.lieux.find(l => l.Name === n)!;
 
@@ -27,7 +26,20 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
 
   // --- Personnages : une capsule par personnage présent ce jour-là
   const persos = new THREE.Group(); scene.add(persos);
-  const capsule = new THREE.CapsuleGeometry(0.28, 1.1, 4, 10); const matPerso = new THREE.MeshLambertMaterial({ color: 0x4f5560 });
+  // Mannequins simples : un corps, une tête, et une coiffe selon la silhouette (personnages.csv).
+  const gTete = new THREE.SphereGeometry(0.115, 12, 10), gHomme = new THREE.CylinderGeometry(0.2, 0.17, 1.45, 10), gFemme = new THREE.CylinderGeometry(0.15, 0.32, 1.38, 12);
+  const gChapeau = new THREE.CylinderGeometry(0.16, 0.16, 0.07, 12), gCasque = new THREE.SphereGeometry(0.15, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), gCheveux = new THREE.SphereGeometry(0.125, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.6);
+  const peau = new THREE.MeshStandardNodeMaterial({ color: 0xcfa98c, roughness: 0.8 });
+  const tissus = [0x3b3f48, 0x4a4238, 0x2f3a36, 0x55504a, 0x3e3340].map(c => new THREE.MeshStandardNodeMaterial({ color: c, roughness: 0.9 }));
+  const robes = [0x5c6a78, 0x7a5f52, 0x6b6f5a, 0x7d7068].map(c => new THREE.MeshStandardNodeMaterial({ color: c, roughness: 0.9 }));
+  const feldgrau = new THREE.MeshStandardNodeMaterial({ color: 0x5a6156, roughness: 0.85 }), sombre = new THREE.MeshStandardNodeMaterial({ color: 0x2a2623, roughness: 0.8 });
+  function mannequin(silhouette: string, n: number): THREE.Group {
+    const g = new THREE.Group(); const femme = silhouette === 'femme', soldat = silhouette === 'soldat';
+    const corps = new THREE.Mesh(femme ? gFemme : gHomme, soldat ? feldgrau : femme ? robes[n % robes.length] : tissus[n % tissus.length]); corps.position.y = femme ? 0.69 : 0.725;
+    const tete = new THREE.Mesh(gTete, peau); tete.position.y = 1.58;
+    const coiffe = new THREE.Mesh(soldat ? gCasque : femme ? gCheveux : gChapeau, soldat ? feldgrau : sombre); coiffe.position.y = soldat ? 1.6 : femme ? 1.6 : 1.7;
+    g.add(corps, tete, coiffe); g.traverse(o => { o.castShadow = true; }); return g;
+  }
   let persosEtiquettes: { texte: string; pos: THREE.Vector3 }[] = []; let clePersos = '';
   function peupler(jour: string) {
     const cle = jour + JSON.stringify(jeu.flags); if (cle === clePersos) return; clePersos = cle;
@@ -36,8 +48,8 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
       const l = p[col]; if (!l || !evaluer(p.Condition, jeu)) continue;
       const n = parLieu.get(l) ?? 0; parLieu.set(l, n + 1);
       const base = posLieu(lieu(l)); const a = n * 2.1 + 0.6;
-      const m = new THREE.Mesh(capsule, matPerso); m.position.set(base.x + Math.cos(a) * 0.9, base.y + 0.83, base.z + Math.sin(a) * 0.9); persos.add(m);
-      persosEtiquettes.push({ texte: p.Libelle, pos: m.position.clone().setY(base.y + 1.85) });
+      const m = mannequin(p.Silhouette, persos.children.length); m.position.set(base.x + Math.cos(a) * 1.05, base.y, base.z + Math.sin(a) * 1.05); m.rotation.y = -a - Math.PI / 2; persos.add(m);
+      persosEtiquettes.push({ texte: p.Libelle, pos: m.position.clone().setY(base.y + 1.95) });
     }
   }
   const lieuxEtiquettes = jeu.d.lieux.filter(l => l.Type === 'lieu' && !l.Name.startsWith('bougnat_')).map(l => ({ texte: l.Libelle, pos: posLieu(l).setY(l.Z / 100 + 2.6) }));
@@ -55,7 +67,7 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
       if (E) { jeu.recommencer(); ouverts.clear(); dernierFondu = ''; }
     } else {
       const e = v.etape; const cible = lieu(e.Lieu); const pc = posLieu(cible);
-      quartier.reglerJour(e.Jour); peupler(e.Jour);
+      quartier.reglerMoment(e.Jour, e.Phase); peupler(e.Jour);
       // Un fondu ouvre un nouveau moment : le joueur est posé au lieu de l'étape.
       if (v.genre === 'etape' && e.Type === 'fondu' && dernierFondu !== e.Name) { dernierFondu = e.Name; placer(cible, posLieu(lieu('chambre_porte'))); if (e.Jour === '1942') ouverts.delete('barrage'); }
       const enScene = v.genre !== 'etape';
@@ -102,10 +114,10 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
       const d = pos.distanceTo(camera.position); v3.copy(pos).project(camera);
       liste.push({ texte, genre, x: (v3.x + 1) / 2 * w, y: (1 - v3.y) / 2 * h, visible: v2.genre !== 'fin' && d < portee && v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1 && Math.abs(pos.y - camera.position.y) < 6 });
     };
-    for (const p of persosEtiquettes) projeter(p.texte, p.pos, 'perso', 18);
+    for (const p of persosEtiquettes) projeter(p.texte, p.pos, 'perso', 9);
     for (const l of lieuxEtiquettes) projeter(l.texte, l.pos, 'lieu', 28);
     hud.etiqueter(liste);
-    renderer.render(scene, camera);
+    quartier.suivre(pieds); rendu.dessiner();
   }
   renderer.setAnimationLoop(image);
   return { pieds, controles, image };     // exposé pour les tests dans le navigateur
