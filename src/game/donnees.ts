@@ -1,6 +1,8 @@
 // Types et chargement des tables de /data. Les colonnes sont celles des CSV, sans transformation.
 import { lireCsv, type Ligne } from '../engine/csv';
 
+/** Prop venu d'Unreal (data/props.csv) : remplace l'objet procédural du même nom. */
+export interface PropModele { Name: string; Fichier: string; Echelle: string; Rotation: string; DecalageY: string; Centrer: string; Masquer: string; Note?: string }
 export interface Etape { Name: string; Jour: string; Phase: string; Ordre: number; Type: string; Lieu: string; Cible: string; Objectif: string; Condition: string; Effet: string; DureeIndicative: number }
 export interface Replique { Name: string; Scene: string; Noeud: string; Type: string; Locuteur: string; Texte: string; Suivant: string; Condition: string; Effet: string; Archive: string }
 export interface Rumeur { Name: string; Declencheur: string; Jour: string; TexteTable: string; TexteGardienne: string; Poids: number }
@@ -29,9 +31,9 @@ export interface Porte { Name: string; LieuA: string; LieuB: string; LibelleAver
 
 export interface Donnees {
   etapes: Etape[]; dialogues: Replique[]; rumeurs: Rumeur[]; memoire: Souvenir[]; flags: Flag[];
-  lieux: Lieu[]; personnages: Personnage[]; portes: Porte[]; decor: Decor[]; archives: Archive[]; jours: Jour[]; devantures: Devanture[]; immeubles: Immeuble[]; immeublesModeles: ModeleImmeuble[]; textes: Record<string, string>;
+  lieux: Lieu[]; personnages: Personnage[]; portes: Porte[]; decor: Decor[]; archives: Archive[]; jours: Jour[]; devantures: Devanture[]; immeubles: Immeuble[]; immeublesModeles: ModeleImmeuble[]; props: PropModele[]; textes: Record<string, string>;
 }
-export type Sources = Record<'etapes' | 'dialogues' | 'rumeurs' | 'memoire' | 'flags' | 'lieux' | 'personnages' | 'portes' | 'decor' | 'archives' | 'jours' | 'devantures' | 'immeubles' | 'immeublesModeles' | 'textes', string>;
+export type Sources = Record<'etapes' | 'dialogues' | 'rumeurs' | 'memoire' | 'flags' | 'lieux' | 'personnages' | 'portes' | 'decor' | 'archives' | 'jours' | 'devantures' | 'immeubles' | 'immeublesModeles' | 'props' | 'textes', string>;
 
 const nombres = (l: Ligne, cles: string[]) => { const o: Record<string, unknown> = { ...l }; for (const c of cles) o[c] = Number(l[c] || 0); return o; };
 
@@ -50,6 +52,7 @@ export function chargerDonnees(s: Sources): Donnees {
     jours: lireCsv(s.jours) as unknown as Jour[],
     devantures: lireCsv(s.devantures) as unknown as Devanture[],
     immeubles: lireCsv(s.immeubles).map(l => nombres(l, ['X', 'Y', 'Z', 'Lacet']) as unknown as Immeuble),
+    props: lireCsv(s.props) as unknown as PropModele[],
     immeublesModeles: lireCsv(s.immeublesModeles).map(l => nombres(l, ['Largeur', 'Profondeur', 'Hauteur', 'Triangles']) as unknown as ModeleImmeuble),
     textes: Object.fromEntries(lireCsv(s.textes).map(l => [l.Name, l.Texte])),
   };

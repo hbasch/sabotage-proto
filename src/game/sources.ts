@@ -13,6 +13,7 @@ import jours from '../../data/jours.csv?raw';
 import devantures from '../../data/devantures.csv?raw';
 import immeubles from '../../data/immeubles.csv?raw';
 import immeublesModeles from '../../data/immeubles_modeles.csv?raw';
+import props from '../../data/props.csv?raw';
 import textes from '../../data/textes.csv?raw';
 import type { Sources } from './donnees';
-export const sources: Sources = { etapes, dialogues, rumeurs, memoire, flags, lieux, personnages, portes, decor, archives, jours, devantures, immeubles, immeublesModeles, textes };
+export const sources: Sources = { etapes, dialogues, rumeurs, memoire, flags, lieux, personnages, portes, decor, archives, jours, devantures, immeubles, immeublesModeles, props, textes };

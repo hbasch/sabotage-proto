@@ -5,6 +5,7 @@ import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometr
 import brut from './quartier.json';
 import { dansPolygone, type Mur } from './collision';
 import { construireDecor } from './decor';
+import { PROPS, declarerProps, piecesModele } from './modeles';
 import { Afficheur, type Affiche } from './affiches';
 import { estDevantureDeRue } from './devantures';
 import { construireImmeubles } from './immeubles';
@@ -51,6 +52,7 @@ function ambiance(jour: string, phase: string): Ambiance {
 }
 
 export function construireQuartier(d: Donnees, saturation: { value: number }): Quartier {
+  declarerProps(d.props);
   const groupe = new THREE.Group();
   const mats = creerMateriaux();
   const boite = new THREE.BoxGeometry(1, 1, 1);
@@ -141,13 +143,21 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   const affiches = d.lieux.find(l => l.Name === 'affiches');
   if (affiches) {
     const p = posLieu(affiches);
-    pose(new THREE.CylinderGeometry(0.75, 0.75, 3.2, 20), new THREE.MeshStandardNodeMaterial({ color: 0x4d5a4a, roughness: 0.8 }), p.x, 1.6, p.z);
-    pose(new THREE.ConeGeometry(0.95, 0.7, 20), new THREE.MeshStandardNodeMaterial({ color: 0x3c463a, roughness: 0.7 }), p.x, 3.55, p.z);
-    mursMeubles.push({ p: carre(p.x, p.z, 0.7, 0.7), y0: 0, y1: 3.2 });
+    // Colonne d'Unreal si props.csv la donne (fût à 0,41 m de rayon avant l'échelle), sinon colonne simple.
+    const morris = PROPS.get('colonne_morris');
+    const rayon = morris ? 0.41 * (Number(morris.Echelle) || 1) + 0.012 : 0.765, largeur = morris ? 0.8 : 0.95;
+    if (morris) {
+      const g = new THREE.Group(); g.position.set(p.x, 0, p.z); groupe.add(g);
+      piecesModele(morris).then(pieces => { for (const pc of pieces ?? []) { const o = new THREE.Mesh(pc.geo, pc.mat); o.castShadow = o.receiveShadow = true; g.add(o); } });
+    } else {
+      pose(new THREE.CylinderGeometry(0.75, 0.75, 3.2, 20), new THREE.MeshStandardNodeMaterial({ color: 0x4d5a4a, roughness: 0.8 }), p.x, 1.6, p.z);
+      pose(new THREE.ConeGeometry(0.95, 0.7, 20), new THREE.MeshStandardNodeMaterial({ color: 0x3c463a, roughness: 0.7 }), p.x, 3.55, p.z);
+    }
+    mursMeubles.push({ p: carre(p.x, p.z, rayon, rayon), y0: 0, y1: 3.2 });
     // Trois affiches enroulées ; dans lieux.csv, une par face séparée par « | », année par année.
     for (const [k, a] of [Math.PI / 2, Math.PI, -Math.PI / 2].entries()) {          // est (la place), sud, ouest : pas contre le mur
       const face = (v: string) => v.split(/\s*\|\s*/)[k] ?? '';
-      afficheur.enrouler(p.x, 1.75, p.z, 0.765, a, 0.95, { 1939: face(affiches.Etat1939), 1941: face(affiches.Etat1941), 1942: face(affiches.Etat1942) });
+      afficheur.enrouler(p.x, 1.75, p.z, rayon, a, largeur, { 1939: face(affiches.Etat1939), 1941: face(affiches.Etat1941), 1942: face(affiches.Etat1942) });
     }
   }
 

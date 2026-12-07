@@ -3,6 +3,7 @@
 import * as THREE from 'three/webgpu';
 import type { Decor, Donnees } from '../game/donnees';
 import { OBJETS, Poseur, creerMateriauxObjets } from './props';
+import { PROPS } from './modeles';
 import { texteEnseigne, toileStore } from './textures';
 import { textureArchive } from './archives';
 import { ANNEES as ANNEES_AFF, type Afficheur, type Variantes, variantesParAnnee } from './affiches';
@@ -36,7 +37,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
 
   for (const l of d.decor) {
     const { x, y, z, ry } = posDecor(l); const s = l.Echelle || 1;
-    if (OBJETS[l.Objet]) {
+    if (OBJETS[l.Objet] || PROPS.has(l.Objet)) {
       const a = annees(l.Annees);
       if (!a.length) poseurs.tous.ajouter(l.Objet, x, y, z, ry, s); else for (const an of a) poseurs[an]?.ajouter(l.Objet, x, y, z, ry, s);
       if (RAYON[l.Objet] && y < 0.5 && !a.length) bloque(x, z, RAYON[l.Objet]);

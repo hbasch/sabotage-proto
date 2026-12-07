@@ -1,0 +1,152 @@
+{
+ "materiaux": {
+  "mi_Bollard_01_01": {
+   "rugosite": 0.63,
+   "metal": 0.0,
+   "base": "t_Bollard_01_01_bc.jpg",
+   "normale": "t_Bollard_01_01_n.jpg"
+  },
+  "mi_Chest_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_Chest_01_01_bc.jpg",
+   "normale": "t_Chest_01_01_n.jpg",
+   "orm": "t_Chest_01_01_m_orm.jpg"
+  },
+  "mi_ColumnAdvertising_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_ColumnAdvertising_01_01_bc.jpg",
+   "normale": "t_ColumnAdvertising_01_01_n.jpg",
+   "orm": "t_ColumnAdvertising_01_01_m_orm.jpg"
+  },
+  "mi_ColumnAdvertising_01_02_motion": {
+   "role": "affiche",
+   "rugosite": 0.9,
+   "metal": 0,
+   "couleur": "#9d937c"
+  },
+  "mi_ColumnAdvertising_01_03": {
+   "rugosite": 0.08,
+   "metal": 0.0,
+   "transparent": true,
+   "opacite": 0.35,
+   "role": "verre",
+   "couleur": "#9aa3a0"
+  },
+  "mi_LampHanging_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_LampHanging_01_01_bc.jpg",
+   "orm": "t_LampHanging_01_01_m_orm.jpg"
+  },
+  "mi_TrafficLights_01_01": {
+   "rugosite": 0.96,
+   "metal": 0.0,
+   "base": "t_TrafficLights_01_01_bc.jpg",
+   "normale": "t_TrafficLights_01_01_n.jpg"
+  },
+  "mi_StreetLamp_03_01": {
+   "rugosite": 0.65,
+   "metal": 0.0,
+   "base": "t_StreetLamp_03_01_bc.jpg",
+   "normale": "t_StreetLamp_03_01_n.jpg"
+  },
+  "mi_StreetLamp_03_02": {
+   "rugosite": 0.08,
+   "metal": 0.0,
+   "transparent": true,
+   "opacite": 0.55,
+   "role": "verre",
+   "base": "t_StreetLamp_03_02_bc.jpg"
+  },
+  "mi_StreetLamp_03_02_ON": {
+   "rugosite": 0.72,
+   "metal": 0.0,
+   "base": "t_StreetLamp_03_02_bc.jpg",
+   "normale": "t_StreetLamp_03_02_n.jpg",
+   "emissif": "#fecc80",
+   "masque_emissif": "t_StreetLamp_03_02_m_e.jpg"
+  },
+  "mi_Table_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_Table_01_01_bc_t.jpg",
+   "normale": "t_Table_01_01_n.jpg",
+   "orm": "t_Table_01_01_m_orm.jpg"
+  },
+  "mi_WickerChair_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_WickerChair_01_01_bc_t.jpg",
+   "normale": "t_WickerChair_01_01_n.jpg",
+   "orm": "t_WickerChair_01_01_m_orm.jpg"
+  }
+ },
+ "modeles": {
+  "sm_Bollard_01_01": {
+   "chemin": "/Game/Paris/Environment/Bollard_01/sm_Bollard_01_01",
+   "taille_m": [
+    0.38,
+    0.38,
+    0.87
+   ]
+  },
+  "sm_Chest_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Chest_01/sm_Chest_01_01",
+   "taille_m": [
+    1.13,
+    0.78,
+    0.67
+   ]
+  },
+  "sm_ColumnAdvertising_01_01": {
+   "chemin": "/Game/Paris/Environment/ColumnAdvertising_01/sm_ColumnAdvertising_01_01",
+   "taille_m": [
+    1.06,
+    1.07,
+    3.47
+   ]
+  },
+  "sm_LampHanging_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/LampHanging_01/sm_LampHanging_01_01",
+   "taille_m": [
+    0.34,
+    0.34,
+    0.53
+   ]
+  },
+  "sm_StreetLamp_02_01": {
+   "chemin": "/Game/Paris/Environment/StreetLamp_02/sm_StreetLamp_02_01",
+   "taille_m": [
+    0.61,
+    0.61,
+    5.74
+   ]
+  },
+  "sm_StreetLamp_03_01": {
+   "chemin": "/Game/Paris/Environment/StreetLamp_03/sm_StreetLamp_03_01",
+   "taille_m": [
+    0.62,
+    1.36,
+    1.75
+   ]
+  },
+  "sm_Table_01_02": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Table_01/sm_Table_01_02",
+   "taille_m": [
+    0.6,
+    0.6,
+    0.85
+   ]
+  },
+  "sm_WickerChair_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/WickerChair_01/sm_WickerChair_01_01",
+   "taille_m": [
+    0.46,
+    0.48,
+    0.9
+   ]
+  }
+ }
+}

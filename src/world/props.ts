@@ -2,6 +2,7 @@
 // Chaque objet est une liste de parties (géométrie + nom de matériau). Les objets répétés sont dessinés
 // en instances : une seule copie de la géométrie par partie, quel que soit le nombre d'objets posés.
 import * as THREE from 'three/webgpu';
+import { PROPS, piecesModele } from './modeles';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as T from './textures';
 
@@ -181,15 +182,25 @@ export function creerMateriauxObjets(): Record<string, THREE.Material> {
 export class Poseur {
   private poses = new Map<string, THREE.Matrix4[]>();
   ajouter(nom: string, x: number, y: number, z: number, ry = 0, s = 1, sy = s): void {
-    if (!OBJETS[nom]) { console.warn('Objet inconnu', nom); return; }
+    if (!OBJETS[nom] && !PROPS.has(nom)) { console.warn('Objet inconnu', nom); return; }
     const m = new THREE.Matrix4().compose(v3(x, y, z), new THREE.Quaternion().setFromAxisAngle(v3(0, 1, 0), ry), v3(s, sy, s));
     (this.poses.get(nom) ?? this.poses.set(nom, []).get(nom)!).push(m);
   }
   construire(mats: Record<string, THREE.Material>): THREE.Group {
     const g = new THREE.Group(); g.name = 'objets';
-    for (const [nom, liste] of this.poses) for (const p of OBJETS[nom]()) {
-      const im = new THREE.InstancedMesh(p.geo, mats[p.mat] ?? mats.bois, liste.length);
-      liste.forEach((m, i) => im.setMatrixAt(i, m)); im.instanceMatrix.needsUpdate = true; im.castShadow = !p.mat.startsWith('verre'); im.receiveShadow = true; im.frustumCulled = false; g.add(im);
+    const instancier = (geo: THREE.BufferGeometry, mat: THREE.Material, liste: THREE.Matrix4[], ombre: boolean) => {
+      const im = new THREE.InstancedMesh(geo, mat, liste.length);
+      liste.forEach((m, i) => im.setMatrixAt(i, m)); im.instanceMatrix.needsUpdate = true; im.castShadow = ombre; im.receiveShadow = true; im.frustumCulled = false; g.add(im);
+    };
+    const procedural = (nom: string, liste: THREE.Matrix4[]) => { for (const p of OBJETS[nom]?.() ?? []) instancier(p.geo, mats[p.mat] ?? mats.bois, liste, !p.mat.startsWith('verre')); };
+    for (const [nom, liste] of this.poses) {
+      const prop = PROPS.get(nom);
+      if (!prop) { procedural(nom, liste); continue; }
+      // Modèle d'Unreal : arrive un peu après ; s'il manque, l'objet procédural le remplace.
+      piecesModele(prop).then(pieces => {
+        if (!pieces) { procedural(nom, liste); return; }
+        for (const p of pieces) instancier(p.geo, p.mat, liste, p.role !== 'verre');
+      });
     }
     return g;
   }
