@@ -1,0 +1,16 @@
+Name,Type,Titre,Date,Source,Image,Son,Usure,Texte,Note
+ARC_TSF_1939,radio,Le poste de TSF,août 1939,,,,0,,Son à fournir : une chanson de l’été 1939.
+ARC_RADIO_PARIS_1941,radio,Radio-Paris,21 août 1941,,,,0,,Son à fournir : communiqué et musique légère.
+ARC_RADIO_PARIS_1942,radio,Radio-Paris,8 juin 1942,,,,0,,Son à fournir. Ordonnance allemande du 29 mai 1942 : étoile obligatoire à partir du 7 juin.
+ARC_CARNET,carnet,Le carnet de Suzanne,,,,,0.15,,Pas une archive : page manuscrite fabriquée à partir de la réplique.
+ARC_JOURNAL_COMPTOIR_1941,journal,Le journal du soir,21 août 1941,,,,0.3,ATTENTAT AU MÉTRO BARBÈS / Un militaire allemand abattu sur le quai / AVIS / Tout Français arrêté sera considéré comme otage,"À vérifier : l’attentat de Barbès a lieu le 21 août 1941 au matin, l’avis sur les otages est daté du 22 août."
+ARC_PHOTO_1939,photo,Devant le Bougnat,août 1939,,,,0.2,,Photo de groupe des personnages : à produire depuis le jeu.
+ARC_PHOTO_1942,photo,Devant le Bougnat,juin 1942,,,,0.35,,Photo de groupe des personnages : à produire depuis le jeu.
+ARC_AFF_VIN,affiche,Vin des coteaux,1939,,,,0.2,VIN DES COTEAUX / le vin du travailleur / 1 F 20 le litre,Réclame inventée en attendant une vraie affiche.
+ARC_DEFENSE_AFFICHER,avis,Défense d’afficher,,,,,0.5,DÉFENSE D’AFFICHER / Loi du 29 juillet 1881,
+ARC_AFF_BAL_1939,affiche,Grand bal du 14 juillet,juillet 1939,,,,0.25,GRAND BAL / du 14 juillet / place du Tertre / Orchestre musette,
+ARC_AFF_RELEVE,affiche,Ils donnent leur sang,,,,,0.4,ILS DONNENT LEUR SANG / DONNEZ VOTRE TRAVAIL,"À vérifier : affiche de recrutement pour le travail en Allemagne, sans doute 1942. Anachronique en août 1941."
+ARC_AVIS_COUVRE_FEU,avis,Avis : couvre-feu,1941,,,,0.35,AVIS / Couvre-feu à 23 heures / Le Kommandant von Gross-Paris,À vérifier : heure du couvre-feu à Paris en août 1941.
+ARC_AVIS_OTAGES_1941,avis,Avis aux otages,22 août 1941,,,,0.3,AVIS / BEKANNTMACHUNG / Tout Français mis en état d’arrestation sera considéré comme otage,À vérifier : daté du 22 août 1941. Visible le 21 août : un jour d’avance.
+ARC_AVIS_FUSILLES_1942,avis,Avis : otages fusillés,1942,,,,0.45,AVIS / Dix otages ont été fusillés / Le commandant militaire en France,
+ARC_AVIS_INSIGNE_1942,avis,Avis : port de l’insigne,juin 1942,,,,0.2,AVIS / Port de l’insigne obligatoire / à partir du 7 juin,

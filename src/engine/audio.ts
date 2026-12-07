@@ -64,5 +64,42 @@ export class Audio {
     coup(debut, force); coup(debut + 0.22 * 70 / bpm, force * 0.6);       // « poum-poum »
     this.prochainBattement = debut + 60 / bpm;
   }
+  // ---------- Poste de TSF : tout ce qui passe à la radio traverse le même filtre, pour un son uniforme
+  // (bande étroite, petite bosse dans les médiums, saturation douce, souffle et craquements).
+  private radioSrc = ''; private radioArret: (() => void) | null = null; private craq: AudioBuffer | null = null;
+  /** Joue un enregistrement par le poste. '' coupe ; '-' : pas encore d'enregistrement, souffle et voix indistincte. */
+  radio(src: string): void {
+    if (src === this.radioSrc) return; this.radioSrc = src;
+    this.radioArret?.(); this.radioArret = null;
+    const ctx = this.ctx; if (!src || !ctx || !this.bruit) return;
+    const t = ctx.currentTime;
+    const sortie = ctx.createGain(); sortie.gain.setValueAtTime(0, t); sortie.gain.setTargetAtTime(0.9, t, 0.25); sortie.connect(ctx.destination);
+    const bq = (type: BiquadFilterType, f: number, q: number, g = 0) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.gain.value = g; return b; };
+    const sat = ctx.createWaveShaper(); const courbe = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; courbe[i] = Math.tanh(2.2 * x) / Math.tanh(2.2); } sat.curve = courbe;
+    const entree = bq('highpass', 300, 0.7); entree.connect(bq('lowpass', 3300, 0.9)).connect(bq('peaking', 1300, 1, 5)).connect(sat).connect(sortie);
+    const sources: AudioScheduledSourceNode[] = []; let el: HTMLAudioElement | null = null;
+    if (src !== '-') { el = new window.Audio(src); ctx.createMediaElementSource(el).connect(entree); void el.play().catch(() => {}); }
+    else {                                                                    // une voix qu'on ne distingue pas
+      const v = ctx.createBufferSource(); v.buffer = this.bruit; v.loop = true; const f = bq('bandpass', 700, 1.2); const hache = ctx.createGain(); hache.gain.value = 0.5;
+      const lfo = ctx.createOscillator(); lfo.frequency.value = 4.2; const prof = ctx.createGain(); prof.gain.value = 0.5; lfo.connect(prof).connect(hache.gain);
+      const g = ctx.createGain(); g.gain.value = 0.55; v.connect(f).connect(hache).connect(g).connect(entree); v.start(); lfo.start(); sources.push(v, lfo);
+    }
+    const souffle = ctx.createBufferSource(); souffle.buffer = this.craquements(ctx); souffle.loop = true;
+    const gs = ctx.createGain(); gs.gain.value = src === '-' ? 0.3 : 0.1; souffle.connect(gs).connect(entree); souffle.start(); sources.push(souffle);
+    this.radioArret = () => {
+      const t2 = ctx.currentTime; sortie.gain.setTargetAtTime(0, t2, 0.12);
+      for (const s of sources) s.stop(t2 + 0.6); setTimeout(() => { el?.pause(); sortie.disconnect(); }, 700);
+    };
+  }
+  private craquements(ctx: AudioContext): AudioBuffer {
+    if (this.craq) return this.craq;
+    const n = ctx.sampleRate * 3; const b = ctx.createBuffer(1, n, ctx.sampleRate); const d = b.getChannelData(0);
+    let prochain = 0;
+    for (let i = 0; i < n; i++) {
+      d[i] = (Math.random() * 2 - 1) * 0.12;
+      if (i >= prochain) { const fort = 0.4 + Math.random() * 0.6; const long = 20 + Math.random() * 120; for (let k = 0; k < long && i + k < n; k++) d[i + k] += (Math.random() * 2 - 1) * fort * (1 - k / long); prochain = i + ctx.sampleRate * (0.04 + Math.random() * 0.35); }
+    }
+    return (this.craq = b);
+  }
   taire(): void { for (const [cle] of this.murmures) this.murmure(cle, 0, 0); }
 }

@@ -6,6 +6,7 @@ import type { Lieu } from './donnees';
 import { creerRendu } from '../engine/rendu';
 import { Controles } from '../engine/controles';
 import { construireQuartier, posLieu } from '../world/quartier';
+import type { AfficheLisible } from '../world/decor';
 import { HAUTEUR_JOUEUR, murGene, pousser, type Mur } from '../world/collision';
 import { creerHud, type Etiquette } from '../ui/hud';
 import { Audio } from '../engine/audio';
@@ -91,10 +92,32 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
   let tension = 0; let parleurVise = '', viseLacet = 0, viseT = 0;
   let selection = 0; const ouverts = new Set<string>(); const v3 = new THREE.Vector3(); let avant = performance.now();
   hud.onChoix = i => { jeu.agir(i); selection = 0; };
+  // Affiche regardée de près (moins de 2,4 m, devant elle, dans l'axe du regard)
+  const dirVue = new THREE.Vector3();
+  const anneeDe = (jour: string) => (jour === '1939' ? '1939' : jour.startsWith('1941') ? '1941' : '1942');
+  function afficheVisee(jour: string): AfficheLisible | null {
+    const an = anneeDe(jour); camera.getWorldDirection(dirVue); const h = Math.hypot(dirVue.x, dirVue.z) || 1;
+    let meilleure: AfficheLisible | null = null, dMin = 2.4;
+    for (const a of quartier.affiches) {
+      if (a.an !== an) continue;
+      const dx = a.centre.x - pieds.x, dz = a.centre.z - pieds.z, d = Math.hypot(dx, dz);
+      if (d > dMin || Math.abs(a.centre.y - (pieds.y + YEUX)) > 1.6) continue;
+      if (a.normale.x * dx + a.normale.z * dz > 0) continue;                // derrière
+      if ((dx * dirVue.x + dz * dirVue.z) / (d * h) < 0.75) continue;      // pas dans le regard
+      meilleure = a; dMin = d;
+    }
+    return meilleure;
+  }
 
   function image(maintenant: number) {
     const dt = Math.max(0, Math.min(0.1, (maintenant - avant) / 1000)); avant = maintenant;
-    const frappes = controles.lireFrappes(); const enPause = memoire.ouverte || debug.ouvert; const E = !enPause && (frappes.includes('KeyE') || frappes.includes('Enter'));
+    const frappes = controles.lireFrappes();
+    // Une affiche lue dans la rue : le jeu attend, E la referme.
+    if (hud.lecture && !memoire.ouverte && !debug.ouvert) {
+      if (frappes.includes('KeyE') || frappes.includes('Enter')) hud.lire(null);
+      audio.taire(); hud.rendre(jeu.vue(), '', selection, controles.souriePrise); quartier.suivre(pieds); rendu.dessiner(); return;
+    }
+    const enPause = memoire.ouverte || debug.ouvert; const E = !enPause && (frappes.includes('KeyE') || frappes.includes('Enter'));
     if (enPause) { audio.taire(); quartier.suivre(pieds); rendu.dessiner(); return; }
     const v = jeu.vue(); let invite = '';
 
@@ -177,6 +200,10 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
             if (E) { placer(lieu(passage[1])); if (Math.abs(pieds.y - pc.y) < 2) controles.lacet = Math.atan2(pieds.x - pc.x, pieds.z - pc.z); }
           }
         }
+        if (!invite && e.Type !== 'fondu') {                                // affiches qu'on peut lire de près
+          const a = afficheVisee(e.Jour);
+          if (a) { invite = jeu.d.textes.verbe_lire_affiche; if (E) hud.lire(a.archive); }
+        }
       } else if (v.genre === 'replique') { if (E && !enEcoute) jeu.agir(); }
       else {
         const n = v.choix.length;
@@ -195,6 +222,8 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
     if (viseT > 0) { viseT -= dt; controles.lacet += Math.atan2(Math.sin(viseLacet - controles.lacet), Math.cos(viseLacet - controles.lacet)) * Math.min(1, dt * 6); controles.tangage += (0 - controles.tangage) * Math.min(1, dt * 6); }
     const v2 = jeu.vue();
     audio.dire(v2.genre === 'replique' ? v2.replique.Name : '');
+    const doc = v2.genre === 'replique' && v2.replique.Archive ? jeu.d.archives.find(a => a.Name === v2.replique.Archive) : undefined;
+    audio.radio(doc?.Type === 'radio' ? (doc.Son ? `${RACINE}archives/${doc.Son}` : '-') : '');
     hud.rendre(v2, invite, selection, controles.souriePrise);
     // Étiquettes : projetées à l'écran
     const w = canvas.clientWidth, h = canvas.clientHeight; const liste: Etiquette[] = [];

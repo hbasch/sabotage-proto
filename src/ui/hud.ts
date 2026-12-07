@@ -1,6 +1,8 @@
 // Affichage par-dessus la 3D : objectif, invite du bouton E, sous-titres, choix, fondus, étiquettes de nom.
 import './hud.css';
 import type { Jeu, Vue } from '../game/jeu';
+import type { Archive } from '../game/donnees';
+import { creerLecteur } from './lecteur';
 
 export interface Etiquette { texte: string; genre: 'perso' | 'lieu'; x: number; y: number; visible: boolean }
 
@@ -13,6 +15,8 @@ export function creerHud(parent: HTMLElement, jeu: Jeu, moteur: string) {
   const alerte = el('alerte'); const vignette = el('vignette'); const invite = el('invite'), bas = el('bas'), fondu = el('fondu'), viseur = el('viseur'), etiquettes = el('etiquettes');
   const lien = document.createElement('a'); lien.className = 'lien'; lien.href = '#texte'; lien.textContent = t('mode_texte');
   hud.append(vignette, etiquettes, viseur, haut, el('moteur', moteur), invite, alerte, bas, fondu, lien); parent.append(hud);
+  const lecteur = creerLecteur(hud, t); let afficheLue: Archive | null = null;
+  const archive = (n: string) => jeu.d.archives.find(a => a.Name === n);
   let cle = '';
   const pool: HTMLElement[] = [];
 
@@ -20,11 +24,18 @@ export function creerHud(parent: HTMLElement, jeu: Jeu, moteur: string) {
     onChoix: (_i: number) => {},
     /** Met à jour le texte. `inviteTexte` : verbe à afficher près du viseur, ou '' ; `selection` : choix surligné. */
     rendre(v: Vue, inviteTexte: string, selection: number, souris: boolean) {
-      const k = JSON.stringify([v.genre, v.genre !== 'fin' ? v.etape.Name : '', v.genre === 'replique' ? v.replique.Name : '', inviteTexte, selection, souris, jeu.flags.arme_en_main, jeu.flags.papiers_en_main]);
+      const k = JSON.stringify([v.genre, v.genre !== 'fin' ? v.etape.Name : '', v.genre === 'replique' ? v.replique.Name : '', inviteTexte, selection, souris, jeu.flags.arme_en_main, jeu.flags.papiers_en_main, afficheLue?.Name]);
       if (k === cle) return; cle = k;
       invite.style.display = inviteTexte ? '' : 'none';
       invite.replaceChildren(Object.assign(document.createElement('kbd'), { textContent: t('touche') }), inviteTexte);
       bas.replaceChildren();
+      // Archive à lire : une affiche ouverte dans la rue, ou le document d'une réplique (sauf la radio, qui s'écoute)
+      const doc = v.genre === 'replique' && v.replique.Archive ? archive(v.replique.Archive) : undefined;
+      const continuer = `${t('touche')} : ${t('continuer')}`;
+      if (afficheLue) lecteur.montrer(afficheLue, '', `${t('touche')} : ${t('lecteur_fermer')}`);
+      else if (v.genre === 'replique' && doc && doc.Type !== 'radio') { lecteur.montrer(doc, v.texte, continuer); invite.style.display = 'none'; return; }
+      else lecteur.montrer(null);
+      if (afficheLue) { invite.style.display = 'none'; return; }
       if (v.genre === 'fin') { fondu.classList.add('on'); fondu.replaceChildren(t('fin'), Object.assign(document.createElement('small'), { textContent: `${t('touche')} : ${t('recommencer')}` })); date.textContent = objectif.textContent = porte.textContent = ''; return; }
       const e = v.etape; const estFondu = v.genre === 'etape' && e.Type === 'fondu';
       fondu.classList.toggle('on', estFondu);
@@ -43,6 +54,9 @@ export function creerHud(parent: HTMLElement, jeu: Jeu, moteur: string) {
         bas.append(liste, el('aide', `${t('aide_choix')}, ${t('touche')}`));
       } else if (!souris && !estFondu) bas.append(el('aide', t('aide_souris')));
     },
+    /** Ouvre (ou ferme, avec null) une affiche lue dans la rue. */
+    lire(a: Archive | null) { afficheLue = a; cle = ''; },
+    get lecture() { return afficheLue; },
     /** Netteté des sous-titres (0 à 1) et message d'alerte ou d'aide au centre. */
     ambiance(clarte: number, message: string) {
       bas.style.opacity = String(Math.max(0, Math.min(1, clarte)));

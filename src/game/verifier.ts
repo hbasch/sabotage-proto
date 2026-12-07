@@ -46,5 +46,18 @@ export function verifier(d: Donnees): string[] {
   for (const p of d.personnages) for (const l of [p.Lieu1939, p.Lieu1941, p.Lieu1942]) if (l && !lieux.has(l)) err.push(`personnages ${p.Name} : Lieu inconnu "${l}"`);
   for (const p of d.personnages) cond(p.Condition, `personnages ${p.Name}`);
   for (const p of d.portes) for (const l of [p.LieuA, p.LieuB]) if (!lieux.has(l)) err.push(`portes ${p.Name} : Lieu inconnu "${l}"`);
+  // Archives : types connus, liens depuis les dialogues, les affiches du décor et la colonne Morris
+  unique(d.archives.map(a => a.Name), 'archives');
+  const arch = new Map(d.archives.map(a => [a.Name, a]));
+  const typesA = new Set(['radio', 'carnet', 'journal', 'photo', 'affiche', 'avis', 'tract']);
+  for (const a of d.archives) {
+    if (!typesA.has(a.Type)) err.push(`archives ${a.Name} : Type inconnu "${a.Type}"`);
+    if (a.Usure < 0 || a.Usure > 1) err.push(`archives ${a.Name} : Usure hors de 0 à 1`);
+    for (const c of [a.Titre, a.Texte]) if (/—/.test(c)) err.push(`archives ${a.Name} : tiret cadratin`);
+  }
+  for (const r of d.dialogues) if (r.Archive && !arch.has(r.Archive)) err.push(`dialogues ${r.Name} : Archive inconnue "${r.Archive}"`);
+  for (const l of d.decor) if (l.Objet === 'affiche') for (const v of l.Texte.split(' ;; ')) if (/^ARC_/.test(v) && !arch.has(v)) err.push(`decor ${l.Name} : Archive inconnue "${v}"`);
+  for (const l of d.decor) if (l.Objet === 'document' && !arch.has(l.Texte)) err.push(`decor ${l.Name} : Archive inconnue "${l.Texte}"`);
+  for (const l of d.lieux) for (const v of [l.Etat1939, l.Etat1941, l.Etat1942]) if (/^ARC_/.test(v) && !arch.has(v)) err.push(`lieux ${l.Name} : Archive inconnue "${v}"`);
   return err;
 }

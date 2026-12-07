@@ -2,6 +2,7 @@
 // Aucun texte de jeu ici : tout vient de textes.csv, etapes.csv, dialogues.csv, personnages.csv.
 import './texte.css';
 import type { Jeu } from '../game/jeu';
+import { copie, feuille } from '../world/feuilles';
 
 export function monterInterfaceTexte(racine: HTMLElement, jeu: Jeu): void {
   const t = (cle: string) => jeu.d.textes[cle] ?? `[${cle}]`;
@@ -9,7 +10,7 @@ export function monterInterfaceTexte(racine: HTMLElement, jeu: Jeu): void {
   const lieu = (id: string) => jeu.d.lieux.find(l => l.Name === id)?.Libelle ?? id;
   const el = (tag: string, cls = '', txt = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
 
-  let demarre = false, selection = 0, etapeAffichee = '';
+  let demarre = false, selection = 0, etapeAffichee = '', dernierDoc = '';
   racine.innerHTML = '';
   const entete = el('div', 'entete'), objectif = el('div', 'objectif'), porte = el('div', 'porte'), fil = el('div', 'fil');
   const bas = el('div', 'bas'), zone = el('div'); bas.append(zone);
@@ -49,6 +50,10 @@ export function monterInterfaceTexte(racine: HTMLElement, jeu: Jeu): void {
       const r = v.replique; const genre = r.Locuteur === 'note' ? 'note' : r.Type;
       const l = el('div', `ligne ${genre}`); const qui = nom(r.Locuteur);
       if (qui && r.Type !== 'archive') l.append(el('span', 'qui', qui));
+      // Le document d'époque au-dessus de la ligne (une fois par document ; la radio s'écoute, le carnet se lit déjà)
+      const doc = r.Archive ? jeu.d.archives.find(a => a.Name === r.Archive) : undefined;
+      if (doc && doc.Type !== 'radio' && doc.Type !== 'carnet' && doc.Name !== dernierDoc) { const c = copie(feuille(doc)); c.className = 'document'; l.append(c); }
+      if (doc) dernierDoc = doc.Name;
       l.append(document.createTextNode(v.texte)); ajouter(l);
       zone.append(boutonE(t('continuer'), () => agir()));
     } else {

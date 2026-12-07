@@ -5,7 +5,8 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { CHAPEAUX, tablier } from './costumes';
 
 /** Dossier des fichiers lourds : servis à la racine en développement, à côté de jeu/ une fois en ligne. */
-export const RACINE = import.meta.env.DEV ? './' : '../assets-jeu/';
+import { RACINE } from '../engine/racine';
+export { RACINE };
 const loader = new GLTFLoader();
 const modeles = new Map<string, Promise<THREE.Object3D | null>>();
 const clips = new Map<string, Promise<THREE.AnimationClip[]>>();

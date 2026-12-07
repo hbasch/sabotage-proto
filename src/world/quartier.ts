@@ -3,7 +3,8 @@ import * as THREE from 'three/webgpu';
 import { mix, normalize, positionLocal, smoothstep, uniform } from 'three/tsl';
 import brut from './quartier.json';
 import { dansPolygone, type Mur } from './collision';
-import { construireDecor } from './decor';
+import { construireDecor, type AfficheLisible } from './decor';
+import { textureAffiche } from './archives';
 import type { Donnees, Lieu } from '../game/donnees';
 import { creerMateriaux } from './materiaux';
 import { panneau } from './textures';
@@ -23,6 +24,8 @@ export interface Quartier {
   suivre(pos: THREE.Vector3): void;
   /** Saturation propre au jour (1939 franche, 1941 désaturée). */
   saturationJour(): number;
+  /** Affiches qu'on peut lire de près (archives). */
+  affiches: AfficheLisible[];
 }
 
 // Groupes de pièces présents seulement certains jours.
@@ -91,6 +94,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   const mursSol = q.murs.filter(m => m.y0 < 1.2 && m.y1 > 0.4);
   const estLibre = (x: number, z: number) => !mursSol.some(m => { const xs = m.p.map(v => v[0]), zs = m.p.map(v => v[1]); return x >= Math.min(...xs) && x <= Math.max(...xs) && z >= Math.min(...zs) && z <= Math.max(...zs) && dansPolygone(m.p, x, z); });
   const decor = construireDecor(d, q.pieces, estLibre); groupe.add(decor.groupe); mursMeubles.push(...decor.murs);
+  const lisibles: AfficheLisible[] = [...decor.lisibles];
 
   // Panneaux dont le texte change selon l'année : ardoise du café, colonne d'affiches
   const majPanneaux: ((col: 'Etat1939' | 'Etat1941' | 'Etat1942') => void)[] = [];
@@ -106,10 +110,17 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
     const p = posLieu(affiches);
     pose(new THREE.CylinderGeometry(0.75, 0.75, 3.2, 20), new THREE.MeshStandardNodeMaterial({ color: 0x4d5a4a, roughness: 0.8 }), p.x, 1.6, p.z);
     pose(new THREE.ConeGeometry(0.95, 0.7, 20), new THREE.MeshStandardNodeMaterial({ color: 0x3c463a, roughness: 0.7 }), p.x, 3.55, p.z);
-    const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.95 });
-    for (const a of [0, 2.1, 4.2]) { const o = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.25), mat); o.position.set(p.x + Math.sin(a) * 0.77, 1.7, p.z + Math.cos(a) * 0.77); o.rotation.y = a; groupe.add(o); }
+    const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.95, alphaTest: 0.5 });
+    const faces = [0, 2.1, 4.2];
+    for (const a of faces) { const o = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.25), mat); o.position.set(p.x + Math.sin(a) * 0.77, 1.7, p.z + Math.cos(a) * 0.77); o.rotation.y = a; groupe.add(o); }
     mursMeubles.push({ p: carre(p.x, p.z, 0.7, 0.7), y0: 0, y1: 3.2 });
-    majPanneaux.push(col => { mat.map?.dispose(); mat.map = panneau(affiches[col].split(' / '), col === 'Etat1939' ? 'affiche' : 'avis'); mat.needsUpdate = true; });
+    // Une texture par année, gardée : une archive se charge une fois.
+    const parCol = Object.fromEntries((['Etat1939', 'Etat1941', 'Etat1942'] as const).map(col => [col, textureAffiche(d, affiches[col], col === 'Etat1939' ? 'affiche' : 'avis')]));
+    for (const [col, { archive }] of Object.entries(parCol)) if (archive) for (const a of faces) {
+      const normale = new THREE.Vector3(Math.sin(a), 0, Math.cos(a));
+      lisibles.push({ an: col.slice(4), centre: new THREE.Vector3(p.x, 1.7, p.z).addScaledVector(normale, 0.78), normale, archive });
+    }
+    majPanneaux.push(col => { mat.map = parCol[col].tex; mat.needsUpdate = true; });
   }
 
   // Lumières
@@ -133,7 +144,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   const dirSoleil = new THREE.Vector3(0.3, 0.8, 0.3); let moment = ''; let satJour = 1;
   const tous = [...q.murs, ...mursMeubles];
   return {
-    groupe,
+    groupe, affiches: lisibles,
     murs: (jour, ouverts) => tous.filter(m => present(m.g, jour) && !(m.g && ouverts.has(m.g))),
     reglerMoment(jour, phase) {
       if (moment === jour + phase) return; moment = jour + phase;

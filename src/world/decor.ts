@@ -1,9 +1,10 @@
 // Décor : objets posés depuis data/decor.csv, détails de façade générés (balcons, jardinières, lanternes,
 // cheminées) et intérieur du Bougnat. Tout dépend de l'année quand la colonne Annees le dit.
 import * as THREE from 'three/webgpu';
-import type { Decor, Donnees } from '../game/donnees';
+import type { Archive, Decor, Donnees } from '../game/donnees';
 import { OBJETS, Poseur, creerMateriauxObjets } from './props';
-import { texteEnseigne, toileStore, panneau } from './textures';
+import { texteEnseigne, toileStore } from './textures';
+import { textureAffiche, textureArchive } from './archives';
 import { construireCafe } from './cafe';
 import type { Mur } from './collision';
 
@@ -13,11 +14,13 @@ const ANNEES = ['1939', '1941', '1942'];
 const annee = (jour: string) => (jour === '1939' ? '1939' : jour.startsWith('1941') ? '1941' : '1942');
 
 interface Piece { k: string; m: number[] }
+/** Affiche qu'on peut lire de près : centre et normale en mètres three.js, année où elle est collée. */
+export interface AfficheLisible { an: string; centre: THREE.Vector3; normale: THREE.Vector3; archive: Archive }
 
 export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: number, z: number) => boolean) {
   const mats = creerMateriauxObjets();
   const groupe = new THREE.Group(); groupe.name = 'decor';
-  const murs: Mur[] = [];
+  const murs: Mur[] = []; const lisibles: AfficheLisible[] = [];
   const parAnnee: Record<string, THREE.Object3D[]> = { 1939: [], 1941: [], 1942: [] };
   const poseurs: Record<string, Poseur> = { tous: new Poseur(), 1939: new Poseur(), 1941: new Poseur(), 1942: new Poseur() };
   const annees = (a: string) => (a ? a.split('|') : []);
@@ -55,11 +58,17 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
       const variantes = l.Texte.split(' ;; ');
       for (const [i, an] of ANNEES.entries()) {
         if (l.Annees && !annees(l.Annees).includes(an)) continue;
-        const texte = variantes[Math.min(i, variantes.length - 1)];
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(l.Largeur, l.Hauteur), new THREE.MeshStandardNodeMaterial({ map: panneau(texte.split(' / '), an === '1939' ? 'affiche' : 'avis'), roughness: 0.95 }));
+        const { tex, archive } = textureAffiche(d, variantes[Math.min(i, variantes.length - 1)], an === '1939' ? 'affiche' : 'avis');
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(l.Largeur, l.Hauteur), new THREE.MeshStandardNodeMaterial({ map: tex, roughness: 0.95, alphaTest: 0.5 }));
         const p = pivot(x, y, z, ry); m.position.z = 0.02; p.add(m); parAnnee[an].push(p); groupe.add(p);
+        const normale = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry));
+        if (archive) lisibles.push({ an, centre: new THREE.Vector3(x, y, z).addScaledVector(normale, 0.02), normale, archive });
       }
       continue;
+    } else if (l.Objet === 'document') {                                   // archive posée à plat (journal sur le comptoir…)
+      const a = d.archives.find(x => x.Name === l.Texte); if (!a) { console.warn('Archive inconnue', l.Texte); continue; }
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(l.Largeur, l.Hauteur), new THREE.MeshStandardNodeMaterial({ map: textureArchive(a), roughness: 0.9, alphaTest: 0.5 }));
+      m.rotation.x = -Math.PI / 2; m.position.y = 0.004; m.receiveShadow = true; o.add(m);
     } else { console.warn('Objet de décor inconnu', l.Objet); continue; }
     ranger(o, l.Annees);
   }
@@ -105,7 +114,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
   groupe.add(poseurs.tous.construire(mats));
   for (const an of ANNEES) { const g = poseurs[an].construire(mats); parAnnee[an].push(g); groupe.add(g); }
   return {
-    groupe, murs,
+    groupe, murs, lisibles,
     reglerAnnee(jour: string) { const a = annee(jour); for (const an of ANNEES) for (const o of parAnnee[an]) o.visible = false; for (const o of parAnnee[a]) o.visible = true; },
   };
 }

@@ -140,6 +140,20 @@ export const OBJETS: Record<string, () => Partie[]> = {
   pain: () => grouper([{ mat: 'osier', geo: tour([[0, 0], [0.25, 0], [0.32, 0.25], [0.3, 0.26], [0.22, 0.02], [0, 0.02]], 14) }, ...[0, 1, 2, 3].map(i => ({ mat: 'croute', geo: place(new THREE.CapsuleGeometry(0.03, 0.6, 3, 6), -0.08 + i * 0.05, 0.4, 0, 0.2 - i * 0.1, 0, 0.15) }))]),
   linge: () => grouper([{ mat: 'fonte', geo: tige(v3(-2.5, 0, 0), v3(2.5, 0, 0), 0.004, 3) }, ...[-1.8, -0.9, 0.2, 1.3].map((x, i) => ({ mat: i % 2 ? 'drap' : 'drap_blanc', geo: boite(0.55 + (i % 3) * 0.1, 0.7 - (i % 2) * 0.25, 0.01, x, -0.35 + (i % 2) * 0.12, 0) }))]),
   parasol_store: () => [],
+  table_bois: () => grouper([
+    { mat: 'bois', geo: boite(0.8, 0.03, 0.5, 0, 0.725, 0) },
+    ...[[-0.36, -0.21], [0.36, -0.21], [-0.36, 0.21], [0.36, 0.21]].map(([x, z]) => ({ mat: 'bois_fonce', geo: boite(0.04, 0.71, 0.04, x, 0.355, z) })),
+    { mat: 'bois_fonce', geo: boite(0.7, 0.08, 0.02, 0, 0.66, 0.22) },
+  ]),
+  // Poste de TSF « chapelle » : caisse en bois arrondie, toile du haut-parleur, cadran et deux boutons
+  poste_tsf: () => grouper([
+    { mat: 'bois_fonce', geo: boite(0.42, 0.24, 0.22, 0, 0.12, 0) },
+    { mat: 'bois_fonce', geo: place(new THREE.CylinderGeometry(0.21, 0.21, 0.22, 20, 1, false, -Math.PI / 2, Math.PI), 0, 0.24, 0, -Math.PI / 2) },
+    { mat: 'jute', geo: place(new THREE.CircleGeometry(0.13, 20, 0, Math.PI), 0, 0.25, 0.112) },
+    { mat: 'jute', geo: boite(0.26, 0.1, 0.004, 0, 0.2, 0.111) },
+    { mat: 'papier', geo: place(new THREE.CircleGeometry(0.035, 16), 0, 0.075, 0.112) },
+    ...[-0.13, 0.13].map(x => ({ mat: 'bois_clair', geo: place(new THREE.CylinderGeometry(0.022, 0.022, 0.025, 10), x, 0.075, 0.122, Math.PI / 2) })),
+  ]),
 };
 
 /** Matériaux partagés par nom. */

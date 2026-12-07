@@ -40,3 +40,9 @@
 .debug select{width:100%;background:#222;color:#eee;font:11px ui-monospace,monospace}
 .debug .grille{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}.debug p{margin:2px 0;opacity:.85}
 .debug button{margin-top:10px;background:#333;color:#eee;border:1px solid #666;padding:4px 8px;cursor:pointer}
+.hud .lecteur{position:absolute;inset:0;background:rgba(14,12,10,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:3vh 4vw;z-index:3}
+.hud .lecteur .cadre canvas{display:block;max-height:68vh;max-width:min(86vw,900px);width:auto;height:auto;box-shadow:0 12px 40px #000c}
+.hud .lecteur .cartel{font:11px system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#efe8d8;opacity:.7;margin-top:6px}
+.hud .lecteur .legende{font:18px/1.45 Georgia,serif;color:#efe8d8;max-width:min(680px,90vw);text-align:center}
+.hud .lecteur .legende:empty{display:none}
+.hud .lecteur .aide{font-size:12px;opacity:.6;color:#efe8d8}

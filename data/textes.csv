@@ -53,3 +53,6 @@ debug_etapes,Aller à une étape
 debug_flags,Flags
 debug_rumeurs,Rumeurs actives
 debug_recommencer,Recommencer la slice
+verbe_lire_affiche,lire l’affiche
+lecteur_provisoire,fac-similé provisoire
+lecteur_fermer,refermer
