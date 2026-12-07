@@ -56,5 +56,7 @@ export async function creerRendu(parent: HTMLElement): Promise<Rendu> {
     chaine.outputNode = saturation(image.mul(facteur.r), sat).mul(coins).add(grain);
     dessiner = () => chaine.render(); effets = 'occlusion';
   } catch (e) { console.warn('Effets d’image indisponibles, rendu simple.', e); }
-  return { renderer, scene, camera, canvas, moteur: `${webgpu ? 'WebGPU' : 'WebGL2'} · ${effets}`, saturation: sat, dessiner };
+  // Fenêtre repliée (taille nulle) : rien à dessiner, et WebGPU refuse les cibles vides.
+  const dessinerSiVisible = () => { if (canvas.width > 0 && canvas.height > 0) dessiner(); };
+  return { renderer, scene, camera, canvas, moteur: `${webgpu ? 'WebGPU' : 'WebGL2'} · ${effets}`, saturation: sat, dessiner: dessinerSiVisible };
 }
