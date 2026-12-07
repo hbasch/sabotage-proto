@@ -6,7 +6,7 @@ import type { Lieu } from './donnees';
 import { creerRendu } from '../engine/rendu';
 import { Controles } from '../engine/controles';
 import { construireQuartier, posLieu } from '../world/quartier';
-import { HAUTEUR_JOUEUR, murGene, pousser } from '../world/collision';
+import { HAUTEUR_JOUEUR, murGene, pousser, type Mur } from '../world/collision';
 import { creerHud, type Etiquette } from '../ui/hud';
 import { Audio } from '../engine/audio';
 
@@ -45,15 +45,17 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
     g.add(corps, tete, coiffe); g.traverse(o => { o.castShadow = true; }); return g;
   }
   let persosEtiquettes: { texte: string; pos: THREE.Vector3 }[] = []; let clePersos = '';
+  let mursPersos: Mur[] = [];                                             // on ne traverse pas les gens
   let assis: { lieu: string; m: THREE.Group; repos: number }[] = [];      // qui est à quel lieu, pour les regards et les murmures
   function peupler(jour: string) {
     const cle = jour + JSON.stringify(jeu.flags); if (cle === clePersos) return; clePersos = cle;
-    persos.clear(); persosEtiquettes = []; assis = []; const parLieu = new Map<string, number>(); const col = colonneJour(jour);
+    persos.clear(); persosEtiquettes = []; assis = []; mursPersos = []; const parLieu = new Map<string, number>(); const col = colonneJour(jour);
     for (const p of jeu.d.personnages) {
       const l = p[col]; if (!l || !evaluer(p.Condition, jeu)) continue;
       const n = parLieu.get(l) ?? 0; parLieu.set(l, n + 1);
       const base = posLieu(lieu(l)); const a = n * 2.1 + 0.6;
       const m = mannequin(p.Silhouette, persos.children.length); m.position.set(base.x + Math.cos(a) * 1.05, base.y, base.z + Math.sin(a) * 1.05); m.rotation.y = -a - Math.PI / 2; persos.add(m); assis.push({ lieu: l, m, repos: m.rotation.y });
+      const r = 0.22, mx = m.position.x, mz = m.position.z; mursPersos.push({ p: [[mx - r, mz - r], [mx + r, mz - r], [mx + r, mz + r], [mx - r, mz + r]], y0: base.y, y1: base.y + 1.7 });
       persosEtiquettes.push({ texte: p.Libelle, pos: m.position.clone().setY(base.y + 1.95) });
     }
   }
@@ -85,7 +87,7 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
         if (n > 0) {
           const vit = (controles.presse ? 5 : 2.8) * dt / n; const s = Math.sin(controles.lacet), c = Math.cos(controles.lacet);
           const nx = pieds.x + (d * c - a * s) * vit, nz = pieds.z + (-d * s - a * c) * vit;
-          const murs = quartier.murs(e.Jour, ouverts).filter(m => murGene(m, pieds.y));
+          const murs = [...quartier.murs(e.Jour, ouverts), ...mursPersos].filter(m => murGene(m, pieds.y));
           [pieds.x, pieds.z] = pousser(nx, nz, murs);
         }
       }

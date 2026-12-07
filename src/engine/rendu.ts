@@ -3,6 +3,7 @@
 import * as THREE from 'three/webgpu';
 import { mrt, normalView, output, pass, saturation, uniform } from 'three/tsl';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
+import { denoise } from 'three/addons/tsl/display/DenoiseNode.js';
 
 export interface Rendu {
   renderer: THREE.WebGPURenderer; scene: THREE.Scene; camera: THREE.PerspectiveCamera; canvas: HTMLCanvasElement; moteur: string;
@@ -34,7 +35,11 @@ export async function creerRendu(parent: HTMLElement): Promise<Rendu> {
     passe.setMRT(mrt({ output, normal: normalView }));
     const occlusion = ao(passe.getTextureNode('depth'), passe.getTextureNode('normal'), camera);
     occlusion.resolutionScale = 0.5; occlusion.radius.value = 0.6;
-    chaine.outputNode = saturation(passe.getTextureNode('output').mul(occlusion.getTextureNode().r), sat);
+    // L'occlusion brute est granuleuse : on la lisse en respectant les arêtes (profondeur et normales).
+    const lisse = denoise(occlusion.getTextureNode(), passe.getTextureNode('depth'), passe.getTextureNode('normal'), camera);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const image: any = passe.getTextureNode('output'), facteur: any = lisse;     // les types de three ne décrivent pas ces nœuds
+    chaine.outputNode = saturation(image.mul(facteur.r), sat);
     dessiner = () => chaine.render(); effets = 'occlusion';
   } catch (e) { console.warn('Effets d’image indisponibles, rendu simple.', e); }
   return { renderer, scene, camera, canvas, moteur: `${webgpu ? 'WebGPU' : 'WebGL2'} · ${effets}`, saturation: sat, dessiner };
