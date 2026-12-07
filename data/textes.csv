@@ -31,3 +31,7 @@ aide_choix,Flèches haut et bas pour choisir
 porte,Sur elle
 porte_arme,l’arme d’Émile
 porte_papiers,l’enveloppe des Blum
+aide_souris,"Clique dans l’image pour regarder. ZQSD ou WASD pour marcher, Maj pour presser le pas, Échap pour libérer la souris."
+mode_texte,Version texte
+mode_3d,Version 3D
+chargement,Chargement

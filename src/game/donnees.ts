@@ -7,13 +7,14 @@ export interface Rumeur { Name: string; Declencheur: string; Jour: string; Texte
 export interface Souvenir { Name: string; Categorie: string; Texte: string; Condition: string }
 export interface Flag { Name: string; Type: string; Defaut: number; Description: string }
 export interface Lieu { Name: string; Type: string; Libelle: string; X: number; Y: number; Z: number; Etat1939: string; Etat1941: string; Etat1942: string }
-export interface Personnage { Name: string; Libelle: string; Lieu1939: string; Lieu1941: string; Lieu1942: string; Temoin: number; ConeAngle: number; ConePortee: number }
+export interface Personnage { Name: string; Libelle: string; Lieu1939: string; Lieu1941: string; Lieu1942: string; Temoin: number; ConeAngle: number; ConePortee: number; Condition: string }
+export interface Porte { Name: string; LieuA: string; LieuB: string; LibelleAversB: string; LibelleBversA: string }
 
 export interface Donnees {
   etapes: Etape[]; dialogues: Replique[]; rumeurs: Rumeur[]; memoire: Souvenir[]; flags: Flag[];
-  lieux: Lieu[]; personnages: Personnage[]; textes: Record<string, string>;
+  lieux: Lieu[]; personnages: Personnage[]; portes: Porte[]; textes: Record<string, string>;
 }
-export type Sources = Record<'etapes' | 'dialogues' | 'rumeurs' | 'memoire' | 'flags' | 'lieux' | 'personnages' | 'textes', string>;
+export type Sources = Record<'etapes' | 'dialogues' | 'rumeurs' | 'memoire' | 'flags' | 'lieux' | 'personnages' | 'portes' | 'textes', string>;
 
 const nombres = (l: Ligne, cles: string[]) => { const o: Record<string, unknown> = { ...l }; for (const c of cles) o[c] = Number(l[c] || 0); return o; };
 
@@ -26,6 +27,7 @@ export function chargerDonnees(s: Sources): Donnees {
     flags: lireCsv(s.flags).map(l => nombres(l, ['Defaut']) as unknown as Flag),
     lieux: lireCsv(s.lieux).map(l => nombres(l, ['X', 'Y', 'Z']) as unknown as Lieu),
     personnages: lireCsv(s.personnages).map(l => nombres(l, ['Temoin', 'ConeAngle', 'ConePortee']) as unknown as Personnage),
+    portes: lireCsv(s.portes) as unknown as Porte[],
     textes: Object.fromEntries(lireCsv(s.textes).map(l => [l.Name, l.Texte])),
   };
 }

@@ -52,4 +52,4 @@ J42_150,1942,retour,50,parler,blum,BLUM_42_SOIR,Frapper chez les Blum,blum_servi
 J42_160,1942,retour,51,aller,cour,,Rentrer avant le couvre-feu,blum_servi=0,,20
 J42_170,1942,retour,52,parler,cour,GARD_42_SOIR,Bonsoir à la gardienne,,,20
 J42_180,1942,retour,53,aller,chambre,,Monter à la chambre,,,10
-FIN_010,fin,fin,54,photo,photo,PHOTO_FIN,Regarder la photo,,,30
+FIN_010,fin,fin,54,photo,chambre,PHOTO_FIN,Regarder la photo posée sur la table,,,30

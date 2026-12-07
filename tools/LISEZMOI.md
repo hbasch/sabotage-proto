@@ -1,3 +1,5 @@
 # tools
 
-Scripts hors jeu (conversion du relevé Unreal, récupération d'assets). Vide pour l'instant : la conversion de `montmartre_layout.json` arrive avec la couche « volumes gris ».
+Scripts hors jeu.
+
+- `convertir-releve.mjs` : lit `releve/montmartre_layout.json` (export du blockout Unreal, en cm) et écrit `src/world/quartier.json` (volumes et murs, en mètres, repère three.js). L'intérieur du Bougnat y est ajouté : le relevé n'en donne que l'emprise.

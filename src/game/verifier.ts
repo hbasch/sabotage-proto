@@ -43,5 +43,7 @@ export function verifier(d: Donnees): string[] {
   for (const r of d.rumeurs) cond(r.Declencheur, `rumeurs ${r.Name}`);
   for (const m of d.memoire) cond(m.Condition, `memoire ${m.Name}`);
   for (const p of d.personnages) for (const l of [p.Lieu1939, p.Lieu1941, p.Lieu1942]) if (l && !lieux.has(l)) err.push(`personnages ${p.Name} : Lieu inconnu "${l}"`);
+  for (const p of d.personnages) cond(p.Condition, `personnages ${p.Name}`);
+  for (const p of d.portes) for (const l of [p.LieuA, p.LieuB]) if (!lieux.has(l)) err.push(`portes ${p.Name} : Lieu inconnu "${l}"`);
   return err;
 }

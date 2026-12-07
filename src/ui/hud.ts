@@ -1,0 +1,56 @@
+// Affichage par-dessus la 3D : objectif, invite du bouton E, sous-titres, choix, fondus, étiquettes de nom.
+import './hud.css';
+import type { Jeu, Vue } from '../game/jeu';
+
+export interface Etiquette { texte: string; genre: 'perso' | 'lieu'; x: number; y: number; visible: boolean }
+
+export function creerHud(parent: HTMLElement, jeu: Jeu, moteur: string) {
+  const t = (cle: string) => jeu.d.textes[cle] ?? `[${cle}]`;
+  const nom = (id: string) => jeu.d.personnages.find(p => p.Name === id)?.Libelle ?? '';
+  const el = (cls: string, txt = '') => { const e = document.createElement('div'); e.className = cls; e.textContent = txt; return e; };
+  const hud = el('hud');
+  const haut = el('haut'), date = el('date'), objectif = el('objectif'), porte = el('porte'); haut.append(date, objectif, porte);
+  const invite = el('invite'), bas = el('bas'), fondu = el('fondu'), viseur = el('viseur'), etiquettes = el('etiquettes');
+  const lien = document.createElement('a'); lien.className = 'lien'; lien.href = '#texte'; lien.textContent = t('mode_texte');
+  hud.append(etiquettes, viseur, haut, el('moteur', moteur), invite, bas, fondu, lien); parent.append(hud);
+  let cle = '';
+  const pool: HTMLElement[] = [];
+
+  return {
+    onChoix: (_i: number) => {},
+    /** Met à jour le texte. `inviteTexte` : verbe à afficher près du viseur, ou '' ; `selection` : choix surligné. */
+    rendre(v: Vue, inviteTexte: string, selection: number, souris: boolean) {
+      const k = JSON.stringify([v.genre, v.genre !== 'fin' ? v.etape.Name : '', v.genre === 'replique' ? v.replique.Name : '', inviteTexte, selection, souris, jeu.flags.arme_en_main, jeu.flags.papiers_en_main]);
+      if (k === cle) return; cle = k;
+      invite.style.display = inviteTexte ? '' : 'none';
+      invite.replaceChildren(Object.assign(document.createElement('kbd'), { textContent: t('touche') }), inviteTexte);
+      bas.replaceChildren();
+      if (v.genre === 'fin') { fondu.classList.add('on'); fondu.replaceChildren(t('fin'), Object.assign(document.createElement('small'), { textContent: `${t('touche')} : ${t('recommencer')}` })); date.textContent = objectif.textContent = porte.textContent = ''; return; }
+      const e = v.etape; const estFondu = v.genre === 'etape' && e.Type === 'fondu';
+      fondu.classList.toggle('on', estFondu);
+      if (estFondu) fondu.replaceChildren(e.Objectif, Object.assign(document.createElement('small'), { textContent: `${t('touche')} : ${t('continuer')}` }));
+      date.textContent = `${t('jour_' + e.Jour)} · ${t('phase_' + e.Phase)}`;
+      objectif.textContent = estFondu ? '' : e.Objectif;
+      const portes = [jeu.flags.arme_en_main ? t('porte_arme') : '', jeu.flags.papiers_en_main ? t('porte_papiers') : ''].filter(Boolean);
+      porte.textContent = portes.length ? `${t('porte')} : ${portes.join(', ')}` : '';
+      if (v.genre === 'replique') {
+        const r = v.replique; const s = el(`sous-titre ${r.Type}`); const qui = nom(r.Locuteur);
+        if (qui && r.Type !== 'archive') s.append(Object.assign(document.createElement('span'), { className: 'qui', textContent: qui }));
+        s.append(v.texte); bas.append(s, el('aide', `${t('touche')} : ${t('continuer')}`));
+      } else if (v.genre === 'choix') {
+        const liste = el('choix');
+        v.choix.forEach((c, i) => { const d = el(i === selection ? 'sel' : '', c.Texte); d.onclick = () => this.onChoix(i); liste.append(d); });
+        bas.append(liste, el('aide', `${t('aide_choix')}, ${t('touche')}`));
+      } else if (!souris && !estFondu) bas.append(el('aide', t('aide_souris')));
+    },
+    etiqueter(liste: Etiquette[]) {
+      while (pool.length < liste.length) { const e = el('etiquette'); etiquettes.append(e); pool.push(e); }
+      pool.forEach((e, i) => {
+        const l = liste[i];
+        if (!l || !l.visible) { e.style.display = 'none'; return; }
+        e.style.display = ''; e.className = `etiquette ${l.genre}`; if (e.textContent !== l.texte) e.textContent = l.texte;
+        e.style.left = `${l.x}px`; e.style.top = `${l.y}px`;
+      });
+    },
+  };
+}
