@@ -7,7 +7,7 @@ export interface Rumeur { Name: string; Declencheur: string; Jour: string; Texte
 export interface Souvenir { Name: string; Categorie: string; Texte: string; Condition: string }
 export interface Flag { Name: string; Type: string; Defaut: number; Description: string }
 export interface Lieu { Name: string; Type: string; Libelle: string; X: number; Y: number; Z: number; Etat1939: string; Etat1941: string; Etat1942: string }
-export interface Personnage { Name: string; Libelle: string; Lieu1939: string; Lieu1941: string; Lieu1942: string; Temoin: number; ConeAngle: number; ConePortee: number; Condition: string; Silhouette: string }
+export interface Personnage { Name: string; Libelle: string; Lieu1939: string; Lieu1941: string; Lieu1942: string; Temoin: number; ConeAngle: number; ConePortee: number; Condition: string; Silhouette: string; Modele: string }
 export interface Porte { Name: string; LieuA: string; LieuB: string; LibelleAversB: string; LibelleBversA: string }
 
 export interface Donnees {

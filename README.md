@@ -36,7 +36,7 @@ UTF-8, virgule. La première colonne `Name` est unique : c'est la clé de ligne 
 | `memoire.csv` | Name, Categorie, Texte, Condition |
 | `flags.csv` | Name, Type, Defaut, Description |
 | `lieux.csv` | Name, Type, Libelle, X, Y, Z, Etat1939, Etat1941, Etat1942 (cm, repère Unreal du relevé) |
-| `personnages.csv` | Name, Libelle, Lieu1939, Lieu1941, Lieu1942, Temoin, ConeAngle, ConePortee, Condition |
+| `personnages.csv` | Name, Libelle, Lieu1939, Lieu1941, Lieu1942, Temoin, ConeAngle, ConePortee, Condition, Silhouette, Modele |
 | `portes.csv` | Name, LieuA, LieuB, LibelleAversB, LibelleBversA (passage entre deux lieux, par exemple la chambre et la cour) |
 | `textes.csv` | Name, Texte (interface) |
 
@@ -51,7 +51,8 @@ UTF-8, virgule. La première colonne `Name` est unique : c'est la clé de ligne 
 - La slice se joue de bout en bout, en 3D à la première personne (E pour tout, ZQSD ou WASD pour marcher) et en texte seul (`#texte`).
 - Première passe graphique : soleil et ombres, ciel, brume, occlusion ambiante, façades à fenêtres, pavés, intérieur du Bougnat. Ambiance par année (1939 franche, 1941 désaturée, 1942 entre les deux) et par moment (matin, journée, soir). Vitres calfeutrées, sacs de sable, ardoise et affiches changent selon l'année.
 - Écoute au Bougnat : une étape `servir` ou `balayer` dont la scène est de type `ecoute` se joue en temps réel. Près de la table (3,2 m), un geste (E) donne 4,5 s de prétexte, et balayer en marchant l'entretient ; les répliques défilent seules. Sans prétexte, les clients se tournent vers Suzanne, puis la table se tait au bout de 4 s : le reste est perdu, `surprises_ecoute` monte et la rumeur `rumeur_ecoute` naît. Les souvenirs de type bribe ne se débloquent que si la réplique a été entendue (`entendu:NOM`).
-- Les textures sont dessinées par le code (`src/world/textures.ts`). Restent à brancher : scans Poly Haven et personnages Rocketbox.
+- Personnages Microsoft Rocketbox (`assets-jeu/personnages/`, choisis dans la colonne `Modele` de `personnages.csv`) : debout, assis aux tables, gestes quand ils parlent, tête tournée vers Suzanne quand elle écoute plantée là. Voir `tools/personnages/LISEZMOI.md`.
+- Les textures du décor sont dessinées par le code (`src/world/textures.ts`). Reste à brancher : scans Poly Haven.
 - Les scènes `CACHER_41`, `RECUP_42` et `CONTROLE_42` remplacent en texte des mécaniques à venir (cônes de vision, objet porté).
 - Les lieux sans intérieur (Minot, Blum, librairie) se jouent à leur porte.
 - Les dialogues sont un premier jet à réécrire.

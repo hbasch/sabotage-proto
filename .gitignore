@@ -1,3 +1,5 @@
 node_modules
 dist
 
+tools/personnages/source
+tools/personnages/tex

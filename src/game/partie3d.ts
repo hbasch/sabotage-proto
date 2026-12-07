@@ -9,6 +9,7 @@ import { construireQuartier, posLieu } from '../world/quartier';
 import { HAUTEUR_JOUEUR, murGene, pousser, type Mur } from '../world/collision';
 import { creerHud, type Etiquette } from '../ui/hud';
 import { Audio } from '../engine/audio';
+import { creerActeur, type Acteur } from '../world/personnages';
 
 // Écoute : rayon où l'on entend une table, secondes de prétexte données par un geste, secondes avant que la table se taise.
 const RAYON_ECOUTE = 3.2, PRETEXTE = 4.5, PATIENCE = 4;
@@ -46,17 +47,26 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
   }
   let persosEtiquettes: { texte: string; pos: THREE.Vector3 }[] = []; let clePersos = '';
   let mursPersos: Mur[] = [];                                             // on ne traverse pas les gens
-  let assis: { lieu: string; m: THREE.Group; repos: number }[] = [];      // qui est à quel lieu, pour les regards et les murmures
+  let assis: { lieu: string; m: THREE.Object3D; repos: number }[] = [];      // qui est à quel lieu, pour les regards et les murmures
+  let acteurs: { nom: string; acteur: Acteur }[] = [];
   function peupler(jour: string) {
     const cle = jour + JSON.stringify(jeu.flags); if (cle === clePersos) return; clePersos = cle;
-    persos.clear(); persosEtiquettes = []; assis = []; mursPersos = []; const parLieu = new Map<string, number>(); const col = colonneJour(jour);
+    persos.clear(); persosEtiquettes = []; assis = []; mursPersos = []; acteurs = [];
+    const parLieu = new Map<string, number>(); const col = colonneJour(jour);
     for (const p of jeu.d.personnages) {
       const l = p[col]; if (!l || !evaluer(p.Condition, jeu)) continue;
       const n = parLieu.get(l) ?? 0; parLieu.set(l, n + 1);
-      const base = posLieu(lieu(l)); const a = n * 2.1 + 0.6;
-      const m = mannequin(p.Silhouette, persos.children.length); m.position.set(base.x + Math.cos(a) * 1.05, base.y, base.z + Math.sin(a) * 1.05); m.rotation.y = -a - Math.PI / 2; persos.add(m); assis.push({ lieu: l, m, repos: m.rotation.y });
-      const r = 0.22, mx = m.position.x, mz = m.position.z; mursPersos.push({ p: [[mx - r, mz - r], [mx + r, mz - r], [mx + r, mz + r], [mx - r, mz + r]], y0: base.y, y1: base.y + 1.7 });
-      persosEtiquettes.push({ texte: p.Libelle, pos: m.position.clone().setY(base.y + 1.95) });
+      const L = lieu(l); const base = posLieu(L);
+      // Aux tables : sur les deux chaises (mêmes angles que le mobilier), puis debout autour. Ailleurs : en cercle.
+      const surChaise = L.Type === 'table' && n < 2;
+      const a = surChaise ? [0.5, 3.4][n] : n * 2.1 + 0.6; const r = surChaise ? 0.72 : L.Type === 'table' ? 1.15 : 1.05;
+      const x = base.x + Math.cos(a) * r, z = base.z + Math.sin(a) * r;
+      const acteur = creerActeur(p.Modele, p.Silhouette, surChaise ? 'assis' : 'debout', (n * 0.37) % 1, () => mannequin(p.Silhouette, persos.children.length));
+      const g = acteur.groupe; g.position.set(x, base.y, z);
+      g.rotation.y = Math.atan2(base.x - x, base.z - z);                  // face au centre du lieu
+      persos.add(g); acteurs.push({ nom: p.Name, acteur }); assis.push({ lieu: l, m: g, repos: g.rotation.y });
+      const rr = 0.22; mursPersos.push({ p: [[x - rr, z - rr], [x + rr, z - rr], [x + rr, z + rr], [x - rr, z + rr]], y0: base.y, y1: base.y + 1.7 });
+      persosEtiquettes.push({ texte: p.Libelle, pos: new THREE.Vector3(x, base.y + (surChaise ? 1.6 : 2.0), z) });
     }
   }
   const lieuxEtiquettes = jeu.d.lieux.filter(l => l.Type === 'lieu' && !l.Name.startsWith('bougnat_')).map(l => ({ texte: l.Libelle, pos: posLieu(l).setY(l.Z / 100 + 2.6) }));
@@ -108,7 +118,12 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
         if (ecoute.t > 1.0 + v.texte.length * 0.045) jeu.agir();
       } else { ecoute.ligne = ''; ecoute.clarte = 1; }
       // Les clients de la table se tournent vers Suzanne quand elle est plantée là.
-      for (const a of assis) { const but = regardee && a.lieu === e.Lieu ? Math.atan2(pieds.x - a.m.position.x, pieds.z - a.m.position.z) : a.repos; a.m.rotation.y += Math.atan2(Math.sin(but - a.m.rotation.y), Math.cos(but - a.m.rotation.y)) * Math.min(1, dt * 5); }
+      const parleur = v.genre === 'replique' ? v.replique.Locuteur : '';
+      for (const [k, a] of assis.entries()) {
+        const versSuzanne = Math.atan2(pieds.x - a.m.position.x, pieds.z - a.m.position.z);
+        acteurs[k]?.acteur.maj(dt, regardee && a.lieu === e.Lieu ? versSuzanne : null);
+        acteurs[k]?.acteur.parler(acteurs[k].nom === parleur);
+      }
       // Murmures : chaque table occupée bruisse ; celle qu'on écoute passe devant, les autres s'effacent.
       for (const l of new Set(assis.map(a => a.lieu))) {
         const pl = posLieu(lieu(l)); const dl = Math.abs(pieds.y - pl.y) < 2 ? Math.hypot(pieds.x - pl.x, pieds.z - pl.z) : 99; const base = Math.max(0, 1 - dl / 9) * 0.35;
@@ -153,5 +168,5 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
   }
   renderer.setAnimationLoop(image);
   // Exposé pour les tests dans le navigateur. boucle(false) arrête la boucle d'images : le test appelle alors image() lui-même.
-  return { pieds, controles, image, boucle: (active: boolean) => renderer.setAnimationLoop(active ? image : null) };
+  return { pieds, controles, acteurs: () => acteurs, image, boucle: (active: boolean) => renderer.setAnimationLoop(active ? image : null) };
 }

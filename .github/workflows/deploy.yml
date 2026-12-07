@@ -23,7 +23,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Assembler le site (page d'aiguillage et jeu compilé)
-        run: mkdir site && cp -r index.html .nojekyll jeu site/
+        run: mkdir site && cp -r index.html .nojekyll jeu assets-jeu site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

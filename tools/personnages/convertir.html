@@ -1,0 +1,62 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Conversion des personnages</title><body><script type="module">
+// Outil hors jeu : convertit les personnages Microsoft Rocketbox (FBX, licence MIT) en fichiers légers pour le proto.
+// Entrées : source/ (FBX du dépôt Rocketbox) et tex/ (textures déjà réduites en JPG/PNG). Sortie : window.sortie,
+// que le script appelant écrit dans web/public/personnages/. Voir tools/personnages/LISEZMOI.md.
+import * as THREE from 'three';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+
+const MODELES = {   // nom du modèle : [chemin du FBX, suffixe de texture particulier]
+  Business_Male_06: ['Professions', ''], Male_Adult_02: ['Adults', ''], Female_Adult_07: ['Adults', ''], Business_Female_03: ['Professions', ''],
+  Business_Male_03: ['Professions', ''], Business_Male_04: ['Professions', ''], Male_Adult_07: ['Adults', ''], Female_Adult_04: ['Adults', ''],
+  Police_Male_03: ['Professions', '_feldgrau'], Gardener_Male_01: ['Professions', ''], Business_Male_05: ['Professions', ''], Business_Female_02: ['Professions', ''],
+};
+const ANIMS = { m: ['m_idle_neutral_01', 'm_sit_chair_idle_neutral_01', 'm_gestic_talk_neutral_01'], f: ['f_idle_neutral_01', 'f_sit_chair_idle_neutral_01', 'f_gestic_talk_neutral_01'] };
+const NOMS = ['debout', 'assis', 'parle'];
+
+const mgr = new THREE.LoadingManager(); mgr.setURLModifier(u => /\.(tga|png|jpg)$/i.test(u) ? 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' : u);
+const fbx = new FBXLoader(mgr), tl = new THREE.TextureLoader();
+const enB64 = buf => { let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
+const sortie = {};
+
+for (const [nom, [dossier, suffixe]] of Object.entries(MODELES)) {
+  const o = await fbx.loadAsync(`./source/Assets/Avatars/${dossier}/${nom}/Export/${nom}.fbx`);
+  o.animations = [];
+  const promesses = [];
+  o.traverse(c => {
+    if (!c.isSkinnedMesh) return;
+    const mats = (Array.isArray(c.material) ? c.material : [c.material]).map(m => {
+      const [code, partie0] = m.name.split('_'); const partie = partie0 === 'equpiment' ? 'equipment' : partie0;
+      const opacite = partie === 'opacity';
+      const fichier = `./tex/${code}_${partie}_color${opacite ? '' : suffixe}.${opacite ? 'png' : 'jpg'}`;
+      const n = new THREE.MeshStandardMaterial({ name: m.name, roughness: 0.85, metalness: 0, transparent: false, alphaTest: opacite ? 0.5 : 0, side: opacite ? THREE.DoubleSide : THREE.FrontSide });
+      promesses.push(tl.loadAsync(fichier).then(t => { t.colorSpace = THREE.SRGBColorSpace; n.map = t; }).catch(() => { n.color.set(0x777777); }));
+      return n;
+    });
+    c.material = Array.isArray(c.material) ? mats : mats[0];
+  });
+  await Promise.all(promesses);
+  o.scale.setScalar(0.01); o.name = nom;
+  const glb = await new GLTFExporter().parseAsync(o, { binary: true, onlyVisible: false });
+  sortie[`${nom}.glb`] = enB64(glb);
+}
+
+// Animations : une seule fois par sexe, allégées (pas d'échelle, position du bassin seulement, 15 images par seconde).
+for (const [sexe, liste] of Object.entries(ANIMS)) {
+  const clips = [];
+  for (const [i, a] of liste.entries()) {
+    const src = await fbx.loadAsync(`./source/Assets/Animations/all_animations_max_motextr_static/${a}.max.fbx`);
+    const c = src.animations[0]; c.name = NOMS[i];
+    c.tracks = c.tracks.filter(t => t.name.startsWith('Bip01') && !t.name.endsWith('.scale') && (!t.name.endsWith('.position') || t.name === 'Bip01.position'));
+    for (const t of c.tracks) {   // une clé sur deux
+      const n = t.times.length, d = t.getValueSize(); const garde = []; for (let k = 0; k < n; k += 2) garde.push(k); if (garde.at(-1) !== n - 1) garde.push(n - 1);
+      t.times = Float32Array.from(garde.map(k => t.times[k])); const v = new Float32Array(garde.length * d); garde.forEach((k, j) => v.set(t.values.subarray(k * d, k * d + d), j * d)); t.values = v;
+      if (t.name === 'Bip01.position') for (let k = 0; k < t.values.length; k++) t.values[k] *= 1;   // reste en cm : le modèle est à l'échelle 0,01
+    }
+    c.optimize(); clips.push(THREE.AnimationClip.toJSON(c));
+  }
+  const json = JSON.stringify(clips, (k, v) => typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v);
+  sortie[`anim_${sexe}.json`] = btoa(unescape(encodeURIComponent(json)));
+}
+window.sortie = sortie;
+</script>

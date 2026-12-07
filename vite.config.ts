@@ -4,6 +4,8 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   root: 'web',
   base: './',
-  build: { outDir: '../jeu', emptyOutDir: true, chunkSizeWarningLimit: 1500 },
+  // Les gros fichiers (personnages) sont dans assets-jeu/ : servis tels quels en développement, et à côté de jeu/ une fois en ligne.
+  publicDir: '../assets-jeu',
+  build: { outDir: '../jeu', emptyOutDir: true, chunkSizeWarningLimit: 1500, copyPublicDir: false },
   server: { fs: { allow: ['..'] } },
 });
