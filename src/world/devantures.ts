@@ -17,6 +17,12 @@ export function estDevantureDeRue(p: { k: string; m: number[] }) {
   const x = p.m[12], y = p.m[13], z = p.m[14];
   return y < 2 && !(x > -23.8 && x < -6.2 && z > 7.7 && z < 17.8);
 }
+/** Tout panneau de devanture du relevé hors Bougnat, linteaux et montants hauts compris : aucun n'est dessiné
+ *  (les boutiques et les immeubles héros les remplacent, sinon il reste des cadres noirs en l'air). */
+export function estDevantureDuReleve(p: { k: string; m: number[] }) {
+  const x = p.m[12], z = p.m[14];
+  return p.k === 'devanture' && !(x > -23.8 && x < -6.2 && z > 7.7 && z < 17.8);
+}
 /** Regroupe les panneaux alignés et voisins en devantures : centre au pied du mur, normale, largeur. */
 export function grouperDevantures(pieces: { k: string; m: number[] }[]) {
   const pans = pieces.filter(estDevantureDeRue).map(p => {

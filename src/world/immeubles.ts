@@ -4,10 +4,11 @@
 // Couleurs de sommets « Col » : R crasse et suie, G humidité, B usure (enduit tombé, peinture écaillée, rouille).
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { color, float, mix, smoothstep, texture, triplanarTexture, vec3, vertexColor } from 'three/tsl';
+import { color, float, mix, smoothstep, texture, triplanarTexture, vec3, vertexColor, positionLocal, vec2 } from 'three/tsl';
 import type { Donnees, Immeuble, ModeleImmeuble } from '../game/donnees';
 import type { Mur } from './collision';
 import { RACINE } from '../engine/racine';
+import { patine } from './patine';
 
 const TEINTES: Record<string, number> = { jaune: 0xe8d6a8, creme: 0xeee2c6, blanc: 0xefebe2, rose: 0xe8cbb9, gris: 0xd6d2c8, ocre: 0xdfc092 };
 const VOLETS = [0x9aa9ad, 0x7d8b78, 0xb9b4a6, 0x7b8e99, 0x8f9c8a];
@@ -47,11 +48,11 @@ export function construireImmeubles(d: Donnees) {
 
   // Matériaux partagés
   const std = (o: ConstructorParameters<typeof THREE.MeshStandardNodeMaterial>[0]) => new THREE.MeshStandardNodeMaterial(o);
-  const pierre = std({ roughness: 0.85 }); pierre.colorNode = color(0xe9e1cf).mul(grain('pierre.jpg', 0.6, 0.24)).mul(float(1).sub(vc.r.mul(0.5)));
+  const pierre = std({ roughness: 0.85 }); pierre.colorNode = color(0xe9e1cf).mul(grain('enduit.jpg', 1.1, 0.24, 0.5)).mul(float(1).sub(vc.r.mul(0.5)));
   const fer = std({ roughness: 0.55, metalness: 0.55 }); fer.colorNode = mix(color(0x1e1d1b), color(0x5a3422), smoothstep(0.5, 0.8, vc.b));
   const laiton = std({ color: 0xb4924e, roughness: 0.32, metalness: 0.85 });
   const zinc = std({ roughness: 0.5, metalness: 0.55 }); zinc.colorNode = color(0x8b9196).mul(mix(float(1), tri('tole.jpg', 0.5).r.mul(0.6).add(0.55), float(0.35))).mul(float(1).sub(vc.r.mul(0.4)));
-  const brique = std({ roughness: 0.9 }); brique.colorNode = color(0x8e5040).mul(grain('pierre.jpg', 1.2, 0.24, 0.9)).mul(float(1).sub(vc.r.mul(0.5)));
+  const brique = std({ roughness: 0.9 }); brique.colorNode = color(0x8e5040).mul(grain('enduit.jpg', 1.6, 0.24, 0.8)).mul(float(1).sub(vc.r.mul(0.5)));
   const terre = std({ color: 0xa65e3e, roughness: 0.85 });
   const vitre = std({ color: 0x1b2327, roughness: 0.06, metalness: 0.1 });
   const interieur = std({ color: 0x2b2722, roughness: 0.95 });
@@ -65,15 +66,17 @@ export function construireImmeubles(d: Donnees) {
     const nu = tri('bois_nu.jpg', 0.8).rgb;
     return mix(color(c).mul(grain(detail, echelle, 0.22, 0.5)), nu, smoothstep(0.55, 0.75, vc.b)).mul(float(1).sub(vc.r.mul(0.45)));
   }
-  function enduit(teinte: number) {
+  function enduit(teinte: number, k: number) {
     const m = std({ roughness: 0.93 });
-    const base = color(teinte).mul(grain('enduit.jpg', 0.42, 0.24, 0.45)).mul(grain('taches.jpg', 0.1, 0.55, 0.35));
+    // Patine en mètres sur la façade (plan z = 0 de l'immeuble), décalée d'un immeuble à l'autre.
+    const pat = patine(positionLocal.x.add(positionLocal.z), positionLocal.y, vec2(k * 0.37, k * 0.61));
+    const base = color(teinte).mul(grain('enduit.jpg', 0.42, 0.24, 0.45)).mul(pat.teinte);
     const tombe = smoothstep(0.42, 0.58, vc.b);
-    const c = mix(base, tri('moellons.jpg', 0.55).rgb.mul(0.95), tombe);
+    const c = mix(base, tri('moellons.jpg', 0.55).rgb.mul(0.95).mul(pat.teinte), tombe);
     m.colorNode = c.mul(float(1).sub(vc.r.mul(0.55))).mul(mix(vec3(1), vec3(0.8, 0.82, 0.76), vc.g));
     return m;
   }
-  const soubassement = std({ roughness: 0.8 }); soubassement.colorNode = peinte(0x6d7468, 'pierre.jpg', 0.6);
+  const soubassement = std({ roughness: 0.8 }); soubassement.colorNode = peinte(0x6d7468, 'enduit.jpg', 0.9);
 
   const chargeurGltf = new GLTFLoader();
   const modeles = new Map<string, Promise<THREE.Group | null>>();
@@ -92,7 +95,7 @@ export function construireImmeubles(d: Donnees) {
     const pivot = new THREE.Group(); pivot.position.set(p.x + Math.sin(p.ry) * AVANCEE, p.y, p.z + Math.cos(p.ry) * AVANCEE); pivot.rotation.y = p.ry; groupe.add(pivot);
     // Matériaux propres à l'immeuble : teinte de l'enduit, couleur des volets et de la porte
     const propres: Record<string, THREE.Material> = {
-      HER_Enduit: enduit(TEINTES[m.Teinte] ?? TEINTES.creme), HER_Soubassement: soubassement,
+      HER_Enduit: enduit(TEINTES[m.Teinte] ?? TEINTES.creme, k), HER_Soubassement: soubassement,
       HER_Bois_Volet: Object.assign(std({ roughness: 0.75 }), { colorNode: peinte(VOLETS[k % VOLETS.length], 'planches.jpg', 0.9) }),
       HER_Bois_Porte: Object.assign(std({ roughness: 0.6 }), { colorNode: peinte(PORTES[k % PORTES.length], 'porte.jpg', 0.7) }),
       HER_Bois_Fenetre: fenetre, HER_Pierre: pierre, HER_Fer: fer, HER_Fonte: fer, HER_Laiton: laiton, HER_Zinc: zinc,
@@ -108,6 +111,9 @@ export function construireImmeubles(d: Donnees) {
         // Couleurs de sommets livrées sur 4 octets : on les repasse en trois flottants (lecture sûre en WebGL comme en WebGPU).
         const col = o.geometry.attributes.color;
         if (col && col.itemSize === 4) { const f = new Float32Array(col.count * 3); for (let i = 0; i < col.count; i++) { f[i * 3] = col.getX(i); f[i * 3 + 1] = col.getY(i); f[i * 3 + 2] = col.getZ(i); } o.geometry.setAttribute('color', new THREE.BufferAttribute(f, 3)); }
+        // Pièces sombres derrière les fenêtres : 4,6 m de profondeur à l'origine, elles ressortaient dans les cours
+        // derrière les murs minces. Ramenées à 55 cm.
+        if (nom === 'HER_Interieur') { o.scale.z = 0.12; o.castShadow = false; }
         o.userData.her = nom; o.material = propres[nom] ?? pierre; o.castShadow = nom !== 'HER_Dentelle' && nom !== 'HER_Decal_Affiche'; o.receiveShadow = true;
       });
       pivot.add(c);
@@ -118,7 +124,10 @@ export function construireImmeubles(d: Donnees) {
     const dx = Math.cos(p.ry), dz = -Math.sin(p.ry), nx = Math.sin(p.ry), nz = Math.cos(p.ry); const L = m.Largeur, e = AVANCEE + 0.3;
     murs.push({ p: [[p.x, p.z], [p.x + dx * L, p.z + dz * L], [p.x + dx * L + nx * e, p.z + dz * L + nz * e], [p.x + nx * e, p.z + nz * e]], y0: 0, y1: 3 });
   });
+  /** Défense passive : vitres peintes en bleu nuit, mates. */
+  const calfeutrer = (actif: boolean) => { vitre.color.setHex(actif ? 0x24345c : 0x1b2327); vitre.roughness = actif ? 0.6 : 0.06; };
   return {
+    calfeutrer,
     groupe, murs,
     /** À chaque image : montre les détails des immeubles proches du joueur. */
     suivre(x: number, z: number) { for (const d of details) { const v = Math.hypot(d.x - x, d.z - z) < 35; if (d.meshes[0] && d.meshes[0].visible !== v) for (const m of d.meshes) m.visible = v; } },

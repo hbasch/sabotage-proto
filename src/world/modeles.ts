@@ -27,6 +27,11 @@ function tex(f: string, srgb: boolean): THREE.Texture {
 
 let infos: Promise<{ materiaux: Record<string, MatInfo> } | null> | null = null;
 const materiaux = new Map<string, THREE.Material>();
+// Défense passive (1941, 1942) : les verres des réverbères et lanternes sont peints en bleu.
+const verres: { m: THREE.MeshStandardNodeMaterial; couleur: THREE.Color; opacite: number }[] = [];
+let bleu = false;
+function peindre(v: (typeof verres)[number]) { v.m.color.copy(bleu ? new THREE.Color(0x1f2c4d) : v.couleur); v.m.opacity = bleu ? 0.9 : v.opacite; }
+export function defensePassive(active: boolean): void { bleu = active; verres.forEach(peindre); }
 function materiau(nom: string, info: MatInfo | undefined, origine: THREE.Material): { mat: THREE.Material; role?: string } {
   if (!info || info.garder) return { mat: origine };
   let m = materiaux.get(nom);
@@ -39,6 +44,7 @@ function materiau(nom: string, info: MatInfo | undefined, origine: THREE.Materia
     if (info.decoupe) { s.alphaTest = 0.4; s.side = THREE.DoubleSide; }
     if (info.emissif) { s.emissive = new THREE.Color(info.emissif); s.emissiveIntensity = 0; if (info.masque_emissif) s.emissiveMap = tex(info.masque_emissif, true); }
     s.name = nom; m = s; materiaux.set(nom, m);
+    if (info.role === 'verre') { verres.push({ m: s, couleur: s.color.clone(), opacite: s.opacity }); peindre(verres[verres.length - 1]); }
   }
   return { mat: m, role: info.role };
 }

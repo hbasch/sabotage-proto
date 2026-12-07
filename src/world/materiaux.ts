@@ -4,6 +4,7 @@ import * as THREE from 'three/webgpu';
 import { dot, float, floor, hash, mix, normalMap, normalWorld, positionWorld, select, smoothstep, step, texture, uniform, vec2, vec3 } from 'three/tsl';
 import { RACINE } from '../engine/racine';
 import * as T from './textures';
+import { patine } from './patine';
 
 export interface Materiaux { parGenre: Record<string, THREE.Material>; sol: THREE.Material; calfeutre: { value: number } }
 
@@ -14,7 +15,7 @@ export function creerMateriaux(): Materiaux {
   // Textures scannées (Poly Haven, les mêmes que dans Unreal) : grain d'enduit, pavés.
   const chargeur = new THREE.TextureLoader();
   const scan = (f: string, srgb = true) => { const tx = chargeur.load(`${RACINE}textures/${f}`); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 8; if (srgb) tx.colorSpace = THREE.SRGBColorSpace; return tx; };
-  const sEnduit = scan('enduit.jpg'), sTaches = scan('taches.jpg'), sPaves = scan('paves.jpg'), sPavesN = scan('paves_n.jpg', false), sPavesR = scan('paves_r.jpg', false);
+  const sEnduit = scan('enduit.jpg'), sMoellons = scan('moellons.jpg'), sPaves = scan('paves.jpg'), sPavesN = scan('paves_n.jpg', false), sPavesR = scan('paves_r.jpg', false);
   const lum = vec3(0.299, 0.587, 0.114);
 
   // Coordonnée le long d'un mur, quelle que soit son orientation.
@@ -32,12 +33,17 @@ export function creerMateriaux(): Materiaux {
   const etage = mix(texture(tFacade, uvEtage), texture(tFacadeNuit, uvEtage), calfeutre);
   const rdc = texture(tRdc, vec2(u.div(3), v.div(3.4)));
   // Grain de l'enduit scanné, ramené autour de 1 : la couleur reste celle de la maison, comme dans Unreal.
-  const grainEnduit = texture(sEnduit, vec2(u, v).div(2.4)).rgb.dot(lum).div(0.24).pow(0.45).mul(texture(sTaches, vec2(u, v).div(9)).rgb.dot(lum).div(0.62).pow(0.18));
-  const mur = select(v.lessThan(3.4), rdc, etage).rgb.mul(teinte).mul(pied).mul(grainEnduit);
+  const grainEnduit = texture(sEnduit, vec2(u, v).div(2.4)).rgb.dot(lum).div(0.24).pow(0.45);
+  // Patine (salissure, coulures, humidité au pied, enduit tombé), décalée d'une maison à l'autre.
+  const pat = patine(u, v, vec2(hash(maison), hash(maison.add(17))).mul(5));
+  const moellons = texture(sMoellons, vec2(u, v).div(1.8)).rgb.mul(0.92);
+  const mur = select(v.lessThan(3.4), rdc, etage).rgb.mul(teinte).mul(pied).mul(grainEnduit).mul(pat.teinte);
   const toit = texture(tZinc, positionWorld.xz.div(2)).rgb;
   const facade = mat(mix(mur, toit, dessus));
 
-  const uni = (r: number, g: number, b: number) => texture(tEnduit, vec2(u.div(3), v.div(3))).rgb.mul(vec3(r, g, b)).mul(pied).mul(grainEnduit);
+  // Murs nus du relevé (cours, pignons, murs de soutènement) : enduit patiné, moellons là où il est tombé.
+  const uni = (r: number, g: number, b: number) => mix(vec3(0.86, 0.83, 0.77).mul(vec3(r, g, b)).mul(grainEnduit).mul(pat.teinte), moellons.mul(pat.teinte), pat.tombe).mul(pied);
+  void tEnduit;
   const plat = (hex: number, rug = 0.9) => new THREE.MeshStandardNodeMaterial({ color: hex, roughness: rug, metalness: 0, side: THREE.DoubleSide });
   const c = (hex: number) => { const k = new THREE.Color(hex); return vec3(k.r, k.g, k.b); };
 

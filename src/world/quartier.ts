@@ -1,17 +1,17 @@
 // Construit le quartier à partir de quartier.json (issu du relevé) et de lieux.csv, et règle l'ambiance du moment.
 import * as THREE from 'three/webgpu';
 import { float, mix, mx_fractal_noise_float, normalize, positionLocal, smoothstep, time, uniform, vec3 } from 'three/tsl';
-import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import brut from './quartier.json';
 import { dansPolygone, type Mur } from './collision';
 import { construireDecor } from './decor';
-import { PROPS, declarerProps, piecesModele } from './modeles';
+import { PROPS, declarerProps, defensePassive, piecesModele } from './modeles';
 import { Afficheur, type Affiche } from './affiches';
-import { estDevantureDeRue } from './devantures';
+import { estDevantureDuReleve } from './devantures';
 import { construireImmeubles } from './immeubles';
 import type { Donnees, Lieu } from '../game/donnees';
 import { creerMateriaux } from './materiaux';
-import { panneau } from './textures';
+import { ecorce, feuillage, panneau } from './textures';
 
 interface Piece { k: string; g?: string; m: number[] }
 const q = brut as unknown as { pieces: Piece[]; murs: Mur[]; solChambre: { p: [number, number][]; y: number } };
@@ -57,7 +57,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   const mats = creerMateriaux();
   const boite = new THREE.BoxGeometry(1, 1, 1);
   const parCle = new Map<string, Piece[]>();
-  for (const p of q.pieces) { if (p.k === 'feuillage' || p.k === 'tronc' || estDevantureDeRue(p)) continue; const c = `${p.k}|${p.g ?? ''}`; (parCle.get(c) ?? parCle.set(c, []).get(c)!).push(p); }
+  for (const p of q.pieces) { if (p.k === 'feuillage' || p.k === 'tronc' || estDevantureDuReleve(p)) continue; const c = `${p.k}|${p.g ?? ''}`; (parCle.get(c) ?? parCle.set(c, []).get(c)!).push(p); }
   const parGroupe = new Map<string, THREE.Object3D[]>();
   const m4 = new THREE.Matrix4();
   for (const [cle, pieces] of parCle) {
@@ -72,23 +72,31 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   const sol = new THREE.Mesh(new THREE.PlaneGeometry(320, 137), mats.sol); sol.rotation.x = -Math.PI / 2; sol.position.set(10, 0, 51.5); sol.receiveShadow = true; groupe.add(sol);
   const talus = new THREE.Mesh(new THREE.BoxGeometry(320, 40, 137), mats.parGenre.bati); talus.position.set(10, -20.02, 51.5); groupe.add(talus);
   {
-    const geo = new THREE.BoxGeometry(1, 1, 1); geo.translate(0, 0.5, 0); const villes: THREE.Matrix4[] = []; let k = 1;
+    const geo = new THREE.BoxGeometry(1, 1, 1); geo.translate(0, 0.5, 0); const villes: THREE.Matrix4[] = [], combles: THREE.Matrix4[] = [], souches: THREE.Matrix4[] = []; let k = 1;
     const h = () => { const s = Math.sin(k++ * 91.7) * 43758.5; return s - Math.floor(s); };
     for (let x = -480; x <= 500; x += 24) for (let z = -460; z <= 500; z += 24) {
       if (Math.abs(x - 10) < 175 && z > -40 && z < 135) continue;
       if (h() < 0.12) continue;                                   // rues et places
       const l = 12 + h() * 9, p = 12 + h() * 9, ht = 14 + h() * 12;
-      villes.push(new THREE.Matrix4().compose(new THREE.Vector3(x + (h() - 0.5) * 5, -38, z + (h() - 0.5) * 5), new THREE.Quaternion(), new THREE.Vector3(l, ht, p)));
+      const px = x + (h() - 0.5) * 5, pz = z + (h() - 0.5) * 5;
+      villes.push(new THREE.Matrix4().compose(new THREE.Vector3(px, -38, pz), new THREE.Quaternion(), new THREE.Vector3(l, ht, p)));
+      // Comble brisé en zinc (toit à la Mansart) et deux souches de cheminées par pâté de maisons.
+      const hc = 2.6 + h() * 1.4; combles.push(new THREE.Matrix4().compose(new THREE.Vector3(px, -38 + ht, pz), new THREE.Quaternion(), new THREE.Vector3(l, hc, p)));
+      for (let c = 0; c < 2; c++) souches.push(new THREE.Matrix4().compose(new THREE.Vector3(px + (h() - 0.5) * l * 0.6, -38 + ht + hc - 0.4, pz + (h() - 0.5) * p * 0.6), new THREE.Quaternion(), new THREE.Vector3(1.6 + h() * 2.4, 2.2, 0.8)));
     }
+    const pose = (g: THREE.BufferGeometry, m: THREE.Material, l: THREE.Matrix4[]) => { const im = new THREE.InstancedMesh(g, m, l.length); l.forEach((x, i) => im.setMatrixAt(i, x)); im.frustumCulled = false; groupe.add(im); };
+    const comble = new THREE.CylinderGeometry(0.5, Math.SQRT1_2, 1, 4, 1).rotateY(Math.PI / 4).translate(0, 0.5, 0);   // tronc de pyramide de base 1 × 1
+    pose(comble, new THREE.MeshStandardNodeMaterial({ color: 0x77828c, roughness: 0.45, metalness: 0.35, flatShading: true }), combles);
+    pose(geo, new THREE.MeshStandardNodeMaterial({ color: 0x9a6a55, roughness: 0.9 }), souches);
     const ville = new THREE.InstancedMesh(geo, mats.parGenre.bati, villes.length); villes.forEach((m, i) => ville.setMatrixAt(i, m)); ville.frustumCulled = false; groupe.add(ville);
   }
 
-  // Arbres : tronc, trois maîtresses branches, feuillage en touffes bosselées. Couleurs de sommets : le dessous des
-  // touffes est sombre, le dessus pris par la lumière. Tout est fusionné : deux maillages pour tous les arbres.
+  // Arbres (platanes) : tronc à écorce en plaques, trois maîtresses branches, feuillage en cartes. Couleurs de sommets :
+  // l'intérieur et le dessous sont sombres, le dessus pris par la lumière. Tout est fusionné : trois maillages en tout.
   {
-    const feuilles: THREE.BufferGeometry[] = [], bois: THREE.BufferGeometry[] = []; let s = 7;
+    const feuilles: THREE.BufferGeometry[] = [], cartes: THREE.BufferGeometry[] = [], bois: THREE.BufferGeometry[] = []; let s = 7;
     const h = () => { const v = Math.sin(s++ * 78.233) * 43758.5453; return v - Math.floor(v); };
-    const vert = [new THREE.Color(0x4a6236), new THREE.Color(0x56703c), new THREE.Color(0x3f5a33)];
+    const vert = [new THREE.Color(0xf2f6e4), new THREE.Color(0xffffff), new THREE.Color(0xe4ecd6)];   // nuance par arbre, le vert vient de la texture
     const tige = (a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number) => {
       const d = b.clone().sub(a); const g = new THREE.CylinderGeometry(r1, r0, d.length(), 7);
       g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(1, 1, 1)));
@@ -101,22 +109,32 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
       for (let k = 0; k < 3; k++) {
         const a = k * 2.1 + h(); const bout = new THREE.Vector3(x + Math.cos(a) * 1.3, 4.6 + h() * 0.6, z + Math.sin(a) * 1.3); tige(fourche, bout, 0.13, 0.06);
       }
-      for (let k = 0; k < 16; k++) {
+      // Feuillage : des cartes (petits plans texturés de feuilles) autour de quelques touffes. Les normales pointent
+      // depuis le cœur de la couronne : la lumière modèle l'arbre entier, pas chaque carte.
+      const coeur = new THREE.Vector3(x, 5.3, z);
+      { const noyau = new THREE.IcosahedronGeometry(1.25, 1); noyau.scale(1, 0.8, 1); noyau.translate(x, 5.4, z); const n = noyau.attributes.position.count; const cols = new Float32Array(n * 3); for (let i = 0; i < n; i++) cols.set([teinte.r * 0.3, teinte.g * 0.3, teinte.b * 0.3], i * 3); noyau.setAttribute('color', new THREE.BufferAttribute(cols, 3)); noyau.computeVertexNormals(); feuilles.push(noyau); }
+      for (let k = 0; k < 15; k++) {
         const a = h() * Math.PI * 2, r = Math.sqrt(h()) * 2.0, y = 4.5 + h() * 2.0 - r * 0.3, R = 0.7 + h() * 0.6;
-        const ico = new THREE.IcosahedronGeometry(1, 2); ico.deleteAttribute('uv'); ico.deleteAttribute('normal'); const g = mergeVertices(ico); const pos = g.attributes.position; const cols = new Float32Array(pos.count * 3);
-        const cx = x + Math.cos(a) * r, cz = z + Math.sin(a) * r; const c = new THREE.Color();
-        for (let i = 0; i < pos.count; i++) {
-          const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
-          const bosse = 1 + 0.13 * Math.sin(vx * 6.1 + k) * Math.sin(vy * 5.3 + a) * Math.sin(vz * 5.7 + r) + 0.06 * Math.sin(vx * 17 + vz * 13 + k);
-          pos.setXYZ(i, cx + vx * R * bosse, y + vy * R * 0.85 * bosse, cz + vz * R * bosse);
-          c.copy(teinte).multiplyScalar(0.55 + 0.55 * (vy * 0.5 + 0.5) + (h() - 0.5) * 0.08); cols.set([c.r, c.g, c.b], i * 3);
+        const cx = x + Math.cos(a) * r, cz = z + Math.sin(a) * r;
+        for (let j = 0; j < 12; j++) {
+          const dir = new THREE.Vector3(h() - 0.5, h() - 0.5, h() - 0.5).normalize(); const c0 = new THREE.Vector3(cx, y, cz).addScaledVector(dir, R * (0.5 + h() * 0.5));
+          const t = 1.0 + h() * 0.7; const g = new THREE.PlaneGeometry(t, t).toNonIndexed();
+          g.applyMatrix4(new THREE.Matrix4().compose(c0, new THREE.Quaternion().setFromEuler(new THREE.Euler(h() * 6.28, h() * 6.28, h() * 6.28)), new THREE.Vector3(1, 1, 1)));
+          const pos = g.attributes.position, nor = g.attributes.normal, cols = new Float32Array(pos.count * 3); const n = new THREE.Vector3(), c = new THREE.Color();
+          for (let i = 0; i < pos.count; i++) {
+            n.set(pos.getX(i), pos.getY(i), pos.getZ(i)).sub(coeur).normalize(); n.y += 0.35; n.normalize(); nor.setXYZ(i, n.x, n.y, n.z);
+            const dehors = Math.min(1, c0.distanceTo(coeur) / 2.6), haut = Math.min(1, Math.max(0, (pos.getY(i) - 3.8) / 3.2));
+            c.copy(teinte).multiplyScalar((0.5 + 0.6 * haut) * (0.6 + 0.5 * dehors) * (0.92 + h() * 0.16)); cols.set([c.r, c.g, c.b], i * 3);
+          }
+          g.setAttribute('color', new THREE.BufferAttribute(cols, 3)); cartes.push(g);
         }
-        g.setAttribute('color', new THREE.BufferAttribute(cols, 3)); g.computeVertexNormals(); feuilles.push(g);
       }
     }
-    if (feuilles.length) {
-      const f = new THREE.Mesh(mergeGeometries(feuilles, false)!, new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.9 })); f.castShadow = f.receiveShadow = true; groupe.add(f);
-      const b = new THREE.Mesh(mergeGeometries(bois.map(g => { g.deleteAttribute('uv'); return g; }), false)!, mats.parGenre.tronc); b.castShadow = true; groupe.add(b);
+    if (cartes.length) {
+      const matF = new THREE.MeshStandardNodeMaterial({ map: feuillage(), vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.85 });
+      const f = new THREE.Mesh(mergeGeometries(cartes, false)!, matF); f.castShadow = f.receiveShadow = true; groupe.add(f);
+      const noyaux = new THREE.Mesh(mergeGeometries(feuilles.map(g => { g.deleteAttribute('uv'); return g; }), false)!, new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 1 })); noyaux.castShadow = true; groupe.add(noyaux);
+      const b = new THREE.Mesh(mergeGeometries(bois, false)!, new THREE.MeshStandardNodeMaterial({ map: ecorce(), roughness: 0.9 })); b.castShadow = b.receiveShadow = true; groupe.add(b);
     }
   }
 
@@ -196,7 +214,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
       const az = a.soleil[0] * Math.PI / 180, h = a.soleil[1] * Math.PI / 180; dirSoleil.set(Math.sin(az) * Math.cos(h), Math.sin(h), Math.cos(az) * Math.cos(h));
       soleil.color.set(a.couleur); soleil.intensity = a.force; hemi.intensity = a.ambiante * 0.4; hemi.color.set(a.ciel).lerp(new THREE.Color(0xffffff), 0.55);
       cZenith.value.set(a.ciel); cHorizon.value.set(a.horizon); brume.color.set(a.horizon); cNuages.value = jour === '1939' ? 0.45 : 0.8;
-      saturation.value = satJour = a.saturation; mats.calfeutre.value = jour === '1939' ? 0 : 1;
+      saturation.value = satJour = a.saturation; mats.calfeutre.value = jour === '1939' ? 0 : 1; immeubles.calfeutrer(jour !== '1939'); defensePassive(jour !== '1939');
       for (const maj of majPanneaux) maj(annee(jour));
       if (groupe.parent) (groupe.parent as THREE.Scene).fog = brume;
     },

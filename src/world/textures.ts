@@ -39,7 +39,6 @@ export const facade = (calfeutre: boolean) => toile(512, (c, t, r) => {
 /** Rez-de-chaussée : soubassement et refends. */
 export const rezDeChaussee = () => toile(512, (c, t, r) => {
   c.fillStyle = '#cfc9bb'; c.fillRect(0, 0, t, t); grain(c, t, r, 5000, 0.07);
-  c.fillStyle = 'rgba(0,0,0,0.10)'; for (let y = 60; y < t * 0.74; y += 62) c.fillRect(0, y, t, 4);
   c.fillStyle = '#9d978b'; c.fillRect(0, t * 0.76, t, t * 0.24); grain(c, t, r, 1500, 0.08); coulures(c, t, r, 10);
   c.fillStyle = '#b8b2a5'; c.fillRect(0, 0, t, 14);
 }, 31);
@@ -132,3 +131,27 @@ export const rideauFer = () => toile(256, (c, t, r) => {
   grain(c, t, r, 1500, 0.08); coulures(c, t, r, 8);
   for (let i = 0; i < 6; i++) { c.fillStyle = `rgba(120,70,35,${0.08 + r() * 0.12})`; c.fillRect(r() * t, t * 0.7 + r() * t * 0.3, 10 + r() * 40, 4 + r() * 20); }
 }, 91);
+
+/** Rameau de platane sur fond transparent : des feuilles à cinq pointes de verts variés, pour les cartes de feuillage. */
+export function feuillage(): THREE.CanvasTexture {
+  const t = 512, cv = document.createElement('canvas'); cv.width = cv.height = t; const c = cv.getContext('2d')!; const r = alea(71);
+  const verts = ['#3f5a2c', '#4d6b33', '#5a7a3a', '#6b8a42', '#47632f', '#7a9148'];
+  for (let i = 0; i < 150; i++) {
+    const a = r() * Math.PI * 2, d = Math.sqrt(r()) * t * 0.44, x = t / 2 + Math.cos(a) * d, y = t / 2 + Math.sin(a) * d, s = 20 + r() * 20, rot = r() * 6.28;
+    c.save(); c.translate(x, y); c.rotate(rot); c.fillStyle = verts[Math.floor(r() * verts.length)];
+    c.beginPath();
+    for (let k = 0; k <= 10; k++) { const an = k / 10 * Math.PI * 2, rr = k % 2 ? s * 0.45 : s * (k === 0 || k === 10 ? 1 : 0.8); c.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); }
+    c.fill();
+    c.strokeStyle = 'rgba(20,35,12,0.35)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-s * 0.4, 0); c.lineTo(s, 0); c.stroke();
+    c.restore();
+  }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; return tex;
+}
+
+/** Écorce de platane : plaques claires qui se détachent sur un fond gris-vert. */
+export const ecorce = () => toile(256, (c, t, r) => {
+  c.fillStyle = '#8b8a74'; c.fillRect(0, 0, t, t);
+  const tons = ['#b9b49a', '#6f6d58', '#a09a7e', '#c9c4ab', '#7c7b63'];
+  for (let i = 0; i < 90; i++) { c.fillStyle = tons[Math.floor(r() * tons.length)]; c.beginPath(); c.ellipse(r() * t, r() * t, 6 + r() * 16, 10 + r() * 30, (r() - 0.5) * 0.5, 0, 6.3); c.fill(); }
+  grain(c, t, r, 1500, 0.08);
+}, 53);
