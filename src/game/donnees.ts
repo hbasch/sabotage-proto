@@ -1,0 +1,31 @@
+// Types et chargement des tables de /data. Les colonnes sont celles des CSV, sans transformation.
+import { lireCsv, type Ligne } from '../engine/csv';
+
+export interface Etape { Name: string; Jour: string; Phase: string; Ordre: number; Type: string; Lieu: string; Cible: string; Objectif: string; Condition: string; Effet: string; DureeIndicative: number }
+export interface Replique { Name: string; Scene: string; Noeud: string; Type: string; Locuteur: string; Texte: string; Suivant: string; Condition: string; Effet: string }
+export interface Rumeur { Name: string; Declencheur: string; Jour: string; TexteTable: string; TexteGardienne: string; Poids: number }
+export interface Souvenir { Name: string; Categorie: string; Texte: string; Condition: string }
+export interface Flag { Name: string; Type: string; Defaut: number; Description: string }
+export interface Lieu { Name: string; Type: string; Libelle: string; X: number; Y: number; Z: number; Etat1939: string; Etat1941: string; Etat1942: string }
+export interface Personnage { Name: string; Libelle: string; Lieu1939: string; Lieu1941: string; Lieu1942: string; Temoin: number; ConeAngle: number; ConePortee: number }
+
+export interface Donnees {
+  etapes: Etape[]; dialogues: Replique[]; rumeurs: Rumeur[]; memoire: Souvenir[]; flags: Flag[];
+  lieux: Lieu[]; personnages: Personnage[]; textes: Record<string, string>;
+}
+export type Sources = Record<'etapes' | 'dialogues' | 'rumeurs' | 'memoire' | 'flags' | 'lieux' | 'personnages' | 'textes', string>;
+
+const nombres = (l: Ligne, cles: string[]) => { const o: Record<string, unknown> = { ...l }; for (const c of cles) o[c] = Number(l[c] || 0); return o; };
+
+export function chargerDonnees(s: Sources): Donnees {
+  return {
+    etapes: lireCsv(s.etapes).map(l => nombres(l, ['Ordre', 'DureeIndicative']) as unknown as Etape).sort((a, b) => a.Ordre - b.Ordre),
+    dialogues: lireCsv(s.dialogues) as unknown as Replique[],
+    rumeurs: lireCsv(s.rumeurs).map(l => nombres(l, ['Poids']) as unknown as Rumeur),
+    memoire: lireCsv(s.memoire) as unknown as Souvenir[],
+    flags: lireCsv(s.flags).map(l => nombres(l, ['Defaut']) as unknown as Flag),
+    lieux: lireCsv(s.lieux).map(l => nombres(l, ['X', 'Y', 'Z']) as unknown as Lieu),
+    personnages: lireCsv(s.personnages).map(l => nombres(l, ['Temoin', 'ConeAngle', 'ConePortee']) as unknown as Personnage),
+    textes: Object.fromEntries(lireCsv(s.textes).map(l => [l.Name, l.Texte])),
+  };
+}

@@ -1,0 +1,20 @@
+Name,Libelle,Lieu1939,Lieu1941,Lieu1942,Temoin,ConeAngle,ConePortee
+suzanne,Suzanne,,,,0,0,0
+suzanne_agee,"Suzanne, des années plus tard",,,,0,0,0
+marcel,Marcel,bougnat_comptoir,bougnat_comptoir,bougnat_comptoir,0,0,0
+emile,Émile,bougnat,librairie,bougnat,0,0,0
+gardienne,La gardienne,cour,cour,cour,1,110,1200
+mme_minot,Madame Minot,bougnat_table1,minot,bougnat_table1,0,0,0
+m_minot,Monsieur Minot,bougnat_table1,,,0,0,0
+blum,Monsieur Blum,bougnat_comptoir,bougnat_table3,bougnat_table3,0,0,0
+eduardo,Eduardo,bougnat_table2,librairie,bougnat,0,0,0
+voisine,La voisine,,cour,cour,1,70,2000
+soldat,Soldat,,controle41,barrage,1,90,1500
+patrouille,Patrouille,,,place,1,90,1800
+habitue_1,Un habitué,bougnat_table2,bougnat_table1,,0,0,0
+habitue_2,Un habitué,bougnat_table2,bougnat_table2,bougnat_table2,0,0,0
+cliente,Une cliente,,bougnat_table2,bougnat_table2,0,0,0
+radio,La radio,,,,0,0,0
+journal,Le journal,,,,0,0,0
+photo,La photo,,,,0,0,0
+note,,,,,0,0,0

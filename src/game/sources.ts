@@ -1,0 +1,11 @@
+// Les CSV sont embarqués tels quels dans le site (import "?raw" de Vite) : pas de serveur, pas de fetch.
+import etapes from '../../data/etapes.csv?raw';
+import dialogues from '../../data/dialogues.csv?raw';
+import rumeurs from '../../data/rumeurs.csv?raw';
+import memoire from '../../data/memoire.csv?raw';
+import flags from '../../data/flags.csv?raw';
+import lieux from '../../data/lieux.csv?raw';
+import personnages from '../../data/personnages.csv?raw';
+import textes from '../../data/textes.csv?raw';
+import type { Sources } from './donnees';
+export const sources: Sources = { etapes, dialogues, rumeurs, memoire, flags, lieux, personnages, textes };

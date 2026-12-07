@@ -1,0 +1,16 @@
+Name,Categorie,Texte,Condition
+mem_enjeu_39,enjeu,C’était mon premier jour. Je voulais seulement ne rien casser.,jour=1939
+mem_enjeu_41,enjeu,"Ce jour-là, tout le monde chuchotait le même mot : Barbès.",jour=1941
+mem_enjeu_42,enjeu,"Le matin de l’étoile, j’avais une enveloppe à remettre aux Blum.",jour=1942
+mem_adr_bougnat,adresse,"Le Bougnat : au bout de la place, côté ouest.",etape:J39_030
+mem_adr_minot,adresse,"Madame Minot : l’immeuble au nord de la place, troisième étage.",etape:J41_080
+mem_adr_librairie,adresse,"La librairie d’Eduardo : la boutique au coin de la place, à deux pas du café.",etape:J41_100
+mem_adr_mur,adresse,"Le trou dans le mur : à la sortie de la cour, derrière la pierre descellée.",arme_acceptee=1
+mem_adr_blum,adresse,"Les Blum : la ruelle à l’ouest, derrière le barrage.",etape:J42_020
+mem_bribe_pologne,bribe,"« Si la Pologne tombe, on y va. » Personne n’y croyait.",etape:J39_080
+mem_bribe_barbes1,bribe,Le métro arrêté du côté de Barbès.,etape:J41_050
+mem_bribe_barbes2,bribe,"On a tiré sur un Allemand, sur le quai.",etape:J41_060
+mem_bribe_barbes3,bribe,Un officier de marine. Mort. « Ils prendront des gens. »,etape:J41_070
+mem_bribe_marcel,bribe,"L’oncle : « Si ton frère passe, tu ne te mêles de rien. »",etape:J41_080
+mem_bribe_minot,bribe,Madame Minot : « Vous savez où j’habite. »,minot_contact=1
+mem_bribe_barrage,bribe,Madame Minot : ils barrent la ruelle ce soir.,minot_contact=1&etape:J42_070

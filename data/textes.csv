@@ -1,0 +1,33 @@
+Name,Texte
+titre,Sabotage
+sous_titre,"Prototype de la slice 1939, 1941, 1942"
+commencer,Commencer
+touche,E
+continuer,continuer
+verbe_fondu,continuer
+verbe_lire,lire
+verbe_parler,parler
+verbe_aller,y aller
+verbe_servir,servir
+verbe_balayer,balayer
+verbe_cacher,cacher
+verbe_recuperer,prendre
+verbe_controle,avancer
+verbe_photo,regarder
+verbe_voixoff,continuer
+phase_reveil,Réveil
+phase_trajet,Trajet
+phase_journee,Journée
+phase_retour,Retour
+phase_fin,Fin
+jour_1939,Été 1939
+jour_1941,21 août 1941
+jour_1941b,22 août 1941
+jour_1942,8 juin 1942
+jour_fin,Fin
+fin,Fin de la slice.
+recommencer,Recommencer
+aide_choix,Flèches haut et bas pour choisir
+porte,Sur elle
+porte_arme,l’arme d’Émile
+porte_papiers,l’enveloppe des Blum

@@ -1,0 +1,55 @@
+Name,Jour,Phase,Ordre,Type,Lieu,Cible,Objectif,Condition,Effet,DureeIndicative
+J39_000,1939,reveil,1,fondu,chambre,,Été 1939,,,5
+J39_010,1939,reveil,2,lire,chambre,RADIO_39,Allumer le poste de radio,,,10
+J39_020,1939,reveil,3,lire,chambre,JOURNAL_39,Lire le journal intime,,,15
+J39_030,1939,trajet,4,parler,cour,GARD_39,Descendre et saluer la gardienne,,,15
+J39_040,1939,trajet,5,aller,bougnat,,"Aller au Bougnat, au bout de la place",,,15
+J39_050,1939,journee,6,parler,bougnat_comptoir,MARCEL_39,Retrouver l’oncle Marcel au comptoir,,,15
+J39_060,1939,journee,7,servir,bougnat_comptoir,BLUM_39,Servir Monsieur Blum au comptoir,,,10
+J39_070,1939,journee,8,servir,bougnat_table1,MINOT_39,Servir les Minot à leur table,,,10
+J39_080,1939,journee,9,balayer,bougnat_table2,ECOUTE_39,Balayer près de la table du fond et écouter,,,15
+J39_090,1939,journee,10,parler,bougnat,EMILE_39,Émile passe la porte,,,10
+J39_100,1939,journee,11,photo,photo,PHOTO_39,Rejoindre tout le monde devant le Bougnat pour la photo,,,10
+J41_000,1941,reveil,12,fondu,chambre,,21 août 1941,,,5
+J41_010,1941,reveil,13,lire,chambre,RADIO_41,Allumer le poste de radio,,,15
+J41_020,1941,reveil,14,lire,chambre,JOURNAL_41,Lire le journal intime,,,20
+J41_030,1941,trajet,15,parler,cour,GARD_41,Saluer la gardienne,,,10
+J41_040,1941,trajet,16,aller,bougnat,,Aller au Bougnat,,,25
+J41_050,1941,journee,17,servir,bougnat_table1,ECOUTE_41_A,Servir la table près de la vitre,,,30
+J41_060,1941,journee,18,balayer,bougnat_table2,ECOUTE_41_B,Balayer près de la table du fond,,,30
+J41_070,1941,journee,19,servir,bougnat_table3,ECOUTE_41_C,Des soldats entrent. Servir la table voisine,,,40
+J41_080,1941,journee,20,parler,bougnat_comptoir,MARCEL_41,Marcel appelle Suzanne au comptoir,,,30
+J41_090,1941,journee,21,aller,minot,,"Livrer le panier chez Madame Minot, au nord de la place",,,30
+J41_100,1941,journee,22,parler,minot,MINOT_41,Entrer chez Madame Minot,,,60
+J41_110,1941,journee,23,aller,librairie,,Passer à la librairie d’Eduardo,,,20
+J41_120,1941,journee,24,parler,librairie,EMILE_41,Rejoindre Émile dans l’arrière-boutique,,,60
+J41_125,1941,journee,25,voixoff,librairie,VO_41,,,,10
+J41_130,1941,retour,26,aller,cour,,"Rentrer par la place jusqu’à la cour, l’arme dans le panier",arme_acceptee=1,,30
+J41_140,1941,retour,27,cacher,anfractuosite,CACHER_41,Glisser l’arme dans le trou du mur,arme_acceptee=1,,30
+J41_145,1941,retour,28,aller,cour,,Rentrer avant le couvre-feu,arme_acceptee=0,,20
+J41_150,1941,retour,29,parler,cour,GARD_41_SOIR,Bonsoir à la gardienne,,,10
+J41_160,1941,retour,30,aller,chambre,,Monter à la chambre,,,10
+J41B_000,1941b,journee,31,fondu,bougnat_comptoir,,22 août 1941,,,5
+J41B_010,1941b,journee,32,lire,bougnat_comptoir,JOURNAL_COMPTOIR_41,Regarder le journal posé sur le comptoir,,,30
+J41B_020,1941b,journee,33,voixoff,bougnat_comptoir,VO_41B,,emile_arrete=1,,10
+J42_000,1942,reveil,34,fondu,chambre,,8 juin 1942,,,5
+J42_010,1942,reveil,35,lire,chambre,RADIO_42,Allumer le poste de radio,,,20
+J42_020,1942,reveil,36,lire,chambre,JOURNAL_42,Lire le journal intime,,,25
+J42_030,1942,trajet,37,parler,cour,GARD_42,Saluer la gardienne,,,25
+J42_040,1942,trajet,38,recuperer,anfractuosite,RECUP_42,"Laisser passer la patrouille, puis prendre l’enveloppe dans le mur",planque_grillee=0,,40
+J42_050,1942,trajet,39,aller,bougnat,,Aller au Bougnat,,,20
+J42_060,1942,journee,40,parler,bougnat,EDUARDO_42,Eduardo attend près de la porte,planque_grillee=1,,25
+J42_070,1942,journee,41,servir,bougnat_table1,MINOT_42,Servir Madame Minot,,,40
+J42_080,1942,journee,42,balayer,bougnat_table2,ECOUTE_42,Balayer près de la table du fond,,,40
+J42_090,1942,journee,43,parler,bougnat,EMILE_42,Émile passe en coup de vent,emile_arrete=0,,20
+J42_100,1942,journee,44,parler,bougnat_comptoir,MARCEL_42,Monsieur Blum entre. Marcel prend Suzanne à part,,,30
+J42_110,1942,journee,45,servir,bougnat_table3,BLUM_42,Aller à la table de Monsieur Blum,,,45
+J42_115,1942,journee,46,voixoff,bougnat,VO_42,,,,10
+J42_120,1942,retour,47,aller,cour,,Rentrer à la cour,blum_servi=1,,20
+J42_130,1942,retour,48,aller,barrage,,"Porter l’enveloppe chez les Blum, par la ruelle derrière le barrage",blum_servi=0,,30
+J42_140,1942,retour,49,controle,barrage,CONTROLE_42,Se présenter au contrôle,blum_servi=0,,45
+J42_150,1942,retour,50,parler,blum,BLUM_42_SOIR,Frapper chez les Blum,blum_servi=0,,30
+J42_160,1942,retour,51,aller,cour,,Rentrer avant le couvre-feu,blum_servi=0,,20
+J42_170,1942,retour,52,parler,cour,GARD_42_SOIR,Bonsoir à la gardienne,,,20
+J42_180,1942,retour,53,aller,chambre,,Monter à la chambre,,,10
+FIN_010,fin,fin,54,photo,photo,PHOTO_FIN,Regarder la photo,,,30
