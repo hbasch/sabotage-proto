@@ -13,6 +13,7 @@ export function verifier(d: Donnees): string[] {
   const ctx = {
     valeur: (n: string) => { if (n === 'rumeurs' || n === 'jour') return 0; if (!(n in flags)) throw new Error(`variable inconnue "${n}"`); return 0; },
     etapeFaite: (n: string) => { if (!etapes.has(n)) throw new Error(`étape inconnue "${n}"`); return true; },
+    aEntendu: (n: string) => { if (!d.dialogues.some(r => r.Name === n && r.Type === 'ecoute')) throw new Error(`réplique d'écoute inconnue "${n}"`); return true; },
   };
   const cond = (c: string, ou: string) => { for (const part of c.split('&')) { try { evaluer(part, ctx); } catch (e) { err.push(`${ou} : ${(e as Error).message}`); } } };
   const eff = (e: string, ou: string) => { try { appliquer(e, { ...flags }); } catch (x) { err.push(`${ou} : ${(x as Error).message}`); } };

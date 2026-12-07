@@ -35,8 +35,13 @@ export class Jeu implements Contexte {
     throw new Error(`Variable inconnue dans une condition : "${nom}"`);
   }
   etapeFaite(nom: string): boolean { return this.faites.has(nom); }
+  aEntendu(nom: string): boolean { return this.entendu.includes(nom); }
 
-  rumeursActives(): Rumeur[] { return this.d.rumeurs.filter(r => evaluer(r.Declencheur, this)); }
+  /** Rumeurs qui courent : déclencheur vrai, et pas avant le jour indiqué dans rumeurs.csv. */
+  rumeursActives(): Rumeur[] {
+    const ordre = ['1939', '1941', '1941b', '1942', 'fin']; const maintenant = ordre.indexOf(this.etape?.Jour ?? 'fin');
+    return this.d.rumeurs.filter(r => ordre.indexOf(r.Jour) <= maintenant && evaluer(r.Declencheur, this));
+  }
   get etape(): Etape | undefined { return this.d.etapes[this.index]; }
 
   // ----- Lecture
@@ -70,6 +75,15 @@ export class Jeu implements Contexte {
     if (!choisi) return;                       // E sans choix sélectionné : on ne fait rien
     appliquer(choisi.Effet, this.flags);
     this.allerAuNoeud(s.scene, choisi.Suivant);
+  }
+
+  /** La table a surpris Suzanne plantée là : elle se tait. Le reste de la conversation est perdu et le quartier le saura. */
+  interrompreEcoute(): void {
+    const s = this.scene;
+    if (!this.enCours || !s || !s.file.length || s.file[0].replique.Type !== 'ecoute') return;
+    s.file = s.file.filter(l => l.replique.Type !== 'ecoute');
+    if ('surprises_ecoute' in this.flags) this.flags.surprises_ecoute++;
+    this.avancerSiVide();
   }
 
   /** Saute à une étape (menu debug et tests). */

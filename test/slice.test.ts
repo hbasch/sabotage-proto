@@ -59,3 +59,14 @@ test('rythme : durée indicative entre 12 et 20 minutes', () => {
   console.log(`Parties : ${parties.length}. Durée indicative : ${Math.min(...durees).toFixed(1)} à ${Math.max(...durees).toFixed(1)} min.`);
   expect(Math.min(...durees)).toBeGreaterThan(12); expect(Math.max(...durees)).toBeLessThan(20);
 });
+
+test('écoute : une table qui surprend Suzanne se tait, et une rumeur naît', () => {
+  const jeu = new Jeu(d); jeu.allerA('J41_050'); jeu.agir();                 // E : commencer à servir la table
+  const v = jeu.vue(); expect(v.genre === 'replique' && v.replique.Type).toBe('ecoute');
+  jeu.agir();                                                                 // première réplique entendue
+  jeu.interrompreEcoute();                                                    // plantée là : la table se tait
+  expect(jeu.etape?.Name).toBe('J41_060');
+  expect(jeu.flags.surprises_ecoute).toBe(1);
+  expect(jeu.aEntendu('ECOUTE_41_A_01')).toBe(true); expect(jeu.aEntendu('ECOUTE_41_A_03')).toBe(false);
+  expect(jeu.rumeursActives().map(r => r.Name)).toContain('rumeur_ecoute');
+});

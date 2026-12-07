@@ -10,9 +10,9 @@ export function creerHud(parent: HTMLElement, jeu: Jeu, moteur: string) {
   const el = (cls: string, txt = '') => { const e = document.createElement('div'); e.className = cls; e.textContent = txt; return e; };
   const hud = el('hud');
   const haut = el('haut'), date = el('date'), objectif = el('objectif'), porte = el('porte'); haut.append(date, objectif, porte);
-  const invite = el('invite'), bas = el('bas'), fondu = el('fondu'), viseur = el('viseur'), etiquettes = el('etiquettes');
+  const alerte = el('alerte'); const invite = el('invite'), bas = el('bas'), fondu = el('fondu'), viseur = el('viseur'), etiquettes = el('etiquettes');
   const lien = document.createElement('a'); lien.className = 'lien'; lien.href = '#texte'; lien.textContent = t('mode_texte');
-  hud.append(etiquettes, viseur, haut, el('moteur', moteur), invite, bas, fondu, lien); parent.append(hud);
+  hud.append(etiquettes, viseur, haut, el('moteur', moteur), invite, alerte, bas, fondu, lien); parent.append(hud);
   let cle = '';
   const pool: HTMLElement[] = [];
 
@@ -36,12 +36,18 @@ export function creerHud(parent: HTMLElement, jeu: Jeu, moteur: string) {
       if (v.genre === 'replique') {
         const r = v.replique; const s = el(`sous-titre ${r.Type}`); const qui = nom(r.Locuteur);
         if (qui && r.Type !== 'archive') s.append(Object.assign(document.createElement('span'), { className: 'qui', textContent: qui }));
-        s.append(v.texte); bas.append(s, el('aide', `${t('touche')} : ${t('continuer')}`));
+        s.append(v.texte); bas.append(s); if (r.Type !== 'ecoute') bas.append(el('aide', `${t('touche')} : ${t('continuer')}`));
       } else if (v.genre === 'choix') {
         const liste = el('choix');
         v.choix.forEach((c, i) => { const d = el(i === selection ? 'sel' : '', c.Texte); d.onclick = () => this.onChoix(i); liste.append(d); });
         bas.append(liste, el('aide', `${t('aide_choix')}, ${t('touche')}`));
       } else if (!souris && !estFondu) bas.append(el('aide', t('aide_souris')));
+    },
+    /** Netteté des sous-titres (0 à 1) et message d'alerte ou d'aide au centre. */
+    ambiance(clarte: number, message: string) {
+      bas.style.opacity = String(Math.max(0, Math.min(1, clarte)));
+      if (alerte.textContent !== message) alerte.textContent = message;
+      alerte.style.display = message ? '' : 'none';
     },
     etiqueter(liste: Etiquette[]) {
       while (pool.length < liste.length) { const e = el('etiquette'); etiquettes.append(e); pool.push(e); }

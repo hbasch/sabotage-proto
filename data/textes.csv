@@ -35,3 +35,7 @@ aide_souris,"Clique dans l’image pour regarder. ZQSD ou WASD pour marcher, Maj
 mode_texte,Version texte
 mode_3d,Version 3D
 chargement,Chargement
+geste_servir,s’affairer à la table
+geste_balayer,balayer
+on_te_regarde,On te regarde. Occupe-toi les mains.
+aide_ecoute,"Reste occupée près de la table pour entendre. Si tu restes plantée, ils se taisent."

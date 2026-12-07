@@ -11,3 +11,4 @@ marcel_muet,bool,0,Marcel et Suzanne se parlent à peine
 papiers_en_main,bool,0,Suzanne porte l’enveloppe des Blum
 blum_servi,bool,0,Suzanne a servi Monsieur Blum malgré Marcel
 papiers_livres,bool,0,L’enveloppe est arrivée chez les Blum
+surprises_ecoute,int,0,Nombre de fois où une table a surpris Suzanne à écouter sans rien faire

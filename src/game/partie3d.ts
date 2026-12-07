@@ -8,14 +8,18 @@ import { Controles } from '../engine/controles';
 import { construireQuartier, posLieu } from '../world/quartier';
 import { HAUTEUR_JOUEUR, murGene, pousser } from '../world/collision';
 import { creerHud, type Etiquette } from '../ui/hud';
+import { Audio } from '../engine/audio';
 
+// Écoute : rayon où l'on entend une table, secondes de prétexte données par un geste, secondes avant que la table se taise.
+const RAYON_ECOUTE = 3.2, PRETEXTE = 4.5, PATIENCE = 4;
 const PORTEE_E = 2.8, PORTEE_ALLER = 2.5, PORTEE_PORTE = 1.8, YEUX = HAUTEUR_JOUEUR - 0.1;
 const colonneJour = (jour: string) => (jour === '1939' ? 'Lieu1939' : jour.startsWith('1941') ? 'Lieu1941' : 'Lieu1942') as 'Lieu1939' | 'Lieu1941' | 'Lieu1942';
 
 export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
   racine.innerHTML = ''; const cadre = document.createElement('div'); cadre.className = 'jeu3d'; racine.append(cadre);
   const rendu = await creerRendu(cadre); const { renderer, scene, camera, canvas, moteur } = rendu;
-  const controles = new Controles(canvas);
+  const controles = new Controles(canvas); const audio = new Audio();
+  for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => audio.reveiller());
   const quartier = construireQuartier(jeu.d, rendu.saturation); scene.add(quartier.groupe);
   const hud = creerHud(cadre, jeu, moteur);
   const lieu = (n: string) => jeu.d.lieux.find(l => l.Name === n)!;
@@ -41,30 +45,33 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
     g.add(corps, tete, coiffe); g.traverse(o => { o.castShadow = true; }); return g;
   }
   let persosEtiquettes: { texte: string; pos: THREE.Vector3 }[] = []; let clePersos = '';
+  let assis: { lieu: string; m: THREE.Group; repos: number }[] = [];      // qui est à quel lieu, pour les regards et les murmures
   function peupler(jour: string) {
     const cle = jour + JSON.stringify(jeu.flags); if (cle === clePersos) return; clePersos = cle;
-    persos.clear(); persosEtiquettes = []; const parLieu = new Map<string, number>(); const col = colonneJour(jour);
+    persos.clear(); persosEtiquettes = []; assis = []; const parLieu = new Map<string, number>(); const col = colonneJour(jour);
     for (const p of jeu.d.personnages) {
       const l = p[col]; if (!l || !evaluer(p.Condition, jeu)) continue;
       const n = parLieu.get(l) ?? 0; parLieu.set(l, n + 1);
       const base = posLieu(lieu(l)); const a = n * 2.1 + 0.6;
-      const m = mannequin(p.Silhouette, persos.children.length); m.position.set(base.x + Math.cos(a) * 1.05, base.y, base.z + Math.sin(a) * 1.05); m.rotation.y = -a - Math.PI / 2; persos.add(m);
+      const m = mannequin(p.Silhouette, persos.children.length); m.position.set(base.x + Math.cos(a) * 1.05, base.y, base.z + Math.sin(a) * 1.05); m.rotation.y = -a - Math.PI / 2; persos.add(m); assis.push({ lieu: l, m, repos: m.rotation.y });
       persosEtiquettes.push({ texte: p.Libelle, pos: m.position.clone().setY(base.y + 1.95) });
     }
   }
   const lieuxEtiquettes = jeu.d.lieux.filter(l => l.Type === 'lieu' && !l.Name.startsWith('bougnat_')).map(l => ({ texte: l.Libelle, pos: posLieu(l).setY(l.Z / 100 + 2.6) }));
 
   // --- Boucle
+  const ecoute = { ligne: '', t: 0, pretexte: 0, regard: 0, clarte: 0 };
   let selection = 0; const ouverts = new Set<string>(); const v3 = new THREE.Vector3(); let avant = performance.now();
   hud.onChoix = i => { jeu.agir(i); selection = 0; };
 
   function image(maintenant: number) {
-    const dt = Math.min(0.05, (maintenant - avant) / 1000); avant = maintenant;
+    const dt = Math.max(0, Math.min(0.1, (maintenant - avant) / 1000)); avant = maintenant;
     const frappes = controles.lireFrappes(); const E = frappes.includes('KeyE') || frappes.includes('Enter');
     const v = jeu.vue(); let invite = '';
 
     if (v.genre === 'fin') {
       if (E) { jeu.recommencer(); ouverts.clear(); dernierFondu = ''; }
+      audio.taire(); hud.ambiance(1, '');
     } else {
       const e = v.etape; const cible = lieu(e.Lieu); const pc = posLieu(cible);
       quartier.reglerMoment(e.Jour, e.Phase); peupler(e.Jour);
@@ -83,6 +90,29 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
         }
       }
       const memeNiveau = Math.abs(pieds.y - pc.y) < 2; const dist = memeNiveau ? Math.hypot(pieds.x - pc.x, pieds.z - pc.z) : Infinity;
+      const enEcoute = v.genre === 'replique' && v.replique.Type === 'ecoute';
+      let regardee = false;
+      if (enEcoute && v.genre === 'replique') {
+        // Tant que Suzanne a un prétexte (un geste, ou le balai en marchant), elle entend la table. Plantée là, on la regarde, puis on se tait.
+        if (ecoute.ligne !== v.replique.Name) { if (!ecoute.ligne.startsWith(v.replique.Scene)) { ecoute.pretexte = PRETEXTE; ecoute.regard = 0; } ecoute.ligne = v.replique.Name; ecoute.t = 0; }
+        const proche = dist < RAYON_ECOUTE; const bouge = Math.hypot(...controles.deplacement(true)) > 0;
+        if (proche && E) ecoute.pretexte = PRETEXTE;
+        if (proche && bouge && e.Type === 'balayer') ecoute.pretexte = Math.max(ecoute.pretexte, 1.2);
+        ecoute.pretexte = Math.max(0, ecoute.pretexte - dt);
+        let cible = 0;
+        if (proche && ecoute.pretexte > 0) { ecoute.t += dt; ecoute.regard = Math.max(0, ecoute.regard - dt * 2); cible = 1; invite = ecoute.pretexte < 1.5 ? jeu.d.textes['geste_' + e.Type] : ''; }
+        else if (proche) { ecoute.regard += dt; regardee = true; cible = 0.2; invite = jeu.d.textes['geste_' + e.Type]; if (ecoute.regard > PATIENCE) { jeu.interrompreEcoute(); ecoute.ligne = ''; } }
+        ecoute.clarte += (cible - ecoute.clarte) * Math.min(1, dt * 4);
+        if (ecoute.t > 1.0 + v.texte.length * 0.045) jeu.agir();
+      } else { ecoute.ligne = ''; ecoute.clarte = 1; }
+      // Les clients de la table se tournent vers Suzanne quand elle est plantée là.
+      for (const a of assis) { const but = regardee && a.lieu === e.Lieu ? Math.atan2(pieds.x - a.m.position.x, pieds.z - a.m.position.z) : a.repos; a.m.rotation.y += Math.atan2(Math.sin(but - a.m.rotation.y), Math.cos(but - a.m.rotation.y)) * Math.min(1, dt * 5); }
+      // Murmures : chaque table occupée bruisse ; celle qu'on écoute passe devant, les autres s'effacent.
+      for (const l of new Set(assis.map(a => a.lieu))) {
+        const pl = posLieu(lieu(l)); const dl = Math.abs(pieds.y - pl.y) < 2 ? Math.hypot(pieds.x - pl.x, pieds.z - pl.z) : 99; const base = Math.max(0, 1 - dl / 9) * 0.35;
+        audio.murmure(l, enEcoute ? (l === e.Lieu ? base + ecoute.clarte * 0.5 : base * 0.3) : base, enEcoute && l === e.Lieu ? ecoute.clarte : 0.2);
+      }
+      hud.ambiance(enEcoute ? ecoute.clarte : 1, regardee && ecoute.regard > 0.6 ? jeu.d.textes.on_te_regarde : enEcoute && e.Jour === '1939' ? jeu.d.textes.aide_ecoute : '');
 
       if (v.genre === 'etape') {
         if (e.Type === 'fondu') { if (E) jeu.agir(); }
@@ -96,7 +126,7 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
             if (E) { placer(lieu(passage[1])); if (Math.abs(pieds.y - pc.y) < 2) controles.lacet = Math.atan2(pieds.x - pc.x, pieds.z - pc.z); }
           }
         }
-      } else if (v.genre === 'replique') { if (E) jeu.agir(); }
+      } else if (v.genre === 'replique') { if (E && !enEcoute) jeu.agir(); }
       else {
         const n = v.choix.length;
         if (frappes.includes('ArrowDown')) selection = (selection + 1) % n;
@@ -120,5 +150,6 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
     quartier.suivre(pieds); rendu.dessiner();
   }
   renderer.setAnimationLoop(image);
-  return { pieds, controles, image };     // exposé pour les tests dans le navigateur
+  // Exposé pour les tests dans le navigateur. boucle(false) arrête la boucle d'images : le test appelle alors image() lui-même.
+  return { pieds, controles, image, boucle: (active: boolean) => renderer.setAnimationLoop(active ? image : null) };
 }

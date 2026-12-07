@@ -74,6 +74,7 @@ CACHER_41_04,CACHER_41,ok,replique,note,La fenêtre se ferme. Suzanne glisse le 
 CACHER_41_05,CACHER_41,vue,replique,note,"Suzanne glisse le paquet derrière la pierre. Quand elle relève la tête, la voisine la regarde.",,,arme_en_main=0|vue_par_voisine=1|planque_grillee=1
 GARD_41_SOIR_01,GARD_41_SOIR,a,replique,gardienne,"Vous rentrez tard, Suzanne. Avec ce qui s’est passé, moi je ne traînerais pas.",,arme_acceptee=1,
 GARD_41_SOIR_02,GARD_41_SOIR,a,replique,gardienne,Bonsoir Suzanne. Fermez bien vos volets.,,arme_acceptee=0,
+GARD_41_SOIR_04,GARD_41_SOIR,a,rumeurs,gardienne,,,,
 GARD_41_SOIR_03,GARD_41_SOIR,a,replique,suzanne,Bonsoir madame.,,,
 JOURNAL_COMPTOIR_41_01,JOURNAL_COMPTOIR_41,a,archive,journal,"À la une : un militaire allemand tué au métro Barbès. En dessous, un avis de l’autorité allemande : tout Français arrêté sera désormais considéré comme otage.",,,
 JOURNAL_COMPTOIR_41_02,JOURNAL_COMPTOIR_41,a,replique,marcel,Tu vois. Voilà ce que ça rapporte.,,,

@@ -25,3 +25,5 @@
 .hud .etiquette{position:absolute;transform:translate(-50%,-100%);font-size:12px;background:#0008;padding:1px 6px;border-radius:3px;white-space:nowrap}
 .hud .etiquette.lieu{background:none;border-bottom:1px solid #fff8;border-radius:0;font-size:11px;letter-spacing:.05em;text-transform:uppercase;opacity:.85}
 .hud .lien{position:absolute;right:12px;bottom:10px;font-size:12px;pointer-events:auto;color:#fff;opacity:.6}
+.hud .alerte{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:15px;text-shadow:0 1px 4px #000;background:#0007;padding:5px 12px;border-radius:4px;text-align:center;max-width:80vw}
+.hud .bas{transition:opacity .15s}
