@@ -1,3 +1,9 @@
 import { defineConfig } from 'vite';
-// base relative : le site marche tel quel sous /sabotage-proto/ sur GitHub Pages.
-export default defineConfig({ base: './' });
+// La page du jeu est web/index.html. La version compilée va dans jeu/, qui est enregistrée dans le dépôt :
+// GitHub Pages la sert telle quelle, quel que soit son réglage. Chemins relatifs : le site marche dans un sous-dossier.
+export default defineConfig({
+  root: 'web',
+  base: './',
+  build: { outDir: '../jeu', emptyOutDir: true, chunkSizeWarningLimit: 1500 },
+  server: { fs: { allow: ['..'] } },
+});

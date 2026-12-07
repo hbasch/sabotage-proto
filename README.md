@@ -11,7 +11,7 @@ npm test         # joue la slice sans écran dans toutes les combinaisons de cho
 npm run build    # site statique dans dist/
 ```
 
-Chaque push sur `main` lance les tests puis publie sur GitHub Pages (`.github/workflows/deploy.yml`).
+La version compilée est enregistrée dans `jeu/` : après une modification, lancer `npm run build` puis enregistrer `jeu/` avec le reste. GitHub Pages la sert à `https://hbasch.github.io/sabotage-proto/` (la page `index.html` de la racine ne fait que renvoyer vers `jeu/`). La page source du jeu est `web/index.html`.
 
 ## Rangement
 

@@ -22,9 +22,11 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Assembler le site (page d'aiguillage et jeu compilé)
+        run: mkdir site && cp -r index.html .nojekyll jeu site/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: site
   deploy:
     needs: build
     runs-on: ubuntu-latest
