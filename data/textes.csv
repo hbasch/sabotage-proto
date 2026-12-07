@@ -39,3 +39,5 @@ geste_servir,s’affairer à la table
 geste_balayer,balayer
 on_te_regarde,On te regarde. Occupe-toi les mains.
 aide_ecoute,"Reste occupée près de la table pour entendre. Si tu restes plantée, ils se taisent."
+on_te_voit,On te voit.
+personne,Personne ne regarde.

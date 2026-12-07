@@ -67,11 +67,13 @@ EMILE_41_13,EMILE_41,non,replique,emile,D’accord. Alors je la garde.,,,
 EMILE_41_14,EMILE_41,non,replique,emile,Dis à l’oncle qu’il peut être tranquille.,,,
 VO_41_01,VO_41,a,voixoff,suzanne_agee,« Je n’ai jamais su si la voisine m’avait vue. Je sais seulement que personne n’est venu. »,,arme_acceptee=1,
 VO_41_02,VO_41,a,voixoff,suzanne_agee,"« J’ai obéi à mon oncle. J’ai revu Émile une seule fois, bien plus tard. »",,arme_acceptee=0,
-CACHER_41_01,CACHER_41,a,replique,note,"La cour est presque vide. Au deuxième, une voisine secoue un chiffon à sa fenêtre.",,,
-CACHER_41_02,CACHER_41,a,choix,suzanne,Attendre qu’elle referme sa fenêtre.,ok,,
-CACHER_41_03,CACHER_41,a,choix,suzanne,Y aller tout de suite.,vue,,
+CACHER_41_01,CACHER_41,a,replique,note,"La cour est presque vide. Au deuxième, une voisine secoue un chiffon à sa fenêtre.",,mode=texte,
+CACHER_41_02,CACHER_41,a,choix,suzanne,Attendre qu’elle referme sa fenêtre.,ok,mode=texte,
+CACHER_41_03,CACHER_41,a,choix,suzanne,Y aller tout de suite.,vue,mode=texte,
+CACHER_41_06,CACHER_41,a,replique,note,Suzanne glisse le paquet derrière la pierre. Personne n’a rien vu.,,mode=3d&vu_maintenant=0,arme_en_main=0
+CACHER_41_07,CACHER_41,a,replique,note,"Suzanne glisse le paquet derrière la pierre. Quand elle relève la tête, on la regarde.",,mode=3d&vu_maintenant=1,arme_en_main=0|vue_planque=1|planque_grillee=1
 CACHER_41_04,CACHER_41,ok,replique,note,La fenêtre se ferme. Suzanne glisse le paquet derrière la pierre.,,,arme_en_main=0
-CACHER_41_05,CACHER_41,vue,replique,note,"Suzanne glisse le paquet derrière la pierre. Quand elle relève la tête, la voisine la regarde.",,,arme_en_main=0|vue_par_voisine=1|planque_grillee=1
+CACHER_41_05,CACHER_41,vue,replique,note,"Suzanne glisse le paquet derrière la pierre. Quand elle relève la tête, la voisine la regarde.",,,arme_en_main=0|vue_planque=1|planque_grillee=1
 GARD_41_SOIR_01,GARD_41_SOIR,a,replique,gardienne,"Vous rentrez tard, Suzanne. Avec ce qui s’est passé, moi je ne traînerais pas.",,arme_acceptee=1,
 GARD_41_SOIR_02,GARD_41_SOIR,a,replique,gardienne,Bonsoir Suzanne. Fermez bien vos volets.,,arme_acceptee=0,
 GARD_41_SOIR_04,GARD_41_SOIR,a,rumeurs,gardienne,,,,
@@ -87,8 +89,9 @@ GARD_42_01,GARD_42,a,replique,gardienne,Vous avez vu ? Ils en portent tous une c
 GARD_42_02,GARD_42,a,rumeurs,gardienne,,,,
 GARD_42_03,GARD_42,a,replique,gardienne,"On me pose des questions sur vous, vous savez. Je réponds que je ne sais rien. C’est vrai, d’ailleurs ?",,rumeurs>=2,
 GARD_42_04,GARD_42,a,replique,suzanne,"Bonne journée, madame.",,,
-RECUP_42_01,RECUP_42,a,replique,note,Deux soldats remontent la place. Suzanne attend qu’ils aient passé l’entrée de la cour.,,,
-RECUP_42_02,RECUP_42,a,replique,note,L’enveloppe est derrière la pierre. Elle la glisse sous le linge du panier.,,,papiers_en_main=1
+RECUP_42_01,RECUP_42,a,replique,note,Deux soldats remontent la place. Suzanne attend qu’ils aient passé l’entrée de la cour.,,mode=texte,
+RECUP_42_02,RECUP_42,a,replique,note,L’enveloppe est derrière la pierre. Elle la glisse sous le linge du panier.,,vu_maintenant=0,papiers_en_main=1
+RECUP_42_03,RECUP_42,a,replique,note,"L’enveloppe est derrière la pierre. Elle la glisse sous le linge du panier. Derrière elle, quelqu’un s’est arrêté de marcher.",,vu_maintenant=1,papiers_en_main=1|vue_recup=1
 EDUARDO_42_01,EDUARDO_42,a,replique,eduardo,"Un livre que vous aviez commandé, mademoiselle. Ne l’ouvrez pas ici.",,,papiers_en_main=1
 EDUARDO_42_02,EDUARDO_42,a,replique,eduardo,"Le mur, c’est fini. Quelqu’un a parlé de la cour.",,,
 MINOT_42_01,MINOT_42,a,replique,mme_minot,Toujours rien. Un an sans une carte. On finit par ne plus guetter le facteur.,,,

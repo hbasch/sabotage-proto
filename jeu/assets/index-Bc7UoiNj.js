@@ -1,7 +1,7 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./texte-CLwHvIAd.js","./texte-ASCM7etB.css","./partie3d-Cqjg1TAJ.js","./partie3d-DcU-QZ_W.css"])))=>i.map(i=>d[i]);
-var R=Object.defineProperty;var q=(i,e,r)=>e in i?R(i,e,{enumerable:!0,configurable:!0,writable:!0,value:r}):i[e]=r;var p=(i,e,r)=>q(i,typeof e!="symbol"?e+"":e,r);(function(){const e=document.createElement("link").relList;if(e&&e.supports&&e.supports("modulepreload"))return;for(const a of document.querySelectorAll('link[rel="modulepreload"]'))n(a);new MutationObserver(a=>{for(const o of a)if(o.type==="childList")for(const t of o.addedNodes)t.tagName==="LINK"&&t.rel==="modulepreload"&&n(t)}).observe(document,{childList:!0,subtree:!0});function r(a){const o={};return a.integrity&&(o.integrity=a.integrity),a.referrerPolicy&&(o.referrerPolicy=a.referrerPolicy),a.crossOrigin==="use-credentials"?o.credentials="include":a.crossOrigin==="anonymous"?o.credentials="omit":o.credentials="same-origin",o}function n(a){if(a.ep)return;a.ep=!0;const o=r(a);fetch(a.href,o)}})();const C="modulepreload",A=function(i,e){return new URL(i,e).href},M={},L=function(e,r,n){let a=Promise.resolve();if(r&&r.length>0){let t=function(_){return Promise.all(_.map(d=>Promise.resolve(d).then(b=>({status:"fulfilled",value:b}),b=>({status:"rejected",reason:b}))))};const l=document.getElementsByTagName("link"),u=document.querySelector("meta[property=csp-nonce]"),s=(u==null?void 0:u.nonce)||(u==null?void 0:u.getAttribute("nonce"));a=t(r.map(_=>{if(_=A(_,n),_ in M)return;M[_]=!0;const d=_.endsWith(".css"),b=d?'[rel="stylesheet"]':"";if(!!n)for(let h=l.length-1;h>=0;h--){const E=l[h];if(E.href===_&&(!d||E.rel==="stylesheet"))return}else if(document.querySelector(`link[href="${_}"]${b}`))return;const m=document.createElement("link");if(m.rel=d?"stylesheet":C,d||(m.as="script"),m.crossOrigin="",m.href=_,s&&m.setAttribute("nonce",s),document.head.appendChild(m),d)return new Promise((h,E)=>{m.addEventListener("load",h),m.addEventListener("error",()=>E(new Error(`Unable to preload CSS for ${_}`)))})}))}function o(t){const l=new Event("vite:preloadError",{cancelable:!0});if(l.payload=t,window.dispatchEvent(l),!l.defaultPrevented)throw t}return a.then(t=>{for(const l of t||[])l.status==="rejected"&&o(l.reason);return e().catch(o)})};function c(i){const e=[];let r="",n=[],a=!1;const o=i.replace(/^﻿/,"");for(let u=0;u<o.length;u++){const s=o[u];a?s==='"'&&o[u+1]==='"'?(r+='"',u++):s==='"'?a=!1:r+=s:s==='"'?a=!0:s===","?(n.push(r),r=""):s===`
-`||s==="\r"?(s==="\r"&&o[u+1]===`
-`&&u++,n.push(r),r="",(n.length>1||n[0]!=="")&&e.push(n),n=[]):r+=s}(r!==""||n.length)&&(n.push(r),e.push(n));const[t,...l]=e;return l.map(u=>Object.fromEntries(t.map((s,_)=>[s,u[_]??""])))}const f=(i,e)=>{const r={...i};for(const n of e)r[n]=Number(i[n]||0);return r};function N(i){return{etapes:c(i.etapes).map(e=>f(e,["Ordre","DureeIndicative"])).sort((e,r)=>e.Ordre-r.Ordre),dialogues:c(i.dialogues),rumeurs:c(i.rumeurs).map(e=>f(e,["Poids"])),memoire:c(i.memoire),flags:c(i.flags).map(e=>f(e,["Defaut"])),lieux:c(i.lieux).map(e=>f(e,["X","Y","Z"])),personnages:c(i.personnages).map(e=>f(e,["Temoin","ConeAngle","ConePortee"])),portes:c(i.portes),textes:Object.fromEntries(c(i.textes).map(e=>[e.Name,e.Texte]))}}const j=`Name,Jour,Phase,Ordre,Type,Lieu,Cible,Objectif,Condition,Effet,DureeIndicative
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./texte-CLwHvIAd.js","./texte-ASCM7etB.css","./partie3d-CHabiQTh.js","./partie3d-DcU-QZ_W.css"])))=>i.map(i=>d[i]);
+var C=Object.defineProperty;var I=(i,e,n)=>e in i?C(i,e,{enumerable:!0,configurable:!0,writable:!0,value:n}):i[e]=n;var d=(i,e,n)=>I(i,typeof e!="symbol"?e+"":e,n);(function(){const e=document.createElement("link").relList;if(e&&e.supports&&e.supports("modulepreload"))return;for(const a of document.querySelectorAll('link[rel="modulepreload"]'))r(a);new MutationObserver(a=>{for(const u of a)if(u.type==="childList")for(const t of u.addedNodes)t.tagName==="LINK"&&t.rel==="modulepreload"&&r(t)}).observe(document,{childList:!0,subtree:!0});function n(a){const u={};return a.integrity&&(u.integrity=a.integrity),a.referrerPolicy&&(u.referrerPolicy=a.referrerPolicy),a.crossOrigin==="use-credentials"?u.credentials="include":a.crossOrigin==="anonymous"?u.credentials="omit":u.credentials="same-origin",u}function r(a){if(a.ep)return;a.ep=!0;const u=n(a);fetch(a.href,u)}})();const T="modulepreload",A=function(i,e){return new URL(i,e).href},M={},L=function(e,n,r){let a=Promise.resolve();if(n&&n.length>0){let t=function(_){return Promise.all(_.map(p=>Promise.resolve(p).then(b=>({status:"fulfilled",value:b}),b=>({status:"rejected",reason:b}))))};const l=document.getElementsByTagName("link"),o=document.querySelector("meta[property=csp-nonce]"),s=(o==null?void 0:o.nonce)||(o==null?void 0:o.getAttribute("nonce"));a=t(n.map(_=>{if(_=A(_,r),_ in M)return;M[_]=!0;const p=_.endsWith(".css"),b=p?'[rel="stylesheet"]':"";if(!!r)for(let h=l.length-1;h>=0;h--){const v=l[h];if(v.href===_&&(!p||v.rel==="stylesheet"))return}else if(document.querySelector(`link[href="${_}"]${b}`))return;const m=document.createElement("link");if(m.rel=p?"stylesheet":T,p||(m.as="script"),m.crossOrigin="",m.href=_,s&&m.setAttribute("nonce",s),document.head.appendChild(m),p)return new Promise((h,v)=>{m.addEventListener("load",h),m.addEventListener("error",()=>v(new Error(`Unable to preload CSS for ${_}`)))})}))}function u(t){const l=new Event("vite:preloadError",{cancelable:!0});if(l.payload=t,window.dispatchEvent(l),!l.defaultPrevented)throw t}return a.then(t=>{for(const l of t||[])l.status==="rejected"&&u(l.reason);return e().catch(u)})};function c(i){const e=[];let n="",r=[],a=!1;const u=i.replace(/^﻿/,"");for(let o=0;o<u.length;o++){const s=u[o];a?s==='"'&&u[o+1]==='"'?(n+='"',o++):s==='"'?a=!1:n+=s:s==='"'?a=!0:s===","?(r.push(n),n=""):s===`
+`||s==="\r"?(s==="\r"&&u[o+1]===`
+`&&o++,r.push(n),n="",(r.length>1||r[0]!=="")&&e.push(r),r=[]):n+=s}(n!==""||r.length)&&(r.push(n),e.push(r));const[t,...l]=e;return l.map(o=>Object.fromEntries(t.map((s,_)=>[s,o[_]??""])))}const f=(i,e)=>{const n={...i};for(const r of e)n[r]=Number(i[r]||0);return n};function N(i){return{etapes:c(i.etapes).map(e=>f(e,["Ordre","DureeIndicative"])).sort((e,n)=>e.Ordre-n.Ordre),dialogues:c(i.dialogues),rumeurs:c(i.rumeurs).map(e=>f(e,["Poids"])),memoire:c(i.memoire),flags:c(i.flags).map(e=>f(e,["Defaut"])),lieux:c(i.lieux).map(e=>f(e,["X","Y","Z"])),personnages:c(i.personnages).map(e=>f(e,["Temoin","ConeAngle","ConePortee"])),portes:c(i.portes),textes:Object.fromEntries(c(i.textes).map(e=>[e.Name,e.Texte]))}}const j=`Name,Jour,Phase,Ordre,Type,Lieu,Cible,Objectif,Condition,Effet,DureeIndicative
 J39_000,1939,reveil,1,fondu,chambre,,Été 1939,,,5
 J39_010,1939,reveil,2,lire,chambre,RADIO_39,Allumer le poste de radio,,,10
 J39_020,1939,reveil,3,lire,chambre,JOURNAL_39,Lire le journal intime,,,15
@@ -56,7 +56,7 @@ J42_160,1942,retour,51,aller,cour,,Rentrer avant le couvre-feu,blum_servi=0,,20
 J42_170,1942,retour,52,parler,cour,GARD_42_SOIR,Bonsoir à la gardienne,,,20
 J42_180,1942,retour,53,aller,chambre,,Monter à la chambre,,,10
 FIN_010,fin,fin,54,photo,chambre,PHOTO_FIN,Regarder la photo posée sur la table,,,30
-`,J=`Name,Scene,Noeud,Type,Locuteur,Texte,Suivant,Condition,Effet
+`,U=`Name,Scene,Noeud,Type,Locuteur,Texte,Suivant,Condition,Effet
 RADIO_39_01,RADIO_39,a,archive,radio,"Une chanson à la mode grésille dans le poste. Par la lucarne, la lumière de l’été.",,,
 JOURNAL_39_01,JOURNAL_39,a,archive,journal,« Paris. Je n’en reviens pas. Une chambre sous les toits pour moi seule. L’oncle Marcel m’attend au Bougnat ce matin. Maman dit de bien écouter et de ne pas répondre. »,,,
 GARD_39_01,GARD_39,a,replique,gardienne,"C’est vous, la petite Auvergnate du sixième ? La nièce du bougnat ?",,,
@@ -125,11 +125,13 @@ EMILE_41_13,EMILE_41,non,replique,emile,D’accord. Alors je la garde.,,,
 EMILE_41_14,EMILE_41,non,replique,emile,Dis à l’oncle qu’il peut être tranquille.,,,
 VO_41_01,VO_41,a,voixoff,suzanne_agee,« Je n’ai jamais su si la voisine m’avait vue. Je sais seulement que personne n’est venu. »,,arme_acceptee=1,
 VO_41_02,VO_41,a,voixoff,suzanne_agee,"« J’ai obéi à mon oncle. J’ai revu Émile une seule fois, bien plus tard. »",,arme_acceptee=0,
-CACHER_41_01,CACHER_41,a,replique,note,"La cour est presque vide. Au deuxième, une voisine secoue un chiffon à sa fenêtre.",,,
-CACHER_41_02,CACHER_41,a,choix,suzanne,Attendre qu’elle referme sa fenêtre.,ok,,
-CACHER_41_03,CACHER_41,a,choix,suzanne,Y aller tout de suite.,vue,,
+CACHER_41_01,CACHER_41,a,replique,note,"La cour est presque vide. Au deuxième, une voisine secoue un chiffon à sa fenêtre.",,mode=texte,
+CACHER_41_02,CACHER_41,a,choix,suzanne,Attendre qu’elle referme sa fenêtre.,ok,mode=texte,
+CACHER_41_03,CACHER_41,a,choix,suzanne,Y aller tout de suite.,vue,mode=texte,
+CACHER_41_06,CACHER_41,a,replique,note,Suzanne glisse le paquet derrière la pierre. Personne n’a rien vu.,,mode=3d&vu_maintenant=0,arme_en_main=0
+CACHER_41_07,CACHER_41,a,replique,note,"Suzanne glisse le paquet derrière la pierre. Quand elle relève la tête, on la regarde.",,mode=3d&vu_maintenant=1,arme_en_main=0|vue_planque=1|planque_grillee=1
 CACHER_41_04,CACHER_41,ok,replique,note,La fenêtre se ferme. Suzanne glisse le paquet derrière la pierre.,,,arme_en_main=0
-CACHER_41_05,CACHER_41,vue,replique,note,"Suzanne glisse le paquet derrière la pierre. Quand elle relève la tête, la voisine la regarde.",,,arme_en_main=0|vue_par_voisine=1|planque_grillee=1
+CACHER_41_05,CACHER_41,vue,replique,note,"Suzanne glisse le paquet derrière la pierre. Quand elle relève la tête, la voisine la regarde.",,,arme_en_main=0|vue_planque=1|planque_grillee=1
 GARD_41_SOIR_01,GARD_41_SOIR,a,replique,gardienne,"Vous rentrez tard, Suzanne. Avec ce qui s’est passé, moi je ne traînerais pas.",,arme_acceptee=1,
 GARD_41_SOIR_02,GARD_41_SOIR,a,replique,gardienne,Bonsoir Suzanne. Fermez bien vos volets.,,arme_acceptee=0,
 GARD_41_SOIR_04,GARD_41_SOIR,a,rumeurs,gardienne,,,,
@@ -145,8 +147,9 @@ GARD_42_01,GARD_42,a,replique,gardienne,Vous avez vu ? Ils en portent tous une c
 GARD_42_02,GARD_42,a,rumeurs,gardienne,,,,
 GARD_42_03,GARD_42,a,replique,gardienne,"On me pose des questions sur vous, vous savez. Je réponds que je ne sais rien. C’est vrai, d’ailleurs ?",,rumeurs>=2,
 GARD_42_04,GARD_42,a,replique,suzanne,"Bonne journée, madame.",,,
-RECUP_42_01,RECUP_42,a,replique,note,Deux soldats remontent la place. Suzanne attend qu’ils aient passé l’entrée de la cour.,,,
-RECUP_42_02,RECUP_42,a,replique,note,L’enveloppe est derrière la pierre. Elle la glisse sous le linge du panier.,,,papiers_en_main=1
+RECUP_42_01,RECUP_42,a,replique,note,Deux soldats remontent la place. Suzanne attend qu’ils aient passé l’entrée de la cour.,,mode=texte,
+RECUP_42_02,RECUP_42,a,replique,note,L’enveloppe est derrière la pierre. Elle la glisse sous le linge du panier.,,vu_maintenant=0,papiers_en_main=1
+RECUP_42_03,RECUP_42,a,replique,note,"L’enveloppe est derrière la pierre. Elle la glisse sous le linge du panier. Derrière elle, quelqu’un s’est arrêté de marcher.",,vu_maintenant=1,papiers_en_main=1|vue_recup=1
 EDUARDO_42_01,EDUARDO_42,a,replique,eduardo,"Un livre que vous aviez commandé, mademoiselle. Ne l’ouvrez pas ici.",,,papiers_en_main=1
 EDUARDO_42_02,EDUARDO_42,a,replique,eduardo,"Le mur, c’est fini. Quelqu’un a parlé de la cour.",,,
 MINOT_42_01,MINOT_42,a,replique,mme_minot,Toujours rien. Un an sans une carte. On finit par ne plus guetter le facteur.,,,
@@ -188,11 +191,12 @@ PHOTO_FIN_02,PHOTO_FIN,a,archive,photo,Monsieur Minot n’y est plus. Monsieur B
 PHOTO_FIN_03,PHOTO_FIN,a,archive,photo,Émile n’y est plus.,,emile_arrete=1,
 PHOTO_FIN_04,PHOTO_FIN,a,archive,photo,"Émile se tient au bord du cadre, à moitié tourné.",,emile_arrete=0,
 PHOTO_FIN_05,PHOTO_FIN,a,voixoff,suzanne_agee,"« On me demande souvent quand j’ai choisi. Je n’ai pas choisi un jour. J’ai servi des cafés, j’ai écouté, et à un moment c’était fait. »",,,
-`,U=`Name,Declencheur,Jour,TexteTable,TexteGardienne,Poids
+`,J=`Name,Declencheur,Jour,TexteTable,TexteGardienne,Poids
 rumeur_questions,minot_fermee=1,1942,Il paraît que la petite du Bougnat pose des questions aux gens chez qui elle livre.,"On raconte que vous posez des questions, Suzanne. Aux clients. Moi je répète ce qu’on me dit.",1
-rumeur_cour,vue_par_voisine=1,1942,"Y a une fille du quartier qui traîne dans la cour le soir. Près du mur. Je dis ça, je dis rien.","La dame du deuxième dit qu’elle vous a vue dans la cour, un soir, l’été dernier. Je lui ai dit de s’occuper de son linge.",1
+rumeur_cour,vue_planque=1,1942,"Y a une fille du quartier qui traîne au mur de la cour, le soir. Je dis ça, je dis rien.","On m’a dit qu’on vous avait vue au mur de la cour, un soir, l’été dernier. Je n’ai rien répondu.",1
 rumeur_incident,blum_servi=1,1942,"Au Bougnat, la nièce a servi le tailleur devant tout le monde.","Votre histoire de ce midi, elle a déjà fait le tour de la place.",1
 rumeur_ecoute,surprises_ecoute>=1,1941,"La petite du Bougnat, elle a l’oreille qui traîne. Parlez moins fort quand elle passe.","On dit au café que vous écoutez aux tables, Suzanne. Faites attention à ce qu’on dit de vous.",1
+rumeur_mur,vue_recup=1,1942,"La petite du Bougnat, elle fouille dans les murs de la cour. Qu’est-ce qu’elle cherche ?","Ce matin, vous trafiquiez quoi, au mur ? On me l’a déjà raconté deux fois.",1
 `,B=`Name,Categorie,Texte,Condition
 mem_enjeu_39,enjeu,C’était mon premier jour. Je voulais seulement ne rien casser.,jour=1939
 mem_enjeu_41,enjeu,"Ce jour-là, tout le monde chuchotait le même mot : Barbès.",jour=1941
@@ -215,7 +219,7 @@ minot_contact,bool,0,Madame Minot est un contact : elle prévient du barrage en 
 minot_fermee,bool,0,Madame Minot s’est fermée : rumeur des questions
 arme_acceptee,bool,0,Suzanne a accepté de cacher l’arme d’Émile
 arme_en_main,bool,0,Suzanne porte l’arme
-vue_par_voisine,bool,0,La voisine a vu Suzanne à l’anfractuosité
+vue_planque,bool,0,Quelqu’un a vu Suzanne cacher l’arme dans le mur
 planque_grillee,bool,0,L’anfractuosité ne sert plus en 1942
 emile_arrete,bool,0,Émile a été arrêté après le refus de Suzanne
 marcel_muet,bool,0,Marcel et Suzanne se parlent à peine
@@ -223,6 +227,8 @@ papiers_en_main,bool,0,Suzanne porte l’enveloppe des Blum
 blum_servi,bool,0,Suzanne a servi Monsieur Blum malgré Marcel
 papiers_livres,bool,0,L’enveloppe est arrivée chez les Blum
 surprises_ecoute,int,0,Nombre de fois où une table a surpris Suzanne à écouter sans rien faire
+vue_recup,bool,0,Quelqu’un a vu Suzanne reprendre l’enveloppe dans le mur
+vu_maintenant,bool,0,Posé par la version 3D juste avant E : un témoin regarde Suzanne en ce moment
 `,S=`Name,Type,Libelle,X,Y,Z,Etat1939,Etat1941,Etat1942
 chambre,lieu,Chambre de bonne,-2800,2400,863,Lucarne ouverte,Lucarne calfeutrée,Lucarne calfeutrée
 chambre_porte,lieu,Porte de la chambre,-2820,2930,863,,,
@@ -247,26 +253,28 @@ affiches,decor,Affiches et colonne Morris,300,1200,0,GRAND BAL du 14 juillet / p
 vitres,decor,Vitres,0,0,0,Normales,Calfeutrées,Calfeutrées
 reverberes,decor,Réverbères,850,200,0,Normaux,Peints,Peints
 lumiere,decor,Lumière,0,0,0,Été franc,Été légèrement désaturé,"Printemps, oiseaux"
-`,x=`Name,Libelle,Lieu1939,Lieu1941,Lieu1942,Temoin,ConeAngle,ConePortee,Condition,Silhouette,Modele
-suzanne,Suzanne,,,,0,0,0,,femme,
-suzanne_agee,"Suzanne, des années plus tard",,,,0,0,0,,femme,
-marcel,Marcel,bougnat_comptoir,bougnat_comptoir,bougnat_comptoir,0,0,0,,homme,Business_Male_06
-emile,Émile,bougnat,librairie,bougnat,0,0,0,emile_arrete=0,homme,Male_Adult_02
-gardienne,La gardienne,cour,cour,cour,1,110,1200,,femme,Female_Adult_07
-mme_minot,Madame Minot,bougnat_table1,minot,bougnat_table1,0,0,0,,femme,Business_Female_03
-m_minot,Monsieur Minot,bougnat_table1,,,0,0,0,,homme,Business_Male_03
-blum,Monsieur Blum,bougnat_comptoir,bougnat_table3,bougnat_table3,0,0,0,,homme,Business_Male_04
-eduardo,Eduardo,bougnat_table2,librairie,bougnat,0,0,0,,homme,Male_Adult_07
-voisine,La voisine,,cour,cour,1,70,2000,,femme,Female_Adult_04
-soldat,Soldat,,controle41,barrage,1,90,1500,,soldat,Police_Male_03
-patrouille,Patrouille,,,place,1,90,1800,,soldat,Police_Male_03
-habitue_1,Un habitué,bougnat_table2,bougnat_table1,,0,0,0,,homme,Gardener_Male_01
-habitue_2,Un habitué,bougnat_table2,bougnat_table2,bougnat_table2,0,0,0,,homme,Business_Male_05
-cliente,Une cliente,,bougnat_table2,bougnat_table2,0,0,0,,femme,Business_Female_02
-radio,La radio,,,,0,0,0,,homme,
-journal,Le journal,,,,0,0,0,,homme,
-photo,La photo,,,,0,0,0,,homme,
-note,,,,,0,0,0,,homme,
+fenetre_voisine,temoin,Fenêtre de la voisine,-1950,2740,520,,,
+patrouille_b,temoin,Bout de la ronde,-1300,2650,0,,,
+`,x=`Name,Libelle,Lieu1939,Lieu1941,Lieu1942,Temoin,ConeAngle,ConePortee,Condition,Silhouette,Modele,Regard,RegardCible
+suzanne,Suzanne,,,,0,0,0,,femme,,,
+suzanne_agee,"Suzanne, des années plus tard",,,,0,0,0,,femme,,,
+marcel,Marcel,bougnat_comptoir,bougnat_comptoir,bougnat_comptoir,0,0,0,,homme,Business_Male_06,,
+emile,Émile,bougnat,librairie,bougnat,0,0,0,emile_arrete=0,homme,Male_Adult_02,,
+gardienne,La gardienne,cour,cour,cour,1,90,1000,,femme,Female_Adult_07,balaye,escalier
+mme_minot,Madame Minot,bougnat_table1,minot,bougnat_table1,0,0,0,,femme,Business_Female_03,,
+m_minot,Monsieur Minot,bougnat_table1,,,0,0,0,,homme,Business_Male_03,,
+blum,Monsieur Blum,bougnat_comptoir,bougnat_table3,bougnat_table3,0,0,0,,homme,Business_Male_04,,
+eduardo,Eduardo,bougnat_table2,librairie,bougnat,0,0,0,,homme,Male_Adult_07,,
+voisine,La voisine,,fenetre_voisine,fenetre_voisine,1,60,2000,,femme,Female_Adult_04,intermittent,anfractuosite
+soldat,Soldat,,controle41,barrage,1,90,1500,,soldat,Police_Male_03,fixe,place
+patrouille,Patrouille,,,place,1,90,1800,,soldat,Police_Male_03,ronde,patrouille_b
+habitue_1,Un habitué,bougnat_table2,bougnat_table1,,0,0,0,,homme,Gardener_Male_01,,
+habitue_2,Un habitué,bougnat_table2,bougnat_table2,bougnat_table2,0,0,0,,homme,Business_Male_05,,
+cliente,Une cliente,,bougnat_table2,bougnat_table2,0,0,0,,femme,Business_Female_02,,
+radio,La radio,,,,0,0,0,,homme,,,
+journal,Le journal,,,,0,0,0,,homme,,,
+photo,La photo,,,,0,0,0,,homme,,,
+note,,,,,0,0,0,,homme,,,
 `,D=`Name,LieuA,LieuB,LibelleAversB,LibelleBversA
 porte_immeuble,chambre_porte,escalier,Descendre dans la cour,Monter à la chambre
 `,P=`Name,Texte
@@ -310,4 +318,6 @@ geste_servir,s’affairer à la table
 geste_balayer,balayer
 on_te_regarde,On te regarde. Occupe-toi les mains.
 aide_ecoute,"Reste occupée près de la table pour entendre. Si tu restes plantée, ils se taisent."
-`,y={etapes:j,dialogues:J,rumeurs:U,memoire:B,flags:z,lieux:S,personnages:x,portes:D,textes:P};function v(i,e){return i.trim()?i.split("&").every(r=>{const n=r.trim();if(n.startsWith("etape:"))return e.etapeFaite(n.slice(6));if(n.startsWith("entendu:"))return e.aEntendu(n.slice(8));const a=n.match(/^([\w]+)\s*(>=|<=|!=|=)\s*(.+)$/);if(!a)throw new Error(`Condition illisible : "${n}"`);const[,o,t,l]=a,u=e.valeur(o);return t==="="?String(u)===l:t==="!="?String(u)!==l:t===">="?Number(u)>=Number(l):Number(u)<=Number(l)}):!0}function O(i,e){if(i.trim())for(const r of i.split("|")){const n=r.trim().match(/^(\w+)\s*(=|\+|-)\s*(-?\d+)$/);if(!n)throw new Error(`Effet illisible : "${r}"`);const[,a,o,t]=n;if(!(a in e))throw new Error(`Flag inconnu dans un effet : "${a}"`);e[a]=o==="="?Number(t):e[a]+(o==="+"?1:-1)*Number(t)}}class V{constructor(e){p(this,"flags",{});p(this,"faites",new Set);p(this,"entendu",[]);p(this,"index",-1);p(this,"scene",null);p(this,"enCours",!1);this.d=e,this.recommencer()}recommencer(){this.flags=Object.fromEntries(this.d.flags.map(e=>[e.Name,e.Defaut])),this.faites.clear(),this.entendu=[],this.index=-1,this.scene=null,this.enCours=!1,this.etapeSuivante()}valeur(e){var r;if(e==="rumeurs")return this.rumeursActives().reduce((n,a)=>n+a.Poids,0);if(e==="jour")return((r=this.etape)==null?void 0:r.Jour)??"fin";if(e in this.flags)return this.flags[e];throw new Error(`Variable inconnue dans une condition : "${e}"`)}etapeFaite(e){return this.faites.has(e)}aEntendu(e){return this.entendu.includes(e)}rumeursActives(){var n;const e=["1939","1941","1941b","1942","fin"],r=e.indexOf(((n=this.etape)==null?void 0:n.Jour)??"fin");return this.d.rumeurs.filter(a=>e.indexOf(a.Jour)<=r&&v(a.Declencheur,this))}get etape(){return this.d.etapes[this.index]}vue(){const e=this.etape;if(!e)return{genre:"fin"};if(!this.enCours)return{genre:"etape",etape:e};const r=this.scene;return r.file.length?{genre:"replique",etape:e,...r.file[0]}:{genre:"choix",etape:e,choix:r.choix}}agir(e){const r=this.etape;if(!r)return;if(!this.enCours)return this.enCours=!0,this.scene=this.aUneScene(r.Cible)?this.ouvrirNoeud(r.Cible,this.premierNoeud(r.Cible)):null,this.scene?this.avancerSiVide():this.terminerEtape();const n=this.scene;if(n.file.length){const{replique:o}=n.file.shift();return O(o.Effet,this.flags),o.Type==="ecoute"&&this.entendu.push(o.Name),this.avancerSiVide()}const a=n.choix[e??-1];a&&(O(a.Effet,this.flags),this.allerAuNoeud(n.scene,a.Suivant))}interrompreEcoute(){const e=this.scene;!this.enCours||!e||!e.file.length||e.file[0].replique.Type!=="ecoute"||(e.file=e.file.filter(r=>r.replique.Type!=="ecoute"),"surprises_ecoute"in this.flags&&this.flags.surprises_ecoute++,this.avancerSiVide())}allerA(e){const r=this.d.etapes.findIndex(n=>n.Name===e);if(r<0)throw new Error(`Étape inconnue : ${e}`);this.faites=new Set(this.d.etapes.slice(0,r).map(n=>n.Name)),this.index=r,this.scene=null,this.enCours=!1}aUneScene(e){return!!e&&this.d.dialogues.some(r=>r.Scene===e)}premierNoeud(e){return this.d.dialogues.find(r=>r.Scene===e).Noeud}ouvrirNoeud(e,r){const n=this.d.dialogues.filter(t=>t.Scene===e&&t.Noeud===r&&v(t.Condition,this)),a=[];let o="";for(const t of n)if(t.Type!=="choix"){if(t.Type==="rumeurs"){for(const l of this.rumeursActives())a.push({replique:{...t,Type:"replique",Name:`${t.Name}:${l.Name}`},texte:t.Locuteur==="gardienne"?l.TexteGardienne:l.TexteTable});continue}a.push({replique:t,texte:t.Texte}),o=t.Suivant}return{scene:e,file:a,choix:n.filter(t=>t.Type==="choix"),suivant:o}}allerAuNoeud(e,r){if(!r)return this.terminerEtape();this.scene=this.ouvrirNoeud(e,r),this.avancerSiVide()}avancerSiVide(){const e=this.scene;e.file.length||(e.choix=e.choix.filter(r=>v(r.Condition,this)),!e.choix.length&&this.allerAuNoeud(e.scene,e.suivant))}terminerEtape(){const e=this.etape;O(e.Effet,this.flags),this.faites.add(e.Name),this.scene=null,this.enCours=!1,this.etapeSuivante()}etapeSuivante(){do this.index++;while(this.etape&&!v(this.etape.Condition,this));this.etape&&!this.etape.Objectif&&this.agir()}}const g=new V(N(y)),I=document.getElementById("app"),T=window;T.jeu=g;async function G(){if(location.hash==="#texte"){const{monterInterfaceTexte:i}=await L(async()=>{const{monterInterfaceTexte:e}=await import("./texte-CLwHvIAd.js");return{monterInterfaceTexte:e}},__vite__mapDeps([0,1]),import.meta.url);i(I,g)}else{const{lancerPartie3d:i}=await L(async()=>{const{lancerPartie3d:e}=await import("./partie3d-Cqjg1TAJ.js");return{lancerPartie3d:e}},__vite__mapDeps([2,3]),import.meta.url);T.partie=await i(I,g)}}window.addEventListener("hashchange",()=>location.reload());G();export{v as e};
+on_te_voit,On te voit.
+personne,Personne ne regarde.
+`,y={etapes:j,dialogues:U,rumeurs:J,memoire:B,flags:z,lieux:S,personnages:x,portes:D,textes:P};function E(i,e){return i.trim()?i.split("&").every(n=>{const r=n.trim();if(r.startsWith("etape:"))return e.etapeFaite(r.slice(6));if(r.startsWith("entendu:"))return e.aEntendu(r.slice(8));const a=r.match(/^([\w]+)\s*(>=|<=|!=|=)\s*(.+)$/);if(!a)throw new Error(`Condition illisible : "${r}"`);const[,u,t,l]=a,o=e.valeur(u);return t==="="?String(o)===l:t==="!="?String(o)!==l:t===">="?Number(o)>=Number(l):Number(o)<=Number(l)}):!0}function g(i,e){if(i.trim())for(const n of i.split("|")){const r=n.trim().match(/^(\w+)\s*(=|\+|-)\s*(-?\d+)$/);if(!r)throw new Error(`Effet illisible : "${n}"`);const[,a,u,t]=r;if(!(a in e))throw new Error(`Flag inconnu dans un effet : "${a}"`);e[a]=u==="="?Number(t):e[a]+(u==="+"?1:-1)*Number(t)}}class V{constructor(e){d(this,"flags",{});d(this,"mode","texte");d(this,"faites",new Set);d(this,"entendu",[]);d(this,"index",-1);d(this,"scene",null);d(this,"enCours",!1);this.d=e,this.recommencer()}recommencer(){this.flags=Object.fromEntries(this.d.flags.map(e=>[e.Name,e.Defaut])),this.faites.clear(),this.entendu=[],this.index=-1,this.scene=null,this.enCours=!1,this.etapeSuivante()}valeur(e){var n;if(e==="rumeurs")return this.rumeursActives().reduce((r,a)=>r+a.Poids,0);if(e==="jour")return((n=this.etape)==null?void 0:n.Jour)??"fin";if(e==="mode")return this.mode;if(e in this.flags)return this.flags[e];throw new Error(`Variable inconnue dans une condition : "${e}"`)}etapeFaite(e){return this.faites.has(e)}aEntendu(e){return this.entendu.includes(e)}rumeursActives(){var r;const e=["1939","1941","1941b","1942","fin"],n=e.indexOf(((r=this.etape)==null?void 0:r.Jour)??"fin");return this.d.rumeurs.filter(a=>e.indexOf(a.Jour)<=n&&E(a.Declencheur,this))}get etape(){return this.d.etapes[this.index]}vue(){const e=this.etape;if(!e)return{genre:"fin"};if(!this.enCours)return{genre:"etape",etape:e};const n=this.scene;return n.file.length?{genre:"replique",etape:e,...n.file[0]}:{genre:"choix",etape:e,choix:n.choix}}agir(e){const n=this.etape;if(!n)return;if(!this.enCours)return this.enCours=!0,this.scene=this.aUneScene(n.Cible)?this.ouvrirNoeud(n.Cible,this.premierNoeud(n.Cible)):null,this.scene?this.avancerSiVide():this.terminerEtape();const r=this.scene;if(r.file.length){const{replique:u}=r.file.shift();return g(u.Effet,this.flags),u.Type==="ecoute"&&this.entendu.push(u.Name),this.avancerSiVide()}const a=r.choix[e??-1];a&&(g(a.Effet,this.flags),this.allerAuNoeud(r.scene,a.Suivant))}interrompreEcoute(){const e=this.scene;!this.enCours||!e||!e.file.length||e.file[0].replique.Type!=="ecoute"||(e.file=e.file.filter(n=>n.replique.Type!=="ecoute"),"surprises_ecoute"in this.flags&&this.flags.surprises_ecoute++,this.avancerSiVide())}allerA(e){const n=this.d.etapes.findIndex(r=>r.Name===e);if(n<0)throw new Error(`Étape inconnue : ${e}`);this.faites=new Set(this.d.etapes.slice(0,n).map(r=>r.Name)),this.index=n,this.scene=null,this.enCours=!1}aUneScene(e){return!!e&&this.d.dialogues.some(n=>n.Scene===e)}premierNoeud(e){return this.d.dialogues.find(n=>n.Scene===e).Noeud}ouvrirNoeud(e,n){const r=this.d.dialogues.filter(t=>t.Scene===e&&t.Noeud===n&&E(t.Condition,this)),a=[];let u="";for(const t of r)if(t.Type!=="choix"){if(t.Type==="rumeurs"){for(const l of this.rumeursActives())a.push({replique:{...t,Type:"replique",Name:`${t.Name}:${l.Name}`},texte:t.Locuteur==="gardienne"?l.TexteGardienne:l.TexteTable});continue}a.push({replique:t,texte:t.Texte}),u=t.Suivant}return{scene:e,file:a,choix:r.filter(t=>t.Type==="choix"),suivant:u}}allerAuNoeud(e,n){if(!n)return this.terminerEtape();this.scene=this.ouvrirNoeud(e,n),this.avancerSiVide()}avancerSiVide(){const e=this.scene;e.file.length||(e.choix=e.choix.filter(n=>E(n.Condition,this)),!e.choix.length&&this.allerAuNoeud(e.scene,e.suivant))}terminerEtape(){const e=this.etape;g(e.Effet,this.flags),this.faites.add(e.Name),this.scene=null,this.enCours=!1,this.etapeSuivante()}etapeSuivante(){do this.index++;while(this.etape&&!E(this.etape.Condition,this));this.etape&&!this.etape.Objectif&&this.agir()}}const O=new V(N(y)),q=document.getElementById("app"),R=window;R.jeu=O;async function G(){if(location.hash==="#texte"){const{monterInterfaceTexte:i}=await L(async()=>{const{monterInterfaceTexte:e}=await import("./texte-CLwHvIAd.js");return{monterInterfaceTexte:e}},__vite__mapDeps([0,1]),import.meta.url);i(q,O)}else{O.mode="3d";const{lancerPartie3d:i}=await L(async()=>{const{lancerPartie3d:e}=await import("./partie3d-CHabiQTh.js");return{lancerPartie3d:e}},__vite__mapDeps([2,3]),import.meta.url);R.partie=await i(q,O)}}window.addEventListener("hashchange",()=>location.reload());G();export{E as e};

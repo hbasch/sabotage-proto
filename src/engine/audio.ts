@@ -34,5 +34,19 @@ export class Audio {
     m.gain.gain.setTargetAtTime(Math.max(0, volume) * 0.5, t, 0.15);
     m.filtre.frequency.setTargetAtTime(350 + clarte * 900, t, 0.2);
   }
+  private voix: HTMLAudioElement | null = null; private dispo: Set<string> | null = null; private derniere = '';
+  /** Charge la liste des répliques enregistrées (voix/liste.json). */
+  async chargerVoix(racine: string): Promise<void> {
+    this.racine = racine;
+    try { this.dispo = new Set(await (await fetch(`${racine}voix/liste.json`)).json()); } catch { this.dispo = new Set(); }
+  }
+  private racine = './';
+  /** Joue la voix d'une réplique si elle existe, et coupe la précédente. Rien si nom vide. */
+  dire(nom: string): void {
+    if (nom === this.derniere) return; this.derniere = nom;
+    if (this.voix) { this.voix.pause(); this.voix = null; }
+    if (!nom || !this.dispo?.has(nom)) return;
+    this.voix = new window.Audio(`${this.racine}voix/${nom}.mp3`); this.voix.volume = 0.9; void this.voix.play().catch(() => {});
+  }
   taire(): void { for (const [cle] of this.murmures) this.murmure(cle, 0, 0); }
 }

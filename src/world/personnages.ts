@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 
 /** Dossier des fichiers lourds : servis à la racine en développement, à côté de jeu/ une fois en ligne. */
-const RACINE = import.meta.env.DEV ? './' : '../assets-jeu/';
+export const RACINE = import.meta.env.DEV ? './' : '../assets-jeu/';
 const loader = new GLTFLoader();
 const modeles = new Map<string, Promise<THREE.Object3D | null>>();
 const clips = new Map<string, Promise<THREE.AnimationClip[]>>();

@@ -9,7 +9,8 @@ import { construireQuartier, posLieu } from '../world/quartier';
 import { HAUTEUR_JOUEUR, murGene, pousser, type Mur } from '../world/collision';
 import { creerHud, type Etiquette } from '../ui/hud';
 import { Audio } from '../engine/audio';
-import { creerActeur, type Acteur } from '../world/personnages';
+import { creerActeur, RACINE, type Acteur } from '../world/personnages';
+import { creerTemoin, majTemoin, masque, type Temoin } from './temoins';
 
 // Écoute : rayon où l'on entend une table, secondes de prétexte données par un geste, secondes avant que la table se taise.
 const RAYON_ECOUTE = 3.2, PRETEXTE = 4.5, PATIENCE = 4;
@@ -19,7 +20,7 @@ const colonneJour = (jour: string) => (jour === '1939' ? 'Lieu1939' : jour.start
 export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
   racine.innerHTML = ''; const cadre = document.createElement('div'); cadre.className = 'jeu3d'; racine.append(cadre);
   const rendu = await creerRendu(cadre); const { renderer, scene, camera, canvas, moteur } = rendu;
-  const controles = new Controles(canvas); const audio = new Audio();
+  const controles = new Controles(canvas); const audio = new Audio(); void audio.chargerVoix(RACINE);
   for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => audio.reveiller());
   const quartier = construireQuartier(jeu.d, rendu.saturation); scene.add(quartier.groupe);
   const hud = creerHud(cadre, jeu, moteur);
@@ -49,9 +50,12 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
   let mursPersos: Mur[] = [];                                             // on ne traverse pas les gens
   let assis: { lieu: string; m: THREE.Object3D; repos: number }[] = [];      // qui est à quel lieu, pour les regards et les murmures
   let acteurs: { nom: string; acteur: Acteur }[] = [];
+  let temoins: Temoin[] = [];
+  const balcon = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 0.7), new THREE.MeshStandardNodeMaterial({ color: 0x3c4042, roughness: 0.6 })); balcon.visible = false; scene.add(balcon);
   function peupler(jour: string) {
     const cle = jour + JSON.stringify(jeu.flags); if (cle === clePersos) return; clePersos = cle;
     persos.clear(); persosEtiquettes = []; assis = []; mursPersos = []; acteurs = [];
+    for (const w of temoins) scene.remove(w.cone); temoins = []; balcon.visible = false;
     const parLieu = new Map<string, number>(); const col = colonneJour(jour);
     for (const p of jeu.d.personnages) {
       const l = p[col]; if (!l || !evaluer(p.Condition, jeu)) continue;
@@ -67,6 +71,8 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
       persos.add(g); acteurs.push({ nom: p.Name, acteur }); assis.push({ lieu: l, m: g, repos: g.rotation.y });
       const rr = 0.22; mursPersos.push({ p: [[x - rr, z - rr], [x + rr, z - rr], [x + rr, z + rr], [x - rr, z + rr]], y0: base.y, y1: base.y + 1.7 });
       persosEtiquettes.push({ texte: p.Libelle, pos: new THREE.Vector3(x, base.y + (surChaise ? 1.6 : 2.0), z) });
+      if (L.Type === 'temoin' && base.y > 1) { g.position.set(base.x, base.y, base.z); balcon.position.set(base.x, base.y - 0.06, base.z); balcon.visible = true; persosEtiquettes[persosEtiquettes.length - 1].pos.set(base.x, base.y + 2, base.z); }
+      if (Number(p.Temoin) && p.RegardCible) { const c = posLieu(lieu(p.RegardCible)); g.rotation.y = Math.atan2(c.x - g.position.x, c.z - g.position.z); temoins.push(creerTemoin(p, g, c, 1.6, scene, p.Regard === 'ronde' ? posLieu(lieu('anfractuosite')) : undefined)); }
     }
   }
   const lieuxEtiquettes = jeu.d.lieux.filter(l => l.Type === 'lieu' && !l.Name.startsWith('bougnat_')).map(l => ({ texte: l.Libelle, pos: posLieu(l).setY(l.Z / 100 + 2.6) }));
@@ -101,6 +107,11 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
           [pieds.x, pieds.z] = pousser(nx, nz, murs);
         }
       }
+      const yeuxSuzanne = new THREE.Vector3(pieds.x, pieds.y + 1.2, pieds.z); const mursVue = quartier.murs(e.Jour, ouverts);
+      for (const w of temoins) majTemoin(w, dt, yeuxSuzanne, mursVue);
+      const vue = temoins.some(w => w.voit);
+      jeu.flags.vu_maintenant = vue ? 1 : 0;
+      const discret = v.genre === 'etape' && (e.Type === 'cacher' || e.Type === 'recuperer');
       const memeNiveau = Math.abs(pieds.y - pc.y) < 2; const dist = memeNiveau ? Math.hypot(pieds.x - pc.x, pieds.z - pc.z) : Infinity;
       const enEcoute = v.genre === 'replique' && v.replique.Type === 'ecoute';
       let regardee = false;
@@ -129,7 +140,8 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
         const pl = posLieu(lieu(l)); const dl = Math.abs(pieds.y - pl.y) < 2 ? Math.hypot(pieds.x - pl.x, pieds.z - pl.z) : 99; const base = Math.max(0, 1 - dl / 9) * 0.35;
         audio.murmure(l, enEcoute ? (l === e.Lieu ? base + ecoute.clarte * 0.5 : base * 0.3) : base, enEcoute && l === e.Lieu ? ecoute.clarte : 0.2);
       }
-      hud.ambiance(enEcoute ? ecoute.clarte : 1, regardee && ecoute.regard > 0.6 ? jeu.d.textes.on_te_regarde : enEcoute && e.Jour === '1939' ? jeu.d.textes.aide_ecoute : '');
+      const prochePlanque = discret && dist < 6;
+      hud.ambiance(enEcoute ? ecoute.clarte : 1, regardee && ecoute.regard > 0.6 ? jeu.d.textes.on_te_regarde : enEcoute && e.Jour === '1939' ? jeu.d.textes.aide_ecoute : prochePlanque ? (vue ? jeu.d.textes.on_te_voit : jeu.d.textes.personne) : '');
 
       if (v.genre === 'etape') {
         if (e.Type === 'fondu') { if (E) jeu.agir(); }
@@ -154,6 +166,7 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
 
     camera.position.set(pieds.x, pieds.y + YEUX, pieds.z); camera.rotation.set(controles.tangage, controles.lacet, 0);
     const v2 = jeu.vue();
+    audio.dire(v2.genre === 'replique' ? v2.replique.Name : '');
     hud.rendre(v2, invite, selection, controles.souriePrise);
     // Étiquettes : projetées à l'écran
     const w = canvas.clientWidth, h = canvas.clientHeight; const liste: Etiquette[] = [];
@@ -168,5 +181,6 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
   }
   renderer.setAnimationLoop(image);
   // Exposé pour les tests dans le navigateur. boucle(false) arrête la boucle d'images : le test appelle alors image() lui-même.
-  return { pieds, controles, acteurs: () => acteurs, image, boucle: (active: boolean) => renderer.setAnimationLoop(active ? image : null) };
+  const diag = (a: THREE.Vector3, b: THREE.Vector3) => { const mm = quartier.murs(jeu.etape?.Jour ?? '1939', ouverts); return { n: mm.length, masque: masque(mm, a, b), bloquants: mm.map((m, k) => masque([m], a, b) ? [k, m.y0, m.y1, m.g ?? '', JSON.stringify(m.p).slice(0, 90)] : null).filter(Boolean) }; };
+  return { pieds, controles, diag, acteurs: () => acteurs, temoins: () => temoins, image, boucle: (active: boolean) => renderer.setAnimationLoop(active ? image : null) };
 }

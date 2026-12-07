@@ -4,7 +4,7 @@ minot_contact,bool,0,Madame Minot est un contact : elle prévient du barrage en 
 minot_fermee,bool,0,Madame Minot s’est fermée : rumeur des questions
 arme_acceptee,bool,0,Suzanne a accepté de cacher l’arme d’Émile
 arme_en_main,bool,0,Suzanne porte l’arme
-vue_par_voisine,bool,0,La voisine a vu Suzanne à l’anfractuosité
+vue_planque,bool,0,Quelqu’un a vu Suzanne cacher l’arme dans le mur
 planque_grillee,bool,0,L’anfractuosité ne sert plus en 1942
 emile_arrete,bool,0,Émile a été arrêté après le refus de Suzanne
 marcel_muet,bool,0,Marcel et Suzanne se parlent à peine
@@ -12,3 +12,5 @@ papiers_en_main,bool,0,Suzanne porte l’enveloppe des Blum
 blum_servi,bool,0,Suzanne a servi Monsieur Blum malgré Marcel
 papiers_livres,bool,0,L’enveloppe est arrivée chez les Blum
 surprises_ecoute,int,0,Nombre de fois où une table a surpris Suzanne à écouter sans rien faire
+vue_recup,bool,0,Quelqu’un a vu Suzanne reprendre l’enveloppe dans le mur
+vu_maintenant,bool,0,Posé par la version 3D juste avant E : un témoin regarde Suzanne en ce moment

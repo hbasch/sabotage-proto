@@ -13,6 +13,8 @@ interface EtatScene { scene: string; file: { replique: Replique; texte: string }
 
 export class Jeu implements Contexte {
   flags: Record<string, number> = {};
+  /** 'texte' ou '3d' : certaines répliques n'existent que dans une version (conditions mode=...). */
+  mode = 'texte';
   faites = new Set<string>();
   entendu: string[] = [];            // Name des répliques d'écoute déjà entendues (pour la mémoire)
   private index = -1;
@@ -31,6 +33,7 @@ export class Jeu implements Contexte {
   valeur(nom: string): number | string {
     if (nom === 'rumeurs') return this.rumeursActives().reduce((s, r) => s + r.Poids, 0);
     if (nom === 'jour') return this.etape?.Jour ?? 'fin';
+    if (nom === 'mode') return this.mode;
     if (nom in this.flags) return this.flags[nom];
     throw new Error(`Variable inconnue dans une condition : "${nom}"`);
   }

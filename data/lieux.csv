@@ -22,3 +22,5 @@ affiches,decor,Affiches et colonne Morris,300,1200,0,GRAND BAL du 14 juillet / p
 vitres,decor,Vitres,0,0,0,Normales,Calfeutrées,Calfeutrées
 reverberes,decor,Réverbères,850,200,0,Normaux,Peints,Peints
 lumiere,decor,Lumière,0,0,0,Été franc,Été légèrement désaturé,"Printemps, oiseaux"
+fenetre_voisine,temoin,Fenêtre de la voisine,-1950,2740,520,,,
+patrouille_b,temoin,Bout de la ronde,-1300,2650,0,,,
