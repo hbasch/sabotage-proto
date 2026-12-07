@@ -14,7 +14,7 @@ const FORMAT: Record<string, [number, number]> = { affiche: [800, 1080], avis: [
 /** Marge de papier autour de l'image, en fraction du petit côté (le bord blanc des photos). */
 const MARGE: Record<string, number> = { affiche: 0.015, avis: 0.015, tract: 0.03, journal: 0.03, photo: 0.07, carnet: 0 };
 
-export interface Feuille { canvas: HTMLCanvasElement; provisoire: boolean; changer(cb: () => void): () => void }
+export interface Feuille { canvas: HTMLCanvasElement; provisoire: boolean; changer(cb: () => void): () => void; /** Traite tout de suite (le lecteur l'attend). */ presser(): void }
 
 /** Hasard reproductible : la même archive s'use toujours de la même façon. */
 function alea(graine: string) {
@@ -32,15 +32,33 @@ function charger(fichier: string): Promise<HTMLImageElement | null> {
   return p;
 }
 
+// Le traitement d'une feuille prend quelques dizaines de millisecondes : une à la fois, pour ne pas figer l'image
+// quand toute une rue d'affiches arrive d'un coup.
+const file: (() => void)[] = []; let enCours = false;
+function planifier(tache: () => void) {
+  file.push(tache); if (enCours) return; enCours = true;
+  const suivante = () => { const t = file.shift(); if (!t) { enCours = false; return; } t(); setTimeout(suivante, 0); };
+  setTimeout(suivante, 0);
+}
+function sortirDeLaFile(tache: () => void) { const i = file.indexOf(tache); if (i >= 0) { file.splice(i, 1); tache(); } }
+
 const feuilles = new Map<string, Feuille>();
 /** La feuille d'une archive. Tout de suite un fac-similé provisoire, remplacé par le scan dès qu'il est chargé. */
 export function feuille(a: Archive, texte = ''): Feuille {
   const cle = a.Type === 'carnet' ? `${a.Name}|${texte}` : a.Name;
   let f = feuilles.get(cle); if (f) return f;
   const canvas = document.createElement('canvas'); const abonnes = new Set<() => void>();
-  const ff: Feuille = { canvas, provisoire: true, changer: cb => { abonnes.add(cb); return () => abonnes.delete(cb); } };
+  let enAttente: (() => void) | null = null; let presse = false;
+  const ff: Feuille = {
+    canvas, provisoire: true, changer: cb => { abonnes.add(cb); return () => abonnes.delete(cb); },
+    presser: () => { presse = true; if (enAttente) sortirDeLaFile(enAttente); },
+  };
   composer(canvas, a, null, texte);
-  if (a.Image) void charger(a.Image).then(img => { if (!img) return; composer(canvas, a, img, texte); ff.provisoire = false; for (const cb of abonnes) cb(); });
+  if (a.Image) void charger(a.Image).then(img => {
+    if (!img) return;
+    enAttente = () => { enAttente = null; composer(canvas, a, img, texte); ff.provisoire = false; for (const cb of abonnes) cb(); };
+    if (presse) enAttente(); else planifier(enAttente);
+  });
   feuilles.set(cle, ff); return ff;
 }
 
@@ -53,9 +71,16 @@ export function copie(f: Feuille): HTMLCanvasElement {
 
 // ---------- Fabrication de la feuille
 
+/** Taille de la feuille : les proportions du scan (colonne Ratio), 1024 px sur le grand côté ; sinon le format du type. */
+function taille(a: Archive): [number, number] {
+  if (!(a.Ratio > 0)) return FORMAT[a.Type] ?? FORMAT.affiche;
+  return a.Ratio >= 1 ? [1024, Math.round(1024 / a.Ratio)] : [Math.round(1024 * a.Ratio), 1024];
+}
+
 function composer(cv: HTMLCanvasElement, a: Archive, img: HTMLImageElement | null, texte: string) {
-  const [W, H] = FORMAT[a.Type] ?? FORMAT.affiche; cv.width = W; cv.height = H;
+  const [W, H] = taille(a); cv.width = W; cv.height = H;
   const c = cv.getContext('2d', { willReadFrequently: true })!; const r = alea(a.Name);
+  if (a.Image && !img) { c.fillStyle = `rgb(${PAPIER.join(',')})`; c.fillRect(0, 0, W, H); return; }   // le scan arrive : papier nu en attendant
   c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
   const m = Math.round((MARGE[a.Type] ?? 0.02) * Math.min(W, H));
   if (img) {

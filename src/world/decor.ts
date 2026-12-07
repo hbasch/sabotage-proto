@@ -1,12 +1,13 @@
 // Décor : objets posés depuis data/decor.csv, détails de façade générés (balcons, jardinières, lanternes,
 // cheminées) et intérieur du Bougnat. Tout dépend de l'année quand la colonne Annees le dit.
 import * as THREE from 'three/webgpu';
-import type { Archive, Decor, Donnees } from '../game/donnees';
+import type { Decor, Donnees } from '../game/donnees';
 import { OBJETS, Poseur, creerMateriauxObjets } from './props';
 import { texteEnseigne, toileStore } from './textures';
-import { textureAffiche, textureArchive } from './archives';
+import { textureArchive } from './archives';
+import { ANNEES as ANNEES_AFF, type Afficheur, type Variantes, variantesParAnnee } from './affiches';
 import { construireCafe } from './cafe';
-import type { Mur } from './collision';
+import { dansPolygone, type Mur } from './collision';
 
 /** Position et cap three.js d'une ligne de decor.csv (cm Unreal, lacet Unreal en degrés). */
 export const posDecor = (d: Decor) => ({ x: d.Y / 100, y: d.Z / 100, z: -d.X / 100, ry: Math.PI - d.Lacet * Math.PI / 180 });
@@ -14,13 +15,15 @@ const ANNEES = ['1939', '1941', '1942'];
 const annee = (jour: string) => (jour === '1939' ? '1939' : jour.startsWith('1941') ? '1941' : '1942');
 
 interface Piece { k: string; m: number[] }
-/** Affiche qu'on peut lire de près : centre et normale en mètres three.js, année où elle est collée. */
-export interface AfficheLisible { an: string; centre: THREE.Vector3; normale: THREE.Vector3; archive: Archive }
+/** Part des emplacements de façade couverts d'affiches, selon l'année. */
+const DENSITE: Record<string, number> = { 1939: 0.2, 1941: 0.45, 1942: 0.5 };
+/** Pas d'affiches de rue près de ces lieux (rayon en m) : cour privée, escalier, planque, colonne Morris. */
+const SANS_AFFICHES: Record<string, number> = { cour: 8, escalier: 5, anfractuosite: 3, affiches: 2 };
 
-export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: number, z: number) => boolean) {
+export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: number, z: number) => boolean, afficheur: Afficheur, mursRue: Mur[]) {
   const mats = creerMateriauxObjets();
   const groupe = new THREE.Group(); groupe.name = 'decor';
-  const murs: Mur[] = []; const lisibles: AfficheLisible[] = [];
+  const murs: Mur[] = [];
   const parAnnee: Record<string, THREE.Object3D[]> = { 1939: [], 1941: [], 1942: [] };
   const poseurs: Record<string, Poseur> = { tous: new Poseur(), 1939: new Poseur(), 1941: new Poseur(), 1942: new Poseur() };
   const annees = (a: string) => (a ? a.split('|') : []);
@@ -54,16 +57,8 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
       geo.computeVertexNormals();
       const tex = toileStore(c1, c2); tex.repeat.set(l.Largeur / 1.0, 1);
       const m = new THREE.Mesh(geo, new THREE.MeshStandardNodeMaterial({ map: tex, side: THREE.DoubleSide, alphaTest: 0.5, roughness: 0.95 })); m.castShadow = true; o.add(m);
-    } else if (l.Objet === 'affiche') {
-      const variantes = l.Texte.split(' ;; ');
-      for (const [i, an] of ANNEES.entries()) {
-        if (l.Annees && !annees(l.Annees).includes(an)) continue;
-        const { tex, archive } = textureAffiche(d, variantes[Math.min(i, variantes.length - 1)], an === '1939' ? 'affiche' : 'avis');
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(l.Largeur, l.Hauteur), new THREE.MeshStandardNodeMaterial({ map: tex, roughness: 0.95, alphaTest: 0.5 }));
-        const p = pivot(x, y, z, ry); m.position.z = 0.02; p.add(m); parAnnee[an].push(p); groupe.add(p);
-        const normale = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry));
-        if (archive) lisibles.push({ an, centre: new THREE.Vector3(x, y, z).addScaledVector(normale, 0.02), normale, archive });
-      }
+    } else if (l.Objet === 'affiche') {                                    // archive ou texte, une variante par année
+      afficheur.poser(x + Math.sin(ry) * 0.02, y, z + Math.cos(ry) * 0.02, ry, variantesParAnnee(l.Texte, l.Annees), Math.max(l.Largeur, l.Hauteur), l.Largeur * 1.6);
       continue;
     } else if (l.Objet === 'document') {                                   // archive posée à plat (journal sur le comptoir…)
       const a = d.archives.find(x => x.Name === l.Texte); if (!a) { console.warn('Archive inconnue', l.Texte); continue; }
@@ -77,6 +72,10 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
   const hasard = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
   const dehors = (x: number, z: number) => estLibre(x, z) && !(x > -23.3 && x < -6.7 && z > 8.2 && z < 17.3);   // pas dans la salle du café
   let graine = 1;
+  // Pioche des affiches de rue par année (colonne Rue d'archives.csv), et places déjà prises par le décor.
+  const pioche = Object.fromEntries(ANNEES_AFF.map(an => [an, d.archives.filter(a => a.Rue.split('|').includes(an)).map(a => a.Name)])) as Record<string, string[]>;
+  const prises = d.decor.map(posDecor);
+  const pres = (x: number, z: number) => prises.some(p => Math.hypot(p.x - x, p.z - z) < 1.6);
   for (const p of pieces) {
     if (p.k !== 'bati') continue;
     const m = new THREE.Matrix4().fromArray(p.m); const ex = new THREE.Vector3().setFromMatrixColumn(m, 0), ey = new THREE.Vector3().setFromMatrixColumn(m, 1), ez = new THREE.Vector3().setFromMatrixColumn(m, 2), c = new THREE.Vector3().setFromMatrixPosition(m);
@@ -107,6 +106,36 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
     }
   }
 
+  // ---------- Affiches de rue : le long des murs qu'on longe à pied (relevé de collision), tous les 3 m, près des lieux
+  // du jeu. Pioche par année dans les archives marquées Rue ; parfois la même deux fois de suite, comme sur les photos d'époque.
+  const lieuxSol = d.lieux.filter(l => l.Z < 100 && l.Type !== 'decor').map(l => ({ x: l.Y / 100, z: -l.X / 100 }));
+  const presDuJeu = (x: number, z: number) => lieuxSol.some(l => Math.hypot(l.x - x, l.z - z) < 24);
+  const interdits = d.lieux.filter(l => SANS_AFFICHES[l.Name]).map(l => ({ x: l.Y / 100, z: -l.X / 100, r: SANS_AFFICHES[l.Name] }));
+  const interdit = (x: number, z: number) => interdits.some(l => Math.hypot(l.x - x, l.z - z) < l.r);
+  for (const m of mursRue) {
+    if (m.g || m.y0 > 0.3 || m.y1 < 2.8) continue;
+    let precedente: Variantes | null = null;
+    for (let i = 0; i < m.p.length; i++) {
+      const [ax, az] = m.p[i], [bx, bz] = m.p[(i + 1) % m.p.length]; const L = Math.hypot(bx - ax, bz - az); if (L < 2) continue;
+      const tx = (bx - ax) / L, tz = (bz - az) / L; let nx = tz, nz = -tx;
+      const mx = (ax + bx) / 2, mz = (az + bz) / 2; if (dansPolygone(m.p, mx + nx * 0.2, mz + nz * 0.2)) { nx = -nx; nz = -nz; }
+      const ry = Math.atan2(nx, nz); precedente = null;
+      for (let u = (L % 3) / 2 + 1.5; u <= L - 1.2; u += 3) {
+        const x = ax + tx * u, z = az + tz * u;
+        if (!presDuJeu(x, z) || interdit(x, z) || !dehors(x + nx * 1.2, z + nz * 1.2) || !dehors(x + nx * 0.3, z + nz * 0.3) || pres(x, z)) { precedente = null; continue; }
+        const v: Variantes = {}; let une = false;
+        for (const an of ANNEES_AFF) {
+          if (hasard(graine++) > DENSITE[an] || !pioche[an].length) continue;
+          if (precedente?.[an] && hasard(graine++) < 0.35) v[an] = precedente[an];
+          else { const k = Math.floor(hasard(graine++) * pioche[an].length); v[an] = [...pioche[an].slice(k), ...pioche[an].slice(0, k)].join(' > '); }
+          une = true;
+        }
+        precedente = une ? v : null;
+        if (une) afficheur.poser(x + nx * 0.03, 1.65 + (hasard(graine++) - 0.5) * 0.15, z + nz * 0.03, ry, v, 1.15, 1.3, (hasard(graine++) - 0.5) * 0.03);
+      }
+    }
+  }
+
   // ---------- Intérieur du Bougnat
   const cafe = construireCafe(d, mats, poseurs.tous);
   groupe.add(cafe.groupe); murs.push(...cafe.murs);
@@ -114,7 +143,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
   groupe.add(poseurs.tous.construire(mats));
   for (const an of ANNEES) { const g = poseurs[an].construire(mats); parAnnee[an].push(g); groupe.add(g); }
   return {
-    groupe, murs, lisibles,
+    groupe, murs,
     reglerAnnee(jour: string) { const a = annee(jour); for (const an of ANNEES) for (const o of parAnnee[an]) o.visible = false; for (const o of parAnnee[a]) o.visible = true; },
   };
 }

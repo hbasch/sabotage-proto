@@ -29,8 +29,8 @@ tonneau_sud_2,tonneau,-1870,-2260,0,150,1,,,,
 velo_cafe,velo,-1755,-1250,0,0,1,,,,
 borne_sud_1,borne,-1800,-660,0,180,1,,,,
 borne_sud_2,borne,-2200,-660,0,180,1,,,,
-affiche_sud,affiche,-1725,-1400,170,180,1,,ARC_AFF_VIN ;; ARC_DEFENSE_AFFICHER ;; ARC_DEFENSE_AFFICHER,1.0,1.3
-affiche_sud_2,affiche,-1725,-1050,170,180,1,1941|1942,ARC_AVIS_COUVRE_FEU,0.9,1.2
+affiche_sud,affiche,-1725,-1400,170,180,1,,ARC_A011 ;; ARC_A257 ;; ARC_A079,1.0,1.3
+affiche_sud_2,affiche,-1725,-1050,170,180,1,,;; ARC_A065 > ARC_A046 ;; ARC_A086,0.9,1.2
 plaque_saules,plaque,-1740,-2297,330,90,1,,RUE DES SAULES,0.9,0.24
 fontaine_place,fontaine_wallace,950,2050,0,180,1,,,,
 banc_place_1,banc,1290,1400,0,0,1,,,,
@@ -40,7 +40,7 @@ lampadaire_place_1,lampadaire,620,2400,0,180,1,,,,
 lampadaire_place_2,lampadaire,620,3600,0,180,1,,,,
 lampadaire_place_3,lampadaire,1280,3100,0,180,1,,,,
 plaque_norvins,plaque,1100,1003,330,90,1,,RUE NORVINS,0.8,0.24
-affiche_place,affiche,203,1550,180,0,1,,ARC_AFF_BAL_1939 ;; ARC_AFF_RELEVE ;; ARC_AVIS_INSIGNE_1942,1.0,1.35
+affiche_place,affiche,203,1550,180,0,1,,ARC_A017 ;; ARC_A199 ;; ARC_A113,1.0,1.35
 charrette_place,charrette,1050,3300,0,250,1,1939,,,
 caisses_place_1,caisse,1350,2950,0,175,1,1939,,,
 caisses_place_2,caisse,1340,3020,0,190,1,1939,,,

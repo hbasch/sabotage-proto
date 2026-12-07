@@ -10,14 +10,22 @@ export interface Lieu { Name: string; Type: string; Libelle: string; X: number; 
 export interface Personnage { Name: string; Libelle: string; Lieu1939: string; Lieu1941: string; Lieu1942: string; Temoin: number; ConeAngle: number; ConePortee: number; Condition: string; Silhouette: string; Modele: string; Regard: string; RegardCible: string; Chapeau: string; Tablier: string }
 export interface Decor { Name: string; Objet: string; X: number; Y: number; Z: number; Lacet: number; Echelle: number; Annees: string; Texte: string; Largeur: number; Hauteur: number }
 /** Document d'époque : affiche, avis, journal, photo, son de radio, ou page du carnet. Fichiers dans assets-jeu/archives/. */
-export interface Archive { Name: string; Type: string; Titre: string; Date: string; Source: string; Image: string; Son: string; Usure: number; Texte: string; Note: string }
+export interface Archive {
+  Name: string; Type: string; Titre: string; Date: string; Source: string; Image: string; Son: string; Usure: number;
+  /** Largeur / hauteur de l'image (0 : format du type). */ Ratio: number;
+  /** Années où l'affiche fait partie des affiches de la rue (façades), « 1941|1942 ». */ Rue: string;
+  /** Premier jour où le document existe (AAAA-MM-JJ), vide si toujours. */ Depuis: string;
+  Texte: string; Note: string; Lien: string;
+}
+/** Un jour de la slice : sa date réelle et l'année du décor. */
+export interface Jour { Name: string; Date: string; Annee: string }
 export interface Porte { Name: string; LieuA: string; LieuB: string; LibelleAversB: string; LibelleBversA: string }
 
 export interface Donnees {
   etapes: Etape[]; dialogues: Replique[]; rumeurs: Rumeur[]; memoire: Souvenir[]; flags: Flag[];
-  lieux: Lieu[]; personnages: Personnage[]; portes: Porte[]; decor: Decor[]; archives: Archive[]; textes: Record<string, string>;
+  lieux: Lieu[]; personnages: Personnage[]; portes: Porte[]; decor: Decor[]; archives: Archive[]; jours: Jour[]; textes: Record<string, string>;
 }
-export type Sources = Record<'etapes' | 'dialogues' | 'rumeurs' | 'memoire' | 'flags' | 'lieux' | 'personnages' | 'portes' | 'decor' | 'archives' | 'textes', string>;
+export type Sources = Record<'etapes' | 'dialogues' | 'rumeurs' | 'memoire' | 'flags' | 'lieux' | 'personnages' | 'portes' | 'decor' | 'archives' | 'jours' | 'textes', string>;
 
 const nombres = (l: Ligne, cles: string[]) => { const o: Record<string, unknown> = { ...l }; for (const c of cles) o[c] = Number(l[c] || 0); return o; };
 
@@ -32,7 +40,8 @@ export function chargerDonnees(s: Sources): Donnees {
     personnages: lireCsv(s.personnages).map(l => nombres(l, ['Temoin', 'ConeAngle', 'ConePortee']) as unknown as Personnage),
     portes: lireCsv(s.portes) as unknown as Porte[],
     decor: lireCsv(s.decor).map(l => nombres(l, ['X', 'Y', 'Z', 'Lacet', 'Echelle', 'Largeur', 'Hauteur']) as unknown as Decor),
-    archives: lireCsv(s.archives).map(l => nombres(l, ['Usure']) as unknown as Archive),
+    archives: lireCsv(s.archives).map(l => nombres(l, ['Usure', 'Ratio']) as unknown as Archive),
+    jours: lireCsv(s.jours) as unknown as Jour[],
     textes: Object.fromEntries(lireCsv(s.textes).map(l => [l.Name, l.Texte])),
   };
 }

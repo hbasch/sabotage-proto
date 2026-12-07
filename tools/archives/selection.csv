@@ -1,0 +1,48 @@
+Id,Name,Type,Rue,Depuis,Usure,Recadrage,Original,Titre,Date
+006,ARC_A006,affiche,1939,,0.25,0 0 1 0.93,,Messageries maritimes,1939
+008,ARC_A008,affiche,1939,,0.3,auto,,« Cet âge ingrat » (film),1939
+009,ARC_A009,affiche,1939,,0.3,0.02 0.01 0.98 0.94,,« L’Esprit de Sidi-Brahim » (film),1939
+010,ARC_A010,affiche,1939,,0.3,0 0 1 0.93,,« Haine de gangsters » (film),1939
+011,ARC_A011,affiche,1939,,0.25,auto,,« Au Paramount » (cinéma),1939
+012,ARC_A012,affiche,1939,,0.25,0.02 0 0.98 1,,Dorothy Lamour (cinéma),1939
+015,ARC_A015,affiche,1939,,0.35,0 0 1 1,,Ballets russes de Diaghilew,printemps 1939
+016,ARC_A016,affiche,1939,,0.35,0 0 1 1,,Ballets russes de Diaghilew,printemps 1939
+017,ARC_A017,affiche,1939,,0.2,0 0 1 1,,"14 juillet 1939, fête de l’Unité nationale",juillet 1939
+020,ARC_A020,affiche,1939,,0.3,0 0 1 0.935,,Cent-cinquantenaire de la Révolution française,1939
+021,ARC_A021,affiche,1939,,0.35,0 0 1 0.95,,Journée nationale du blessé et mutilé,avril 1939
+002,ARC_A002,avis,1941,,0.4,auto,,Secours national : « Des bébés sans langes… »,1940
+026,ARC_A026,affiche,1941,,0.45,0 0 1 1,,« Avec ce de Gaulle-là… »,1940
+027,ARC_A027,affiche,1941,,0.45,auto,,« Grâce aux Anglais… notre chemin de croix »,1940
+028,ARC_A028,affiche,1941,,0.4,auto,,« Le Maréchal Pétain a parlé aux jeunes » (message radiodiffusé),décembre 1940
+046,ARC_A046,avis,1941,,0.25,auto,,Appel à la population,11 juin 1941
+047,ARC_A047,avis,1941,,0.3,auto,,Arrêté : affichage des prix des denrées taxées,1941
+056,ARC_A056,avis,1941,,0.35,auto,,Arrêté : organisation de la défense passive,1941
+057,ARC_A057,affiche,1941|1942,,0.25,auto,,Avis du commandant militaire allemand : le Parti communiste,14 août 1941
+058,ARC_A058,affiche,1941,,0.4,0.03 0.02 0.97 0.9,,« Métro Journal » (actualités),1940
+059,ARC_A059,affiche,1941|1942,,0.35,0.02 0 0.98 0.9,,Les Actualités mondiales,1941
+060,ARC_A060,affiche,1941|1942,,0.35,auto,,Bons du Trésor : « Aidez-nous à reconstruire la France »,1941
+062,ARC_A062,affiche,1941,,0.45,auto,,« Qui a jeté la première bombe ? »,1940
+064,ARC_A064,affiche,1941|1942,,0.35,0 0 1 0.955,,« Aujourd’hui du travail, demain des économies »,1941
+066,ARC_A066,affiche,1941|1942,,0.35,0 0 1 1,,Discours du maréchal Pétain à Saint-Étienne,mars 1941
+101,ARC_A101,affiche,1941|1942,,0.3,auto,,Toni-Banan (réclame),1941
+103,ARC_A103,affiche,1941,,0.3,auto,,Semaine du livre français,1941
+104,ARC_A104,affiche,1941|1942,,0.3,auto,,« Reconstruisons » : bons du Trésor,1941
+106,ARC_A106,affiche,1941|1942,,0.3,0 0 1 1,,« Le Maréchal a dit… le Maréchal a fait »,1941
+109,ARC_A109,affiche,1941,,0.3,0 0 1 1,,Journée des mères,mai 1941
+110,ARC_A110,affiche,1941|1942,,0.3,auto,,Service civique rural : « Pour que vive la France »,1941
+114,ARC_A114,affiche,1941|1942,,0.3,auto,,Georges Thill (disques Columbia),1941
+115,ARC_A115,affiche,1941,,0.35,0 0 1 1,,Ligue française : « France, prends garde aux revenants ! »,1941
+199,ARC_A199,affiche,1941,,0.35,0 0 1 1,,Allocution radiodiffusée du maréchal Pétain,30 octobre 1940
+222,ARC_A222,affiche,1941,,0.35,0 0 1 0.93,,« 1er mai, fête du travail : je tiens les promesses »,mai 1941
+224,ARC_A224,affiche,1941|1942,,0.35,0 0 1 1,,Révolution nationale,1941
+257,ARC_A257,affiche,1941|1942,,0.2,0 0 1 1,,« Mardi 12 août 1941, le maréchal Pétain décide… » (discours radiodiffusé),août 1941
+258,ARC_A258,affiche,1941|1942,,0.3,auto,,Darlan : « Aidez-moi à les libérer »,1941
+065,ARC_A065,affiche,1941|1942,1941-08-22,0.15,auto,oui,Avis : les Français arrêtés sont considérés comme otages,22 août 1941
+086,ARC_A086,avis,1942,,0.35,auto,,Appel à la population après les attentats,automne 1941
+092,ARC_A092,avis,1942,,0.3,auto,,Ordonnance relative au contrôle des Juifs,fin 1941
+003,ARC_A003,avis,1942,,0.25,auto,,Arrêté : signalisation des caves (défense passive),1942
+084,ARC_A084,avis,1942,,0.25,0 0 1 1,,Arrêté : files d’attente et cartes de priorité,16 janvier 1942
+079,ARC_A079,affiche,1942,,0.3,0 0 1 0.985,,« Confiance… ses amputations se poursuivent méthodiquement »,1942
+113,ARC_A113,affiche,1942,,0.25,auto,,LVF : « Écoutez l’appel du Maréchal »,1942
+131,ARC_A131,affiche,1942,,0.25,auto,,« Pourquoi chercher du travail en Allemagne ? »,1942
+134,ARC_A134,affiche,1942,,0.3,0 0 1 0.925,,« Le Pavillon brûle » (film),1942

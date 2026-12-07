@@ -56,8 +56,17 @@ export function verifier(d: Donnees): string[] {
     for (const c of [a.Titre, a.Texte]) if (/—/.test(c)) err.push(`archives ${a.Name} : tiret cadratin`);
   }
   for (const r of d.dialogues) if (r.Archive && !arch.has(r.Archive)) err.push(`dialogues ${r.Name} : Archive inconnue "${r.Archive}"`);
-  for (const l of d.decor) if (l.Objet === 'affiche') for (const v of l.Texte.split(' ;; ')) if (/^ARC_/.test(v) && !arch.has(v)) err.push(`decor ${l.Name} : Archive inconnue "${v}"`);
+  const jours = new Set(d.jours.map(j => j.Name));
+  for (const e of d.etapes) if (!jours.has(e.Jour)) err.push(`jours : jour "${e.Jour}" manquant (étape ${e.Name})`);
+  for (const j of d.jours) { if (!/^\d{4}-\d{2}-\d{2}$/.test(j.Date)) err.push(`jours ${j.Name} : Date illisible`); if (!['1939', '1941', '1942'].includes(j.Annee)) err.push(`jours ${j.Name} : Annee inconnue`); }
+  for (const a of d.archives) {
+    if (a.Depuis && !/^\d{4}-\d{2}-\d{2}$/.test(a.Depuis)) err.push(`archives ${a.Name} : Depuis illisible`);
+    for (const an of a.Rue ? a.Rue.split('|') : []) if (!['1939', '1941', '1942'].includes(an)) err.push(`archives ${a.Name} : Rue "${an}" inconnue`);
+  }
+  // Affiches : chaque nom ARC_… cité (variantes « ;; », faces « | », replis « > ») doit exister
+  const cites = (v: string) => v.split(/\s*(?:;;|\||>)\s*/).filter(s => /^ARC_/.test(s));
+  for (const l of d.decor) if (l.Objet === 'affiche') for (const v of cites(l.Texte)) if (!arch.has(v)) err.push(`decor ${l.Name} : Archive inconnue "${v}"`);
   for (const l of d.decor) if (l.Objet === 'document' && !arch.has(l.Texte)) err.push(`decor ${l.Name} : Archive inconnue "${l.Texte}"`);
-  for (const l of d.lieux) for (const v of [l.Etat1939, l.Etat1941, l.Etat1942]) if (/^ARC_/.test(v) && !arch.has(v)) err.push(`lieux ${l.Name} : Archive inconnue "${v}"`);
+  for (const l of d.lieux) for (const v of cites([l.Etat1939, l.Etat1941, l.Etat1942].join(' ;; '))) if (!arch.has(v)) err.push(`lieux ${l.Name} : Archive inconnue "${v}"`);
   return err;
 }

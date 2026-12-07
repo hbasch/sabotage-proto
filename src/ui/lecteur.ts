@@ -13,7 +13,7 @@ export function creerLecteur(parent: HTMLElement, t: (cle: string) => string) {
     montrer(a: Archive | null, texte = '', texteAide = '') {
       const k = a ? `${a.Name}|${texte}|${texteAide}` : ''; if (k === cle) return; cle = k; desabonner();
       if (!a) { fond.style.display = 'none'; cadre.replaceChildren(); return; }
-      const f = feuille(a, a.Type === 'carnet' ? texte : '');
+      const f = feuille(a, a.Type === 'carnet' ? texte : ''); f.presser();
       cadre.replaceChildren(f.canvas); fond.style.display = '';
       const cartelTexte = () => { cartel.textContent = [a.Titre, a.Date, f.provisoire ? t('lecteur_provisoire') : a.Source].filter(Boolean).join(' · '); };
       cartelTexte(); desabonner = f.changer(cartelTexte);

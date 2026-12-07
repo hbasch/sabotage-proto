@@ -6,7 +6,7 @@ import type { Lieu } from './donnees';
 import { creerRendu } from '../engine/rendu';
 import { Controles } from '../engine/controles';
 import { construireQuartier, posLieu } from '../world/quartier';
-import type { AfficheLisible } from '../world/decor';
+import type { Affiche } from '../world/affiches';
 import { HAUTEUR_JOUEUR, murGene, pousser, type Mur } from '../world/collision';
 import { creerHud, type Etiquette } from '../ui/hud';
 import { Audio } from '../engine/audio';
@@ -92,14 +92,13 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
   let tension = 0; let parleurVise = '', viseLacet = 0, viseT = 0;
   let selection = 0; const ouverts = new Set<string>(); const v3 = new THREE.Vector3(); let avant = performance.now();
   hud.onChoix = i => { jeu.agir(i); selection = 0; };
-  // Affiche regardée de près (moins de 2,4 m, devant elle, dans l'axe du regard)
+  // Affiche collée et regardée de près (moins de 2,4 m, devant elle, dans l'axe du regard)
   const dirVue = new THREE.Vector3();
-  const anneeDe = (jour: string) => (jour === '1939' ? '1939' : jour.startsWith('1941') ? '1941' : '1942');
-  function afficheVisee(jour: string): AfficheLisible | null {
-    const an = anneeDe(jour); camera.getWorldDirection(dirVue); const h = Math.hypot(dirVue.x, dirVue.z) || 1;
-    let meilleure: AfficheLisible | null = null, dMin = 2.4;
+  function afficheVisee(): Affiche | null {
+    camera.getWorldDirection(dirVue); const h = Math.hypot(dirVue.x, dirVue.z) || 1;
+    let meilleure: Affiche | null = null, dMin = 2.4;
     for (const a of quartier.affiches) {
-      if (a.an !== an) continue;
+      if (!a.archive || !a.mesh.visible) continue;
       const dx = a.centre.x - pieds.x, dz = a.centre.z - pieds.z, d = Math.hypot(dx, dz);
       if (d > dMin || Math.abs(a.centre.y - (pieds.y + YEUX)) > 1.6) continue;
       if (a.normale.x * dx + a.normale.z * dz > 0) continue;                // derrière
@@ -201,8 +200,8 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
           }
         }
         if (!invite && e.Type !== 'fondu') {                                // affiches qu'on peut lire de près
-          const a = afficheVisee(e.Jour);
-          if (a) { invite = jeu.d.textes.verbe_lire_affiche; if (E) hud.lire(a.archive); }
+          const a = afficheVisee();
+          if (a?.archive) { invite = jeu.d.textes.verbe_lire_affiche; if (E) hud.lire(a.archive); }
         }
       } else if (v.genre === 'replique') { if (E && !enEcoute) jeu.agir(); }
       else {
@@ -239,5 +238,5 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
   renderer.setAnimationLoop(image);
   // Exposé pour les tests dans le navigateur. boucle(false) arrête la boucle d'images : le test appelle alors image() lui-même.
   const diag = (a: THREE.Vector3, b: THREE.Vector3) => { const mm = quartier.murs(jeu.etape?.Jour ?? '1939', ouverts); return { n: mm.length, masque: masque(mm, a, b), bloquants: mm.map((m, k) => masque([m], a, b) ? [k, m.y0, m.y1, m.g ?? '', JSON.stringify(m.p).slice(0, 90)] : null).filter(Boolean) }; };
-  return { pieds, controles, diag, acteurs: () => acteurs, temoins: () => temoins, image, boucle: (active: boolean) => renderer.setAnimationLoop(active ? image : null) };
+  return { pieds, controles, diag, acteurs: () => acteurs, temoins: () => temoins, affiches: () => quartier.affiches, image, boucle: (active: boolean) => renderer.setAnimationLoop(active ? image : null) };
 }
