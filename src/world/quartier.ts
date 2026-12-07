@@ -96,11 +96,11 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
     for (let x = -480; x <= 500; x += 24) for (let z = -460; z <= 500; z += 24) {
       if (Math.abs(x - 10) < 175 && z > -40 && z < 135) continue;
       if (h() < 0.12) continue;                                   // rues et places
-      const l = 12 + h() * 9, p = 12 + h() * 9, ht = 14 + h() * 12;
+      const l = 10 + h() * 12, p = 9 + h() * 10, ht = 12 + h() * 16, tourne = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (h() - 0.5) * 1.2);
       const px = x + (h() - 0.5) * 5, pz = z + (h() - 0.5) * 5;
-      villes.push(new THREE.Matrix4().compose(new THREE.Vector3(px, -38, pz), new THREE.Quaternion(), new THREE.Vector3(l, ht, p)));
+      villes.push(new THREE.Matrix4().compose(new THREE.Vector3(px, -38, pz), tourne, new THREE.Vector3(l, ht, p)));
       // Comble brisé en zinc (toit à la Mansart) et deux souches de cheminées par pâté de maisons.
-      const hc = 2.6 + h() * 1.4; combles.push(new THREE.Matrix4().compose(new THREE.Vector3(px, -38 + ht, pz), new THREE.Quaternion(), new THREE.Vector3(l, hc, p)));
+      const hc = 2.6 + h() * 1.4; combles.push(new THREE.Matrix4().compose(new THREE.Vector3(px, -38 + ht, pz), tourne, new THREE.Vector3(l, hc, p)));
       for (let c = 0; c < 2; c++) souches.push(new THREE.Matrix4().compose(new THREE.Vector3(px + (h() - 0.5) * l * 0.6, -38 + ht + hc - 0.4, pz + (h() - 0.5) * p * 0.6), new THREE.Quaternion(), new THREE.Vector3(1.6 + h() * 2.4, 2.2, 0.8)));
     }
     const pose = (g: THREE.BufferGeometry, m: THREE.Material, l: THREE.Matrix4[]) => { const im = new THREE.InstancedMesh(g, m, l.length); l.forEach((x, i) => im.setMatrixAt(i, x)); im.frustumCulled = false; groupe.add(im); };
@@ -113,7 +113,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   // Arbres (platanes) : tronc à écorce en plaques, trois maîtresses branches, feuillage en cartes. Couleurs de sommets :
   // l'intérieur et le dessous sont sombres, le dessus pris par la lumière. Tout est fusionné : trois maillages en tout.
   {
-    const feuilles: THREE.BufferGeometry[] = [], cartes: THREE.BufferGeometry[] = [], bois: THREE.BufferGeometry[] = []; let s = 7;
+    const feuilles: THREE.BufferGeometry[] = [], cartes: THREE.BufferGeometry[] = [], bois: THREE.BufferGeometry[] = []; const pieds: THREE.Matrix4[] = []; let s = 7;
     const h = () => { const v = Math.sin(s++ * 78.233) * 43758.5453; return v - Math.floor(v); };
     const vert = [new THREE.Color(0xf2f6e4), new THREE.Color(0xffffff), new THREE.Color(0xe4ecd6)];   // nuance par arbre, le vert vient de la texture
     const tige = (a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number) => {
@@ -124,6 +124,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
     for (const p of q.pieces) if (p.k === 'tronc') {
       const x = p.m[12], z = p.m[14]; const base = new THREE.Vector3(x, 0, z), fourche = new THREE.Vector3(x, 3.3, z);
       tige(base, fourche, 0.24, 0.17);
+      pieds.push(new THREE.Matrix4().makeTranslation(x, 0.012, z));
       const teinte = vert[Math.floor(h() * vert.length)];
       for (let k = 0; k < 3; k++) {
         const a = k * 2.1 + h(); const bout = new THREE.Vector3(x + Math.cos(a) * 1.3, 4.6 + h() * 0.6, z + Math.sin(a) * 1.3); tige(fourche, bout, 0.13, 0.06);
@@ -149,6 +150,9 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
         }
       }
     }
+    // Grille de fonte au pied de chaque arbre (pack Paris).
+    const grille = PROPS.get('grille_arbre');
+    if (grille && pieds.length) piecesModele(grille).then(pieces => { for (const pc of pieces ?? []) { const im = new THREE.InstancedMesh(pc.geo, pc.mat, pieds.length); pieds.forEach((m, i) => im.setMatrixAt(i, m)); im.receiveShadow = true; im.frustumCulled = false; groupe.add(im); } });
     if (cartes.length) {
       const matF = new THREE.MeshStandardNodeMaterial({ map: feuillage(), vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.85 });
       const f = new THREE.Mesh(mergeGeometries(cartes, false)!, matF); f.castShadow = f.receiveShadow = true; groupe.add(f);

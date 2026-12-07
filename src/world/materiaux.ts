@@ -28,7 +28,7 @@ export function creerMateriaux(): Materiaux {
 
   // Façades des masses bâties : rez-de-chaussée, puis étages à fenêtres. Une teinte par maison (tous les 9 m).
   const maison = floor(u.div(9)).add(floor(positionWorld.x.add(positionWorld.z).div(60)).mul(7.3));
-  const teinte = mix(vec3(1.0, 0.96, 0.86), vec3(0.80, 0.80, 0.80), hash(maison)).mul(mix(float(0.86), float(1.04), hash(maison.add(31))));
+  const teinte = mix(vec3(1.0, 0.93, 0.78), vec3(0.86, 0.8, 0.74), hash(maison)).mul(mix(float(0.86), float(1.04), hash(maison.add(31))));
   const uvEtage = vec2(u.div(3), v.sub(3.4).div(3.1));
   const etage = mix(texture(tFacade, uvEtage), texture(tFacadeNuit, uvEtage), calfeutre);
   const rdc = texture(tRdc, vec2(u.div(3), v.div(3.4)));
@@ -42,7 +42,10 @@ export function creerMateriaux(): Materiaux {
   const facade = mat(mix(mur, toit, dessus));
 
   // Murs nus du relevé (cours, pignons, murs de soutènement) : enduit patiné, moellons là où il est tombé.
-  const uni = (r: number, g: number, b: number) => mix(vec3(0.86, 0.83, 0.77).mul(vec3(r, g, b)).mul(grainEnduit).mul(pat.teinte), moellons.mul(pat.teinte), pat.tombe).mul(pied);
+  // Une teinte d'enduit par pan de mur (tous les 11 m) : crème, ocre clair, gris rosé, comme les façades voisines.
+  const pan = floor(u.div(11)).add(floor(positionWorld.x.sub(positionWorld.z).div(45)).mul(3.1));
+  const teintePan = mix(mix(vec3(1.0, 0.9, 0.7), vec3(0.96, 0.78, 0.55), hash(pan)), vec3(0.92, 0.76, 0.68), hash(pan.add(5)).mul(0.7));
+  const uni = (r: number, g: number, b: number) => mix(teintePan.mul(vec3(r, g, b)).mul(grainEnduit).mul(pat.teinte), moellons.mul(pat.teinte), pat.tombe).mul(pied);
   void tEnduit;
   const plat = (hex: number, rug = 0.9) => new THREE.MeshStandardNodeMaterial({ color: hex, roughness: rug, metalness: 0, side: THREE.DoubleSide });
   const c = (hex: number) => { const k = new THREE.Color(hex); return vec3(k.r, k.g, k.b); };

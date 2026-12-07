@@ -75,6 +75,24 @@
    "normale": "t_Table_01_01_n.jpg",
    "orm": "t_Table_01_01_m_orm.jpg"
   },
+  "mi_TreeGrate_01_01": {
+   "rugosite": 0.65,
+   "metal": 0.0,
+   "base": "t_TreeGrate_01_01_bc_t.jpg",
+   "normale": "t_TreeGrate_01_01_n.jpg"
+  },
+  "mi_TreeGrate_01_02": {
+   "rugosite": 0.65,
+   "metal": 0.0,
+   "base": "t_TreeGrate_01_02_bc_t.jpg",
+   "normale": "t_TreeGrate_01_02_n.jpg"
+  },
+  "mi_Sidewalk_01_01": {
+   "rugosite": 1.0,
+   "metal": 0.0,
+   "base": "t_Sidewalk_01_01_bc_t.jpg",
+   "normale": "t_Sidewalk_01_01_n.jpg"
+  },
   "mi_WickerChair_01_01": {
    "rugosite": 1.0,
    "metal": 1.0,
@@ -138,6 +156,14 @@
     0.6,
     0.6,
     0.85
+   ]
+  },
+  "sm_TreeGrate_01_01": {
+   "chemin": "/Game/Paris/Environment/TreeGrate_01/sm_TreeGrate_01_01",
+   "taille_m": [
+    3.04,
+    3.03,
+    0.07
    ]
   },
   "sm_WickerChair_01_01": {
