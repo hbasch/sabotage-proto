@@ -76,13 +76,26 @@ export const OBJETS: Record<string, () => Partie[]> = {
     { mat: 'lampe', geo: place(tour([[0.05, 0], [0.12, 0.22], [0.1, 0.27], [0, 0.27]], 6), 0, -0.1, 0.55) },
     { mat: 'fonte', geo: place(tour([[0.14, 0], [0.06, 0.08], [0, 0.12]], 6), 0, 0.17, 0.55) },
   ]),
+  // Fontaine Wallace (grand modèle, 2,7 m) : socle octogonal, piédestal à panneaux, quatre cariatides qui portent
+  // un dôme à écailles coiffé d'une pointe ; un filet d'eau tombe au centre dans la vasque.
   fontaine_wallace: () => grouper([
-    { mat: 'fonte_verte', geo: place(new THREE.CylinderGeometry(0.55, 0.62, 0.45, 8), 0, 0.225, 0) },
-    { mat: 'fonte_verte', geo: tour([[0.42, 0.45], [0.38, 0.6], [0.3, 0.65], [0.3, 0.9], [0, 0.9]], 8) },
-    ...[0, 1, 2, 3].map(i => ({ mat: 'fonte_verte', geo: tour([[0.07, 0], [0.09, 0.15], [0.06, 0.5], [0.08, 0.85], [0.05, 0.95], [0.06, 1.05], [0, 1.08]], 8).translate(Math.sin(i * Math.PI / 2 + 0.78) * 0.24, 0.9, Math.cos(i * Math.PI / 2 + 0.78) * 0.24) })),
-    { mat: 'fonte_verte', geo: place(new THREE.SphereGeometry(0.42, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0, 1.98, 0) },
-    { mat: 'fonte_verte', geo: place(new THREE.CylinderGeometry(0.44, 0.44, 0.08, 8), 0, 2.0, 0) },
-    { mat: 'fonte_verte', geo: tour([[0.06, 0], [0.03, 0.25], [0.015, 0.45], [0, 0.5]], 8).translate(0, 2.36, 0) },
+    { mat: 'pierre', geo: place(new THREE.CylinderGeometry(0.78, 0.82, 0.12, 8), 0, 0.06, 0, 0, Math.PI / 8) },
+    { mat: 'fonte_verte', geo: place(new THREE.CylinderGeometry(0.56, 0.66, 0.2, 8), 0, 0.22, 0, 0, Math.PI / 8) },
+    { mat: 'fonte_verte', geo: place(new THREE.CylinderGeometry(0.46, 0.5, 0.62, 8), 0, 0.63, 0, 0, Math.PI / 8) },
+    ...[0, 1, 2, 3].map(i => ({ mat: 'fonte_verte', geo: place(new THREE.BoxGeometry(0.3, 0.42, 0.03), Math.sin(i * Math.PI / 2) * 0.455, 0.63, Math.cos(i * Math.PI / 2) * 0.455, 0, i * Math.PI / 2) })),
+    { mat: 'fonte_verte', geo: tour([[0.5, 0.94], [0.58, 0.98], [0.6, 1.04], [0.52, 1.08], [0.44, 1.1], [0.3, 1.14], [0.3, 1.2], [0, 1.2]], 24) },
+    // Cariatides : jupe drapée, taille, buste, tête, bras levés vers le dôme
+    ...[0, 1, 2, 3].flatMap(i => {
+      const a = i * Math.PI / 2 + Math.PI / 4, x = Math.sin(a) * 0.27, z = Math.cos(a) * 0.27;
+      return [
+        { mat: 'fonte_verte', geo: tour([[0.085, 0], [0.09, 0.05], [0.075, 0.3], [0.06, 0.5], [0.05, 0.58], [0.065, 0.68], [0.07, 0.78], [0.03, 0.83], [0.045, 0.88], [0.05, 0.94], [0.03, 0.99], [0, 1.0]], 12).translate(x, 1.2, z) },
+        ...[-1, 1].map(c => ({ mat: 'fonte_verte', geo: tige(v3(x + Math.cos(a) * 0.06 * c, 1.97, z - Math.sin(a) * 0.06 * c), v3(x + Math.cos(a) * 0.09 * c, 2.22, z - Math.sin(a) * 0.09 * c), 0.018, 6) })),
+      ];
+    }),
+    { mat: 'fonte_verte', geo: tour([[0.5, 2.2], [0.54, 2.23], [0.54, 2.28], [0.5, 2.31], [0.47, 2.4], [0.4, 2.5], [0.28, 2.58], [0.14, 2.63], [0.08, 2.66], [0.1, 2.7], [0.05, 2.76], [0.025, 2.9], [0, 2.95]], 24) },
+    { mat: 'fonte_verte', geo: place(new THREE.CylinderGeometry(0.5, 0.5, 0.03, 24), 0, 2.2, 0) },
+    ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ mat: 'fonte_verte', geo: place(new THREE.SphereGeometry(0.035, 8, 6), Math.sin(i * Math.PI / 4) * 0.53, 2.255, Math.cos(i * Math.PI / 4) * 0.53) })),
+    { mat: 'verre_clair', geo: cyl(0.008, 0.012, 1.0, 0, 1.2, 0, 6) },
   ]),
   banc: () => grouper([
     ...[0, 1, 2].map(i => ({ mat: 'bois', geo: boite(1.8, 0.035, 0.09, 0, 0.44, 0.12 - i * 0.11) })),

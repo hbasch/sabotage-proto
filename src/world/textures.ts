@@ -21,19 +21,38 @@ function coulures(c: CanvasRenderingContext2D, t: number, r: () => number, n: nu
 export const enduit = () => toile(512, (c, t, r) => { c.fillStyle = '#d9d4c8'; c.fillRect(0, 0, t, t); grain(c, t, r, 5000, 0.06); coulures(c, t, r, 14); }, 11);
 
 /** Un module de façade (3 m de large, 3,1 m de haut) : une fenêtre et ses volets. `calfeutre` : vitres peintes, volets tirés. */
-export const facade = (calfeutre: boolean) => toile(512, (c, t, r) => {
-  c.fillStyle = '#d9d4c8'; c.fillRect(0, 0, t, t); grain(c, t, r, 4000, 0.06); coulures(c, t, r, 8);
+export const facade = (calfeutre: boolean) => toile(1024, (c, t, r) => {
+  c.fillStyle = '#d9d4c8'; c.fillRect(0, 0, t, t); grain(c, t, r, 9000, 0.05); coulures(c, t, r, 8);
   const m = t / 3;                                   // pixels par mètre (en largeur)
-  const fx = 0.95 * m, fw = 1.1 * m, fy = 0.45 * m * (t / (3.1 * m)), fh = 1.85 * m * (t / (3.1 * m));
-  c.fillStyle = '#bdb7aa'; c.fillRect(fx - 10, fy - 10, fw + 20, fh + 22);                       // encadrement
-  c.fillStyle = calfeutre ? '#1c2230' : '#3a4650'; c.fillRect(fx, fy, fw, fh);                   // vitre
-  if (!calfeutre) { const g = c.createLinearGradient(fx, fy, fx + fw, fy + fh); g.addColorStop(0, 'rgba(255,255,255,0.20)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(fx, fy, fw, fh); c.fillStyle = 'rgba(235,228,205,0.55)'; c.fillRect(fx, fy, fw, fh * 0.42); }
-  c.strokeStyle = '#e8e3d6'; c.lineWidth = 5; c.strokeRect(fx, fy, fw, fh); c.beginPath(); c.moveTo(fx + fw / 2, fy); c.lineTo(fx + fw / 2, fy + fh); c.moveTo(fx, fy + fh * 0.36); c.lineTo(fx + fw, fy + fh * 0.36); c.stroke();
-  const volet = (x: number, w: number) => { c.fillStyle = '#7d8a86'; c.fillRect(x, fy - 4, w, fh + 8); c.fillStyle = 'rgba(0,0,0,0.22)'; for (let y = fy; y < fy + fh; y += 9) c.fillRect(x + 4, y, w - 8, 3); };
-  if (calfeutre && r() < 2) { volet(fx, fw / 2 - 1); volet(fx + fw / 2 + 1, fw / 2 - 1); }       // volets tirés
-  else { volet(fx - fw / 2 - 8, fw / 2); volet(fx + fw + 8, fw / 2); }                           // volets ouverts
-  c.fillStyle = '#aaa497'; c.fillRect(fx - 16, fy + fh + 10, fw + 32, 9);                        // appui
-  c.fillStyle = 'rgba(0,0,0,0.10)'; c.fillRect(0, t - 10, t, 10);                                // bandeau d'étage
+  const ky = t / (3.1 * m), fx = 0.95 * m, fw = 1.1 * m, fy = 0.45 * m * ky, fh = 1.85 * m * ky, e = t / 512;
+  const ombre = (x: number, y: number, w: number, h: number, a: number) => { c.fillStyle = `rgba(20,18,14,${a})`; c.fillRect(x, y, w, h); };
+  c.fillStyle = '#c6c0b2'; c.fillRect(fx - 12 * e, fy - 14 * e, fw + 24 * e, fh + 26 * e);               // encadrement en pierre
+  ombre(fx - 12 * e, fy + fh + 12 * e, fw + 30 * e, 5 * e, 0.18);
+  c.fillStyle = calfeutre ? '#1f2c4a' : '#27323a'; c.fillRect(fx, fy, fw, fh);                           // vitre (bleu de défense passive)
+  if (!calfeutre) {
+    c.fillStyle = 'rgba(238,232,214,0.85)'; c.fillRect(fx + 4 * e, fy, fw - 8 * e, fh * 0.62);            // rideau de dentelle
+    for (let x = fx + 6 * e; x < fx + fw - 6 * e; x += 7 * e) ombre(x, fy, 2 * e, fh * 0.62, 0.05 + r() * 0.08);
+    const g = c.createLinearGradient(fx, fy, fx + fw, fy + fh); g.addColorStop(0, 'rgba(190,215,235,0.30)'); g.addColorStop(0.45, 'rgba(190,215,235,0)'); c.fillStyle = g; c.fillRect(fx, fy, fw, fh);
+  }
+  ombre(fx, fy, fw, 14 * e, 0.45); ombre(fx, fy, 7 * e, fh, 0.3);                                         // ombre du tableau : la fenêtre est en retrait
+  c.strokeStyle = '#ece7da'; c.lineWidth = 6 * e; c.strokeRect(fx, fy, fw, fh);                          // menuiserie : deux vantaux, petits bois
+  c.beginPath(); c.moveTo(fx + fw / 2, fy); c.lineTo(fx + fw / 2, fy + fh); c.stroke();
+  c.lineWidth = 3 * e; c.beginPath(); for (const k of [0.33, 0.66]) { c.moveTo(fx, fy + fh * k); c.lineTo(fx + fw, fy + fh * k); } c.stroke();
+  const volet = (x: number, w: number, clair: number) => {
+    ombre(x + 5 * e, fy + 2 * e, w, fh + 10 * e, 0.22);                                                   // ombre portée sur le mur
+    c.fillStyle = `rgb(${110 + clair},${126 + clair},${122 + clair})`; c.fillRect(x, fy - 4 * e, w, fh + 8 * e);
+    for (let y = fy + 4 * e; y < fy + fh - 2 * e; y += 9 * e) { ombre(x + 5 * e, y, w - 10 * e, 4 * e, 0.3); c.fillStyle = 'rgba(255,255,255,0.14)'; c.fillRect(x + 5 * e, y + 4 * e, w - 10 * e, 1.5 * e); }
+    c.strokeStyle = 'rgba(40,50,48,0.5)'; c.lineWidth = 2 * e; c.strokeRect(x + 1, fy - 4 * e, w - 2, fh + 8 * e); ombre(x, fy + fh * 0.5, w, 3 * e, 0.3);
+  };
+  if (calfeutre) { volet(fx, fw / 2 - 1, -12); volet(fx + fw / 2 + 1, fw / 2 - 1, -18); }                 // volets tirés
+  else {
+    volet(fx - fw / 2 - 10 * e, fw / 2, 0); volet(fx + fw + 10 * e, fw / 2, -8);                          // volets ouverts
+    c.strokeStyle = '#1d1e1c'; c.lineWidth = 3 * e; const gy = fy + fh * 0.68;                            // garde-corps en fer
+    c.beginPath(); c.moveTo(fx, gy); c.lineTo(fx + fw, gy); c.moveTo(fx, fy + fh - 5 * e); c.lineTo(fx + fw, fy + fh - 5 * e); c.stroke();
+    c.lineWidth = 1.6 * e; c.beginPath(); for (let x = fx + 8 * e; x < fx + fw; x += 12 * e) { c.moveTo(x, gy); c.lineTo(x, fy + fh - 5 * e); } c.stroke();
+  }
+  c.fillStyle = '#b9b3a5'; c.fillRect(fx - 18 * e, fy + fh + 2 * e, fw + 36 * e, 10 * e);                 // appui
+  c.fillStyle = '#cfc9bb'; c.fillRect(0, t - 16 * e, t, 12 * e); ombre(0, t - 4 * e, t, 4 * e, 0.22);     // bandeau d'étage et son ombre
 }, calfeutre ? 23 : 22);
 
 /** Rez-de-chaussée : soubassement et refends. */
