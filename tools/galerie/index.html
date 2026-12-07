@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Galerie des objets</title><style>body{margin:0;background:#888}canvas{display:block}</style>
+<body><script type="module">
+// Outil : tous les objets de src/world/props.ts alignés, pour les regarder. Lancer : npx vite tools/galerie
+import * as THREE from 'three/webgpu';
+import { OBJETS, Poseur, creerMateriauxObjets } from '../../src/world/props';
+const r = new THREE.WebGPURenderer({ antialias: true }); await r.init(); r.setSize(innerWidth, innerHeight); r.shadowMap.enabled = true; document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color(0xa9b4bd);
+const cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 100);
+s.add(new THREE.HemisphereLight(0xffffff, 0x665544, 1.6)); const d = new THREE.DirectionalLight(0xffffff, 2.5); d.position.set(4, 8, 6); d.castShadow = true; s.add(d);
+const sol = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardNodeMaterial({ color: 0x777777 })); sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; s.add(sol);
+const noms = Object.keys(OBJETS).filter(n => OBJETS[n]().length); const p = new Poseur(); const cols = 7;
+noms.forEach((n, i) => p.ajouter(n, (i % cols) * 2.2 - 6.6, 0, Math.floor(i / cols) * 2.4 - 3, 0.5));
+s.add(p.construire(creerMateriauxObjets()));
+window.vue = (x, y, z, tx, ty, tz) => { cam.position.set(x, y, z); cam.lookAt(tx, ty, tz); r.render(s, cam); };
+window.vue(0, 6, 10, 0, 0.5, 0); window.noms = noms; window.pret = true;
+</script>

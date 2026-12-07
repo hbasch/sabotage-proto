@@ -1,20 +1,20 @@
-Name,Libelle,Lieu1939,Lieu1941,Lieu1942,Temoin,ConeAngle,ConePortee,Condition,Silhouette,Modele,Regard,RegardCible
-suzanne,Suzanne,,,,0,0,0,,femme,,,
-suzanne_agee,"Suzanne, des années plus tard",,,,0,0,0,,femme,,,
-marcel,Marcel,bougnat_comptoir,bougnat_comptoir,bougnat_comptoir,0,0,0,,homme,Business_Male_06,,
-emile,Émile,bougnat,librairie,bougnat,0,0,0,emile_arrete=0,homme,Male_Adult_02,,
-gardienne,La gardienne,cour,cour,cour,1,90,1000,,femme,Female_Adult_07,balaye,escalier
-mme_minot,Madame Minot,bougnat_table1,minot,bougnat_table1,0,0,0,,femme,Business_Female_03,,
-m_minot,Monsieur Minot,bougnat_table1,,,0,0,0,,homme,Business_Male_03,,
-blum,Monsieur Blum,bougnat_comptoir,bougnat_table3,bougnat_table3,0,0,0,,homme,Business_Male_04,,
-eduardo,Eduardo,bougnat_table2,librairie,bougnat,0,0,0,,homme,Male_Adult_07,,
-voisine,La voisine,,fenetre_voisine,fenetre_voisine,1,60,2000,,femme,Female_Adult_04,intermittent,anfractuosite
-soldat,Soldat,,controle41,barrage,1,90,1500,,soldat,Police_Male_03,fixe,place
-patrouille,Patrouille,,,place,1,90,1800,,soldat,Police_Male_03,ronde,patrouille_b
-habitue_1,Un habitué,bougnat_table2,bougnat_table1,,0,0,0,,homme,Gardener_Male_01,,
-habitue_2,Un habitué,bougnat_table2,bougnat_table2,bougnat_table2,0,0,0,,homme,Business_Male_05,,
-cliente,Une cliente,,bougnat_table2,bougnat_table2,0,0,0,,femme,Business_Female_02,,
-radio,La radio,,,,0,0,0,,homme,,,
-journal,Le journal,,,,0,0,0,,homme,,,
-photo,La photo,,,,0,0,0,,homme,,,
-note,,,,,0,0,0,,homme,,,
+Name,Libelle,Lieu1939,Lieu1941,Lieu1942,Temoin,ConeAngle,ConePortee,Condition,Silhouette,Modele,Regard,RegardCible,Chapeau,Tablier
+suzanne,Suzanne,,,,0,0,0,,femme,,,,,
+suzanne_agee,"Suzanne, des années plus tard",,,,0,0,0,,femme,,,,,
+marcel,Marcel,derriere_comptoir,derriere_comptoir,derriere_comptoir,0,0,0,,homme,Business_Male_06,,,beret,#2c3d5c
+emile,Émile,bougnat,librairie,bougnat,0,0,0,emile_arrete=0,homme,Male_Adult_02,,,casquette,
+gardienne,La gardienne,cour,cour,cour,1,90,1000,,femme,Female_Adult_07,balaye,escalier,fichu,#6a6258
+mme_minot,Madame Minot,bougnat_table1,minot,bougnat_table1,0,0,0,,femme,Business_Female_03,,,cloche,
+m_minot,Monsieur Minot,bougnat_table1,,,0,0,0,,homme,Business_Male_03,,,feutre,
+blum,Monsieur Blum,bougnat_comptoir,bougnat_table3,bougnat_table3,0,0,0,,homme,Business_Male_04,,,feutre,
+eduardo,Eduardo,bougnat_table2,librairie,bougnat,0,0,0,,homme,Male_Adult_07,,,beret,
+voisine,La voisine,,fenetre_voisine,fenetre_voisine,1,60,2000,,femme,Female_Adult_04,intermittent,anfractuosite,fichu,
+soldat,Soldat,,controle41,barrage,1,90,1500,,soldat,Police_Male_03,fixe,place,casque,
+patrouille,Patrouille,,,place,1,90,1800,,soldat,Police_Male_03,ronde,patrouille_b,casque,
+habitue_1,Un habitué,bougnat_table2,bougnat_table1,,0,0,0,,homme,Gardener_Male_01,,,casquette,
+habitue_2,Un habitué,bougnat_table2,bougnat_table2,bougnat_table2,0,0,0,,homme,Business_Male_05,,,feutre,
+cliente,Une cliente,,bougnat_table2,bougnat_table2,0,0,0,,femme,Business_Female_02,,,cloche,
+radio,La radio,,,,0,0,0,,homme,,,,,
+journal,Le journal,,,,0,0,0,,homme,,,,,
+photo,La photo,,,,0,0,0,,homme,,,,,
+note,,,,,0,0,0,,homme,,,,,

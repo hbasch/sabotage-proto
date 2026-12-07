@@ -1,0 +1,55 @@
+Name,Objet,X,Y,Z,Lacet,Echelle,Annees,Texte,Largeur,Hauteur
+enseigne_bougnat,enseigne,-1230,-680,285,90,1,,LE BOUGNAT / VINS · CAFÉ · LIQUEURS · BOIS & CHARBONS,6.6,0.62
+vitre_bougnat,vitre,-1140,-685,175,90,1,,CAFÉ / VINS · CASSE-CROÛTE,3.6,0.8
+store_bougnat,store,-1140,-680,250,90,1,1939,#8a2b23 #e8dcc0,4.4,1.4
+plaque_saint_rustique,plaque,-835,-682,330,90,1,,RUE SAINT-RUSTIQUE,0.9,0.24
+terrasse_table_0,table,-1040,-540,0,180,1,1939,,,
+terrasse_chaise_0a,chaise,-978,-540,0,180,1,1939,,,
+terrasse_chaise_0b,chaise,-1102,-540,0,0,1,1939,,,
+terrasse_table_1,table,-1260,-540,0,180,1,1939,,,
+terrasse_chaise_1a,chaise,-1198,-540,0,180,1,1939,,,
+terrasse_chaise_1b,chaise,-1322,-540,0,0,1,1939,,,
+sac_porte_1,sac_charbon,-1590,-620,0,160,1,,,,
+sac_porte_2,sac_charbon,-1650,-615,0,210,1,,,,
+tonneau_porte,tonneau,-890,-625,0,180,1,,,,
+lampadaire_sud_0,lampadaire,-2400,-920,0,180,1,,,,
+lampadaire_sud_1,lampadaire,-2400,-2050,0,180,1,,,,
+lampadaire_sud_2,lampadaire,-3500,-920,0,180,1,,,,
+lampadaire_sud_3,lampadaire,-3500,-2050,0,180,1,,,,
+lampadaire_sud_4,lampadaire,-2000,-370,0,180,1,,,,
+lampadaire_sud_5,lampadaire,-3100,-370,0,180,1,,,,
+charrette_sud,charrette,-2950,-1850,0,155,1,,,,
+caisse_sud_1,caisse,-1755,-1620,0,180,1,,,,
+caisse_sud_2,caisse,-1755,-1620,38,170,1,,,,
+sacs_sud_1,sac_charbon,-1770,-2120,0,180,1,,,,
+sacs_sud_2,sac_charbon,-1775,-2060,0,140,1,,,,
+sacs_sud_3,sac_charbon,-1770,-2090,42,100,1,,,,
+tonneau_sud_1,tonneau,-1800,-2220,0,180,1,,,,
+tonneau_sud_2,tonneau,-1870,-2260,0,150,1,,,,
+velo_cafe,velo,-1755,-1250,0,0,1,,,,
+borne_sud_1,borne,-1800,-660,0,180,1,,,,
+borne_sud_2,borne,-2200,-660,0,180,1,,,,
+affiche_sud,affiche,-1718,-1400,170,180,1,,VIN DES COTEAUX / le vin du travailleur / 1 F 20 le litre ;; DÉFENSE D’AFFICHER / Loi du 29 juillet 1881 ;; DÉFENSE D’AFFICHER / Loi du 29 juillet 1881,1.0,1.3
+affiche_sud_2,affiche,-1718,-1050,170,180,1,1941|1942,AVIS / Couvre-feu à 23 heures / Le Kommandant von Gross-Paris,0.9,1.2
+plaque_saules,plaque,-1740,-2297,330,90,1,,RUE DES SAULES,0.9,0.24
+fontaine_place,fontaine_wallace,950,2050,0,180,1,,,,
+banc_place_1,banc,1290,1400,0,0,1,,,,
+banc_place_2,banc,1290,2700,0,0,1,,,,
+lampadaire_place_0,lampadaire,620,1100,0,180,1,,,,
+lampadaire_place_1,lampadaire,620,2400,0,180,1,,,,
+lampadaire_place_2,lampadaire,620,3600,0,180,1,,,,
+lampadaire_place_3,lampadaire,1280,3100,0,180,1,,,,
+plaque_norvins,plaque,1100,1003,330,90,1,,RUE NORVINS,0.8,0.24
+affiche_place,affiche,203,1550,180,0,1,,GRAND BAL / du 14 juillet / place du Tertre ;; ILS DONNENT LEUR SANG / DONNEZ VOTRE TRAVAIL ;; AVIS / Port de l’insigne obligatoire / à partir du 7 juin,1.0,1.35
+charrette_place,charrette,1050,3300,0,250,1,1939,,,
+caisses_place_1,caisse,1350,2950,0,175,1,1939,,,
+caisses_place_2,caisse,1340,3020,0,190,1,1939,,,
+enseigne_librairie,enseigne,230,-1018,290,90,1,,LIBRAIRIE / LIVRES ANCIENS & MODERNES,3.4,0.55
+etal_livres,caisse,40,-930,50,90,1,,,,
+etal_livres_pied,table,40,-930,0,180,1,,,,
+plaque_mont_cenis,plaque,-120,-1018,330,90,1,,RUE DU MONT-CENIS,0.95,0.24
+linge_cour,linge,-2150,2500,440,180,1,1939|1941,,,
+tonneau_cour,tonneau,-2420,2400,0,180,1,,,,
+velo_cour,velo,-1340,2760,0,240,1,,,,
+poubelle_cour,tonneau,-2350,2860,0,180,0.8,,,,
+jardiniere_minot,jardiniere,1000,450,0,180,1,,,,

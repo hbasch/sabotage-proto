@@ -21,9 +21,9 @@ export function creerMateriaux(): Materiaux {
   // Façades des masses bâties : rez-de-chaussée, puis étages à fenêtres. Une teinte par maison (tous les 9 m).
   const maison = floor(u.div(9)).add(floor(positionWorld.x.add(positionWorld.z).div(60)).mul(7.3));
   const teinte = mix(vec3(1.0, 0.96, 0.86), vec3(0.80, 0.80, 0.80), hash(maison)).mul(mix(float(0.86), float(1.04), hash(maison.add(31))));
-  const uvEtage = vec2(u.div(3), v.sub(3.4).div(3.1).negate());
+  const uvEtage = vec2(u.div(3), v.sub(3.4).div(3.1));
   const etage = mix(texture(tFacade, uvEtage), texture(tFacadeNuit, uvEtage), calfeutre);
-  const rdc = texture(tRdc, vec2(u.div(3), v.div(3.4).negate()));
+  const rdc = texture(tRdc, vec2(u.div(3), v.div(3.4)));
   const mur = select(v.lessThan(3.4), rdc, etage).rgb.mul(teinte).mul(pied);
   const toit = texture(tZinc, positionWorld.xz.div(2)).rgb;
   const facade = mat(mix(mur, toit, dessus));
@@ -38,8 +38,9 @@ export function creerMateriaux(): Materiaux {
     immeuble: mat(uni(1.0, 0.97, 0.9)), chambre: mat(uni(0.98, 0.95, 0.88)), cafe: mat(uni(1.0, 0.93, 0.8)),
     plafond: plat(0xd8d2c2), carrelage: mat(texture(tCarrelage, positionWorld.xz.div(0.8)).rgb, 0.6),
     toit: mat(texture(tZinc, positionWorld.xz.add(positionWorld.y).div(2)).rgb), gouttiere: plat(0x5c6164), garde: plat(0x8d887c, 0.9), lanterne: mat(mix(c(0xe8e2c8), c(0x26304a), calfeutre), 0.4),
-    fenetre: mat(mix(c(0x46525a), c(0x1c2230), calfeutre), 0.35), vitre: mat(mix(c(0x8fa3a8), c(0x1c2230), calfeutre), 0.2),
-    devanture: plat(0x4d3b30, 0.7), porte: plat(0x3e4a44, 0.7),
+    fenetre: mat(mix(c(0x46525a), c(0x1c2230), calfeutre), 0.35), vitre: Object.assign(mat(mix(c(0x8fa3a8), c(0x2a3240), calfeutre), 0.1), { transparent: true, opacity: 0.32, depthWrite: false }),
+    facade_cafe: plat(0x2a3d31, 0.5),
+    devanture: plat(0x26382d, 0.55), porte: plat(0x3e4a44, 0.7),
     tronc: plat(0x4a4038), feuillage: plat(0x5f7a4c), reverbere: plat(0x2e3133, 0.5), sacs: plat(0x8d8268),
   };
   return { parGenre, sol, calfeutre };

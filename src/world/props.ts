@@ -1,0 +1,182 @@
+// Objets du décor fabriqués par le code : géométries simples assemblées (tour, tubes, boîtes).
+// Chaque objet est une liste de parties (géométrie + nom de matériau). Les objets répétés sont dessinés
+// en instances : une seule copie de la géométrie par partie, quel que soit le nombre d'objets posés.
+import * as THREE from 'three/webgpu';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import * as T from './textures';
+
+export type Partie = { geo: THREE.BufferGeometry; mat: string };
+const V = (x: number, y: number) => new THREE.Vector2(x, y);
+const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+
+// ---------- Aides de construction
+const place = (g: THREE.BufferGeometry, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s: number | [number, number, number] = 1) => {
+  const m = new THREE.Matrix4().compose(v3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), Array.isArray(s) ? v3(...s) : v3(s, s, s));
+  return g.applyMatrix4(m);
+};
+const boite = (w: number, h: number, d: number, x = 0, y = 0, z = 0, ry = 0) => place(new THREE.BoxGeometry(w, h, d), x, y, z, 0, ry);
+const cyl = (r1: number, r2: number, h: number, x = 0, y = 0, z = 0, seg = 12) => place(new THREE.CylinderGeometry(r1, r2, h, seg), x, y + h / 2, z);
+/** Tige cylindrique entre deux points. */
+function tige(a: THREE.Vector3, b: THREE.Vector3, r: number, seg = 6) {
+  const d = b.clone().sub(a); const g = new THREE.CylinderGeometry(r, r, d.length(), seg);
+  const q = new THREE.Quaternion().setFromUnitVectors(v3(0, 1, 0), d.clone().normalize());
+  return g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), q, v3(1, 1, 1)));
+}
+const tour = (profil: [number, number][], seg = 16) => new THREE.LatheGeometry(profil.map(([r, y]) => V(Math.max(0.0005, r), y)), seg);
+const tube = (pts: THREE.Vector3[], r: number, seg = 24) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), seg, r, 6, false);
+const tore = (R: number, r: number, y = 0, x = 0, z = 0, rx = Math.PI / 2) => place(new THREE.TorusGeometry(R, r, 6, 24), x, y, z, rx);
+
+/** Fusionne des parties de même matériau. */
+function grouper(parties: Partie[]): Partie[] {
+  const par = new Map<string, THREE.BufferGeometry[]>();
+  for (const p of parties) { const g = p.geo.index ? p.geo.toNonIndexed() : p.geo; g.deleteAttribute('uv1'); (par.get(p.mat) ?? par.set(p.mat, []).get(p.mat)!).push(g); }
+  return [...par].map(([mat, gs]) => ({ mat, geo: mergeGeometries(gs, false)! }));
+}
+
+// ---------- Les objets. Origine au sol, face avant vers +z.
+export const OBJETS: Record<string, () => Partie[]> = {
+  chaise: () => {
+    const p: Partie[] = [];
+    p.push({ mat: 'bois', geo: cyl(0.2, 0.2, 0.03, 0, 0.45, 0.02, 16) });
+    p.push({ mat: 'bois_fonce', geo: tore(0.2, 0.013, 0.45, 0, 0.02) });
+    for (const [x, z] of [[-0.14, 0.15], [0.14, 0.15], [-0.14, -0.12], [0.14, -0.12]]) p.push({ mat: 'bois_fonce', geo: tige(v3(x, 0.45, z), v3(x * 1.2, 0, z * 1.2), 0.015) });
+    p.push({ mat: 'bois_fonce', geo: tore(0.17, 0.008, 0.18, 0, 0.02) });
+    p.push({ mat: 'bois_fonce', geo: tube([v3(-0.15, 0.45, -0.12), v3(-0.16, 0.7, -0.17), v3(-0.1, 0.9, -0.2), v3(0.1, 0.9, -0.2), v3(0.16, 0.7, -0.17), v3(0.15, 0.45, -0.12)], 0.014) });
+    p.push({ mat: 'bois_fonce', geo: tube([v3(-0.09, 0.6, -0.15), v3(-0.08, 0.78, -0.18), v3(0, 0.82, -0.19), v3(0.08, 0.78, -0.18), v3(0.09, 0.6, -0.15)], 0.01) });
+    return grouper(p);
+  },
+  table: () => grouper([
+    { mat: 'marbre', geo: cyl(0.36, 0.36, 0.03, 0, 0.73) },
+    { mat: 'fonte', geo: place(tour([[0, 0], [0.05, 0.02], [0.03, 0.1], [0.025, 0.5], [0.04, 0.68], [0.12, 0.72], [0, 0.73]]), 0, 0, 0) },
+    ...[0, 2.09, 4.19].map(a => ({ mat: 'fonte', geo: place(new THREE.BoxGeometry(0.04, 0.03, 0.32), Math.sin(a) * 0.15, 0.015, Math.cos(a) * 0.15, 0, a) })),
+  ]),
+  bouteille_verte: () => [{ mat: 'verre_vert', geo: tour([[0, 0], [0.036, 0.005], [0.036, 0.2], [0.03, 0.23], [0.013, 0.26], [0.012, 0.31], [0.014, 0.32], [0, 0.32]], 10) }],
+  bouteille_brune: () => [{ mat: 'verre_brun', geo: tour([[0, 0], [0.04, 0.005], [0.04, 0.15], [0.02, 0.2], [0.012, 0.25], [0.014, 0.26], [0, 0.26]], 10) }],
+  bouteille_claire: () => [{ mat: 'verre_clair', geo: tour([[0, 0], [0.033, 0.005], [0.033, 0.18], [0.012, 0.24], [0.011, 0.29], [0, 0.29]], 10) }],
+  verre: () => [{ mat: 'verre_clair', geo: tour([[0, 0], [0.028, 0.002], [0.032, 0.1], [0.03, 0.1], [0, 0.01]], 10) }],
+  percolateur: () => grouper([
+    { mat: 'laiton', geo: tour([[0, 0], [0.17, 0], [0.17, 0.08], [0.13, 0.1], [0.13, 0.5], [0.15, 0.53], [0.1, 0.6], [0.03, 0.66], [0.04, 0.7], [0, 0.74]], 20) },
+    { mat: 'fonte', geo: tige(v3(0.12, 0.25, 0.04), v3(0.2, 0.18, 0.1), 0.012) }, { mat: 'fonte', geo: tige(v3(-0.12, 0.25, 0.04), v3(-0.2, 0.18, 0.1), 0.012) },
+    { mat: 'laiton', geo: place(new THREE.SphereGeometry(0.035, 10, 8), 0, 0.76, 0) },
+  ]),
+  caisse_enregistreuse: () => grouper([
+    { mat: 'laiton', geo: boite(0.36, 0.22, 0.3, 0, 0.11, 0) }, { mat: 'laiton', geo: place(new THREE.BoxGeometry(0.36, 0.2, 0.12), 0, 0.3, -0.08, -0.4) },
+    { mat: 'bois_fonce', geo: boite(0.38, 0.06, 0.34, 0, 0.03, 0) }, { mat: 'papier', geo: boite(0.16, 0.08, 0.01, 0, 0.42, -0.1) },
+  ]),
+  lampadaire: () => grouper([
+    { mat: 'fonte', geo: tour([[0, 0], [0.2, 0], [0.2, 0.12], [0.13, 0.2], [0.1, 0.6], [0.07, 0.7], [0.06, 2.6], [0.08, 2.7], [0.05, 2.8], [0.05, 3.3], [0, 3.32]], 12) },
+    { mat: 'fonte', geo: tige(v3(-0.35, 2.75, 0), v3(0.35, 2.75, 0), 0.015) },
+    { mat: 'lampe', geo: place(tour([[0.08, 0], [0.2, 0.32], [0.17, 0.4], [0, 0.4]], 6), 0, 3.3, 0) },
+    { mat: 'fonte', geo: place(tour([[0.22, 0], [0.12, 0.12], [0.02, 0.2], [0, 0.22]], 6), 0, 3.7, 0) },
+    { mat: 'fonte', geo: place(new THREE.SphereGeometry(0.04, 8, 6), 0, 3.95, 0) },
+  ]),
+  lanterne_murale: () => grouper([
+    { mat: 'fonte', geo: tige(v3(0, 0.15, 0), v3(0, 0.15, 0.55), 0.015) }, { mat: 'fonte', geo: tube([v3(0, -0.15, 0), v3(0, 0.0, 0.3), v3(0, 0.15, 0.55)], 0.01, 10) },
+    { mat: 'lampe', geo: place(tour([[0.05, 0], [0.12, 0.22], [0.1, 0.27], [0, 0.27]], 6), 0, -0.1, 0.55) },
+    { mat: 'fonte', geo: place(tour([[0.14, 0], [0.06, 0.08], [0, 0.12]], 6), 0, 0.17, 0.55) },
+  ]),
+  fontaine_wallace: () => grouper([
+    { mat: 'fonte_verte', geo: place(new THREE.CylinderGeometry(0.55, 0.62, 0.45, 8), 0, 0.225, 0) },
+    { mat: 'fonte_verte', geo: tour([[0.42, 0.45], [0.38, 0.6], [0.3, 0.65], [0.3, 0.9], [0, 0.9]], 8) },
+    ...[0, 1, 2, 3].map(i => ({ mat: 'fonte_verte', geo: tour([[0.07, 0], [0.09, 0.15], [0.06, 0.5], [0.08, 0.85], [0.05, 0.95], [0.06, 1.05], [0, 1.08]], 8).translate(Math.sin(i * Math.PI / 2 + 0.78) * 0.24, 0.9, Math.cos(i * Math.PI / 2 + 0.78) * 0.24) })),
+    { mat: 'fonte_verte', geo: place(new THREE.SphereGeometry(0.42, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0, 1.98, 0) },
+    { mat: 'fonte_verte', geo: place(new THREE.CylinderGeometry(0.44, 0.44, 0.08, 8), 0, 2.0, 0) },
+    { mat: 'fonte_verte', geo: tour([[0.06, 0], [0.03, 0.25], [0.015, 0.45], [0, 0.5]], 8).translate(0, 2.36, 0) },
+  ]),
+  banc: () => grouper([
+    ...[0, 1, 2].map(i => ({ mat: 'bois', geo: boite(1.8, 0.035, 0.09, 0, 0.44, 0.12 - i * 0.11) })),
+    ...[0, 1].map(i => ({ mat: 'bois', geo: place(new THREE.BoxGeometry(1.8, 0.09, 0.03), 0, 0.62 + i * 0.13, -0.2, -0.15) })),
+    ...[-0.8, 0.8].flatMap(x => [{ mat: 'fonte_verte', geo: tige(v3(x, 0, 0.18), v3(x, 0.44, 0.12), 0.025) }, { mat: 'fonte_verte', geo: tige(v3(x, 0, -0.18), v3(x, 0.85, -0.22), 0.025) }, { mat: 'fonte_verte', geo: tige(v3(x, 0.44, 0.15), v3(x, 0.44, -0.2), 0.02) }]),
+  ]),
+  borne: () => [{ mat: 'pierre', geo: tour([[0, 0], [0.16, 0], [0.15, 0.4], [0.12, 0.62], [0.06, 0.72], [0, 0.74]], 10) }],
+  tonneau: () => grouper([
+    { mat: 'bois', geo: tour([[0, 0], [0.26, 0], [0.3, 0.2], [0.31, 0.4], [0.3, 0.6], [0.26, 0.8], [0, 0.8]], 14) },
+    ...[0.1, 0.7, 0.3, 0.5].map((y, i) => ({ mat: 'fonte', geo: tore(i < 2 ? 0.275 : 0.305, 0.012, y) })),
+  ]),
+  caisse: () => grouper([{ mat: 'bois_clair', geo: boite(0.6, 0.38, 0.42, 0, 0.19, 0) }, ...[-0.29, 0.29].map(x => ({ mat: 'bois', geo: boite(0.03, 0.4, 0.44, x, 0.2, 0) }))]),
+  sac_charbon: () => {
+    const g = new THREE.IcosahedronGeometry(0.3, 2); const pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); const k = 1 + Math.sin(i * 12.9898) * 0.06; pos.setXYZ(i, pos.getX(i) * 1.1 * k * (y < 0 ? 1.1 : 0.85), (y + 0.3) * 0.95, pos.getZ(i) * 0.8 * k); }
+    g.computeVertexNormals();
+    return grouper([{ mat: 'jute', geo: g }, { mat: 'charbon', geo: place(new THREE.SphereGeometry(0.2, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0, 0.5, 0, 0, 0, 0, [1.3, 0.4, 0.9]) }]);
+  },
+  charrette: () => {
+    const p: Partie[] = [{ mat: 'bois', geo: boite(1.4, 0.06, 0.85, 0, 0.62, 0) }, { mat: 'bois', geo: boite(1.4, 0.25, 0.04, 0, 0.77, 0.42) }, { mat: 'bois', geo: boite(1.4, 0.25, 0.04, 0, 0.77, -0.42) }];
+    for (const z of [-0.5, 0.5]) { p.push({ mat: 'bois_fonce', geo: place(new THREE.TorusGeometry(0.45, 0.03, 6, 24), 0.1, 0.45, z) }); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 6; p.push({ mat: 'bois_fonce', geo: tige(v3(0.1 - Math.cos(a) * 0.44, 0.45 - Math.sin(a) * 0.44, z), v3(0.1 + Math.cos(a) * 0.44, 0.45 + Math.sin(a) * 0.44, z), 0.012) }); } }
+    for (const z of [-0.35, 0.35]) p.push({ mat: 'bois', geo: tige(v3(0.7, 0.62, z), v3(1.6, 0.5, z), 0.025) });
+    p.push({ mat: 'bois', geo: tige(v3(-0.7, 0.6, -0.3), v3(-0.75, 0, -0.3), 0.03) }, { mat: 'bois', geo: tige(v3(-0.7, 0.6, 0.3), v3(-0.75, 0, 0.3), 0.03) });
+    return grouper(p);
+  },
+  velo: () => {
+    const p: Partie[] = []; const roue = (x: number) => { p.push({ mat: 'pneu', geo: place(new THREE.TorusGeometry(0.33, 0.018, 6, 28), x, 0.35, 0, 0, Math.PI / 2) }); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 8; p.push({ mat: 'acier', geo: tige(v3(x, 0.35 - Math.sin(a) * 0.32, Math.cos(a) * 0.32), v3(x, 0.35 + Math.sin(a) * 0.32, -Math.cos(a) * 0.32), 0.003, 3) }); } };
+    roue(-0.52); roue(0.52);
+    const S = v3(-0.12, 0.85, 0), P = v3(0, 0.38, 0), H = v3(0.4, 0.88, 0);
+    for (const [a, b] of [[S, P], [P, H], [S, H], [P, v3(-0.52, 0.35, 0)], [S, v3(-0.52, 0.35, 0)], [H, v3(0.52, 0.35, 0)]] as const) p.push({ mat: 'fonte', geo: tige(a, b, 0.016) });
+    p.push({ mat: 'fonte', geo: tige(v3(0.42, 0.98, -0.25), v3(0.42, 0.98, 0.25), 0.012) }, { mat: 'cuir', geo: boite(0.22, 0.05, 0.12, -0.14, 0.9, 0) });
+    return grouper(p);
+  },
+  jardiniere: () => grouper([{ mat: 'terre_cuite', geo: boite(0.8, 0.18, 0.2, 0, 0.09, 0) }, ...[-0.28, -0.1, 0.08, 0.26].map((x, i) => ({ mat: i % 2 ? 'fleur' : 'plante', geo: place(new THREE.IcosahedronGeometry(0.11, 0), x, 0.25, 0, i, i, 0, [1, 0.8, 0.8]) }))]),
+  balcon: () => {
+    const p: Partie[] = [{ mat: 'pierre', geo: boite(1.5, 0.1, 0.45, 0, 0, 0.22) }, { mat: 'fonte', geo: tige(v3(-0.72, 0.95, 0.43), v3(0.72, 0.95, 0.43), 0.02) }, { mat: 'fonte', geo: tige(v3(-0.72, 0.1, 0.43), v3(0.72, 0.1, 0.43), 0.012) }];
+    for (let k = 0; k <= 12; k++) { const x = -0.72 + k * 0.12; p.push({ mat: 'fonte', geo: tige(v3(x, 0.05, 0.43), v3(x, 0.95, 0.43), 0.008, 4) }); }
+    for (const x of [-0.72, 0.72]) p.push({ mat: 'fonte', geo: tige(v3(x, 0.95, 0.43), v3(x, 0.95, 0.02), 0.015) });
+    p.push({ mat: 'fonte', geo: tube([v3(-0.6, 0.5, 0.43), v3(-0.3, 0.75, 0.43), v3(0, 0.5, 0.43), v3(0.3, 0.75, 0.43), v3(0.6, 0.5, 0.43)], 0.008, 30) });
+    return grouper(p);
+  },
+  cheminee: () => grouper([{ mat: 'brique', geo: boite(0.55, 1.0, 1.1, 0, 0.5, 0) }, { mat: 'pierre', geo: boite(0.65, 0.08, 1.2, 0, 1.02, 0) }, ...[-0.35, 0, 0.35].map(z => ({ mat: 'terre_cuite', geo: tour([[0.09, 0], [0.11, 0.05], [0.08, 0.3], [0.1, 0.34], [0.08, 0.36]], 8).translate(0, 1.06, z) }))]),
+  descente: () => [{ mat: 'zinc', geo: cyl(0.045, 0.045, 1, 0, 0, 0, 8) }],
+  grille_arbre: () => [{ mat: 'fonte', geo: place(new THREE.RingGeometry(0.25, 0.75, 16, 1), 0, 0.02, 0, -Math.PI / 2) }],
+  poele: () => grouper([
+    { mat: 'fonte', geo: tour([[0, 0], [0.22, 0], [0.22, 0.08], [0.18, 0.12], [0.2, 0.7], [0.24, 0.75], [0.16, 0.85], [0.07, 0.9], [0, 0.9]], 16).translate(0, 0.15, 0) },
+    ...[0, 2.09, 4.19].map(a => ({ mat: 'fonte', geo: tige(v3(Math.sin(a) * 0.12, 0.15, Math.cos(a) * 0.12), v3(Math.sin(a) * 0.2, 0, Math.cos(a) * 0.2), 0.02) })),
+    { mat: 'fonte', geo: cyl(0.07, 0.07, 2.3, 0, 1.0, 0, 10) },
+  ]),
+  lampe_suspendue: () => grouper([{ mat: 'fonte', geo: tige(v3(0, 0.3, 0), v3(0, 1.2, 0), 0.006, 4) }, { mat: 'opaline', geo: tour([[0.03, 0.3], [0.08, 0.27], [0.22, 0.12], [0.24, 0.08], [0.2, 0.07]], 16) }]),
+  porte_manteau: () => grouper([{ mat: 'bois_fonce', geo: tour([[0, 0], [0.22, 0], [0.2, 0.04], [0.03, 0.06], [0.025, 1.75], [0.04, 1.8], [0, 1.85]], 10) }, ...[0, 1.57, 3.14, 4.71].map(a => ({ mat: 'bois_fonce', geo: tige(v3(0, 1.62, 0), v3(Math.sin(a) * 0.18, 1.74, Math.cos(a) * 0.18), 0.012) })), { mat: 'drap', geo: place(new THREE.CylinderGeometry(0.12, 0.2, 0.9, 8), 0.12, 1.25, 0.06) }]),
+  horloge: () => grouper([{ mat: 'bois_fonce', geo: place(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 24), 0, 0, 0.03, Math.PI / 2) }, { mat: 'papier', geo: place(new THREE.CircleGeometry(0.18, 24), 0, 0, 0.065) }, { mat: 'fonte', geo: boite(0.012, 0.14, 0.005, 0, 0.05, 0.07) }, { mat: 'fonte', geo: place(new THREE.BoxGeometry(0.012, 0.1, 0.005), 0.035, -0.02, 0.07, 0, 0, 1.0) }]),
+  balance: () => grouper([{ mat: 'fonte', geo: boite(0.3, 0.12, 0.2, 0, 0.06, 0) }, { mat: 'laiton', geo: cyl(0.13, 0.11, 0.03, -0.08, 0.2, 0) }, { mat: 'laiton', geo: cyl(0.1, 0.1, 0.02, 0.1, 0.16, 0) }, { mat: 'fonte', geo: tige(v3(-0.08, 0.12, 0), v3(-0.08, 0.2, 0), 0.015) }]),
+  bocal: () => [{ mat: 'verre_clair', geo: tour([[0, 0], [0.08, 0], [0.08, 0.22], [0.05, 0.25], [0.05, 0.28], [0, 0.28]], 10) }, { mat: 'bonbons', geo: cyl(0.07, 0.07, 0.15, 0, 0.01, 0, 10) }],
+  boite_conserve: () => [{ mat: 'fer_blanc', geo: cyl(0.045, 0.045, 0.12, 0, 0, 0, 10) }],
+  pain: () => grouper([{ mat: 'osier', geo: tour([[0, 0], [0.25, 0], [0.32, 0.25], [0.3, 0.26], [0.22, 0.02], [0, 0.02]], 14) }, ...[0, 1, 2, 3].map(i => ({ mat: 'croute', geo: place(new THREE.CapsuleGeometry(0.03, 0.6, 3, 6), -0.08 + i * 0.05, 0.4, 0, 0.2 - i * 0.1, 0, 0.15) }))]),
+  linge: () => grouper([{ mat: 'fonte', geo: tige(v3(-2.5, 0, 0), v3(2.5, 0, 0), 0.004, 3) }, ...[-1.8, -0.9, 0.2, 1.3].map((x, i) => ({ mat: i % 2 ? 'drap' : 'drap_blanc', geo: boite(0.55 + (i % 3) * 0.1, 0.7 - (i % 2) * 0.25, 0.01, x, -0.35 + (i % 2) * 0.12, 0) }))]),
+  parasol_store: () => [],
+};
+
+/** Matériaux partagés par nom. */
+export function creerMateriauxObjets(): Record<string, THREE.Material> {
+  const std = (color: number, roughness = 0.8, metalness = 0, extra: Partial<THREE.MeshStandardNodeMaterial> = {}) => Object.assign(new THREE.MeshStandardNodeMaterial({ color, roughness, metalness }), extra);
+  const verre = (color: number) => std(color, 0.15, 0, { transparent: true, opacity: 0.78 });
+  const lampe = new THREE.MeshStandardNodeMaterial({ color: 0xfff1c8, emissive: new THREE.Color(0xffc97a), emissiveIntensity: 1.6, roughness: 0.3 });
+  const bois = std(0xffffff, 0.75); bois.map = T.bois(0x7a5232); const boisC = std(0xffffff, 0.8); boisC.map = T.bois(0xa77d50); const boisF = std(0xffffff, 0.6); boisF.map = T.bois(0x3e2a1c);
+  const marbre = std(0xffffff, 0.25); marbre.map = T.marbre();
+  return {
+    bois, bois_clair: boisC, bois_fonce: boisF, marbre,
+    fonte: std(0x22241f, 0.55, 0.4), fonte_verte: std(0x2d3f33, 0.5, 0.35), acier: std(0x8a8d90, 0.35, 0.8), pneu: std(0x1b1b1b, 0.9),
+    laiton: std(0xb58a3a, 0.3, 0.9), zinc: std(0x8e959a, 0.3, 0.7), fer_blanc: std(0xb9bcbd, 0.35, 0.7),
+    verre_vert: verre(0x24452a), verre_brun: verre(0x4a2a12), verre_clair: verre(0xcfdccf),
+    lampe, opaline: new THREE.MeshStandardNodeMaterial({ color: 0xf3eedd, emissive: new THREE.Color(0xffe0a8), emissiveIntensity: 0.9, roughness: 0.4, side: THREE.DoubleSide }),
+    pierre: std(0x9e988b, 0.9), brique: std(0x8a5a44, 0.9), terre_cuite: std(0xa85a3a, 0.85),
+    jute: std(0x5a4a36, 1), charbon: std(0x141414, 0.95), cuir: std(0x3b2418, 0.6), papier: std(0xe9e2cf, 0.9),
+    cuir_banquette: std(0x5a1f1a, 0.55),
+    plante: std(0x3f5a2e, 0.9), fleur: std(0xa3302a, 0.8), bonbons: std(0xb8503a, 0.6), osier: std(0x9c7a46, 0.95), croute: std(0xc08a4a, 0.8),
+    drap: std(0x5b5e66, 1, 0, { side: THREE.DoubleSide }), drap_blanc: std(0xe8e4d8, 1, 0, { side: THREE.DoubleSide }),
+  };
+}
+
+/** Pose d'objets : on accumule les positions, puis on crée une instance par partie. */
+export class Poseur {
+  private poses = new Map<string, THREE.Matrix4[]>();
+  ajouter(nom: string, x: number, y: number, z: number, ry = 0, s = 1, sy = s): void {
+    if (!OBJETS[nom]) { console.warn('Objet inconnu', nom); return; }
+    const m = new THREE.Matrix4().compose(v3(x, y, z), new THREE.Quaternion().setFromAxisAngle(v3(0, 1, 0), ry), v3(s, sy, s));
+    (this.poses.get(nom) ?? this.poses.set(nom, []).get(nom)!).push(m);
+  }
+  construire(mats: Record<string, THREE.Material>): THREE.Group {
+    const g = new THREE.Group(); g.name = 'objets';
+    for (const [nom, liste] of this.poses) for (const p of OBJETS[nom]()) {
+      const im = new THREE.InstancedMesh(p.geo, mats[p.mat] ?? mats.bois, liste.length);
+      liste.forEach((m, i) => im.setMatrixAt(i, m)); im.instanceMatrix.needsUpdate = true; im.castShadow = !p.mat.startsWith('verre'); im.receiveShadow = true; im.frustumCulled = false; g.add(im);
+    }
+    return g;
+  }
+}

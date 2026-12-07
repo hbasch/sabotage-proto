@@ -105,14 +105,19 @@ for (const s of src.segments) {
   const VX0 = -1340, VX1 = -940;                                             // vitrine
   const bloc = (k, x0, x1, y0, y1, z0, z1, mur = true) => ajouter(k, coins([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], [(x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2]), { mur });
   bloc('cafe', X0, X1, Y0 - E, Y0, 0, H); bloc('cafe', X0 - E, X0, Y0 - E, Y1 + E, 0, H); bloc('cafe', X1, X1 + E, Y0 - E, Y1 + E, 0, H);
-  bloc('cafe', X0, PX0, Y1, Y1 + E, 0, H);                                   // façade : à gauche de la porte
+  bloc('facade_cafe', X0, PX0, Y1, Y1 + E, 0, H);                            // façade : à gauche de la porte
   bloc('devanture', PX0, PX1, Y1, Y1 + E, 225, H, false);                    // linteau de la porte
-  bloc('cafe', PX1, VX0, Y1, Y1 + E, 0, H);                                  // trumeau
+  bloc('facade_cafe', PX1, VX0, Y1, Y1 + E, 0, H);                           // trumeau
   bloc('devanture', VX0, VX1, Y1, Y1 + E, 0, 85);                            // allège de la vitrine
   bloc('devanture', VX0, VX1, Y1, Y1 + E, 245, H, false);                    // linteau de la vitrine
   bloc('vitre', VX0, VX1, Y1 + 5, Y1 + 8, 85, 245);                          // la vitre (bloque le passage)
-  bloc('cafe', VX1, X1, Y1, Y1 + E, 0, H);
+  bloc('facade_cafe', VX1, X1, Y1, Y1 + E, 0, H);
   bloc('plafond', X0 - E, X1 + E, Y0 - E, Y1 + E, H, H + 20, false);
+  // L'immeuble au-dessus du café (le relevé n'a que la salle) et son parement extérieur côtés sud et ouest
+  bloc('bati', X0 - E - 6, X1 + E + 6, Y0 - E - 6, Y1 + E + 6, H + 20, 1250, false);
+  bloc('bati', X0 - E - 6, X0 - E, Y0 - E - 6, Y1 + E + 6, 0, H + 20);
+  bloc('bati', X0 - E - 6, X1 + E + 6, Y0 - E - 6, Y0 - E, 0, H + 20);
+  bloc('devanture', X0 - E, X1 + E, Y1 + E, Y1 + E + 12, H + 20, H + 45, false);   // bandeau au-dessus de la devanture
   bloc('carrelage', X0, X1, Y0, Y1, 0, 2, false);
 }
 

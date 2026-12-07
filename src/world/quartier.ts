@@ -2,7 +2,8 @@
 import * as THREE from 'three/webgpu';
 import { mix, normalize, positionLocal, smoothstep, uniform } from 'three/tsl';
 import brut from './quartier.json';
-import type { Mur } from './collision';
+import { dansPolygone, type Mur } from './collision';
+import { construireDecor } from './decor';
 import type { Donnees, Lieu } from '../game/donnees';
 import { creerMateriaux } from './materiaux';
 import { panneau } from './textures';
@@ -59,7 +60,20 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
     groupe.add(mesh);
     if (g) (parGroupe.get(g) ?? parGroupe.set(g, []).get(g)!).push(mesh);
   }
-  const sol = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), mats.sol); sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; groupe.add(sol);
+  // La butte : le sol s'arrête au bord, Paris est en contrebas
+  const sol = new THREE.Mesh(new THREE.PlaneGeometry(320, 137), mats.sol); sol.rotation.x = -Math.PI / 2; sol.position.set(10, 0, 51.5); sol.receiveShadow = true; groupe.add(sol);
+  const talus = new THREE.Mesh(new THREE.BoxGeometry(320, 40, 137), mats.parGenre.bati); talus.position.set(10, -20.02, 51.5); groupe.add(talus);
+  {
+    const geo = new THREE.BoxGeometry(1, 1, 1); geo.translate(0, 0.5, 0); const villes: THREE.Matrix4[] = []; let k = 1;
+    const h = () => { const s = Math.sin(k++ * 91.7) * 43758.5; return s - Math.floor(s); };
+    for (let x = -480; x <= 500; x += 24) for (let z = -460; z <= 500; z += 24) {
+      if (Math.abs(x - 10) < 175 && z > -40 && z < 135) continue;
+      if (h() < 0.12) continue;                                   // rues et places
+      const l = 12 + h() * 9, p = 12 + h() * 9, ht = 14 + h() * 12;
+      villes.push(new THREE.Matrix4().compose(new THREE.Vector3(x + (h() - 0.5) * 5, -38, z + (h() - 0.5) * 5), new THREE.Quaternion(), new THREE.Vector3(l, ht, p)));
+    }
+    const ville = new THREE.InstancedMesh(geo, mats.parGenre.bati, villes.length); villes.forEach((m, i) => ville.setMatrixAt(i, m)); ville.frustumCulled = false; groupe.add(ville);
+  }
 
   // Arbres : un tronc et trois masses de feuillage
   const tronc = new THREE.CylinderGeometry(0.16, 0.22, 4, 8), boule = new THREE.IcosahedronGeometry(1, 1);
@@ -69,25 +83,14 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
     [[0, 5.2, 0, 2.3], [1.1, 4.4, 0.6, 1.6], [-0.9, 4.6, -0.8, 1.7]].forEach(([dx, y, dz, r]) => { const f = new THREE.Mesh(boule, mats.parGenre.feuillage); f.position.set(x + dx, y, z + dz); f.scale.setScalar(r); f.castShadow = true; groupe.add(f); });
   }
 
-  // Mobilier du Bougnat, placé par lieux.csv (Type table ou comptoir)
+  // Décor : café, objets de decor.csv, détails de façade
   const mursMeubles: Mur[] = [];
-  const bois = new THREE.MeshStandardNodeMaterial({ color: 0x5a4636, roughness: 0.6 }), marbre = new THREE.MeshStandardNodeMaterial({ color: 0xd9d4c8, roughness: 0.35 }), fonte = new THREE.MeshStandardNodeMaterial({ color: 0x25262a, roughness: 0.5 });
   const carre = (x: number, z: number, dx: number, dz: number): [number, number][] => [[x - dx, z - dz], [x + dx, z - dz], [x + dx, z + dz], [x - dx, z + dz]];
   const pose = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; groupe.add(o); return o; };
-  const plateau = new THREE.CylinderGeometry(0.42, 0.42, 0.04, 20), pied = new THREE.CylinderGeometry(0.04, 0.04, 0.72, 8), socle = new THREE.CylinderGeometry(0.22, 0.25, 0.04, 12);
-  const assise = new THREE.CylinderGeometry(0.19, 0.19, 0.04, 12), dossier = new THREE.BoxGeometry(0.34, 0.4, 0.03), jambe = new THREE.CylinderGeometry(0.018, 0.018, 0.45, 6);
-  for (const l of d.lieux) {
-    const p = posLieu(l);
-    if (l.Type === 'table') {
-      pose(plateau, marbre, p.x, 0.75, p.z); pose(pied, fonte, p.x, 0.37, p.z); pose(socle, fonte, p.x, 0.02, p.z);
-      for (const a of [0.5, 3.4]) { const cx = p.x + Math.cos(a) * 0.72, cz = p.z + Math.sin(a) * 0.72; pose(assise, bois, cx, 0.46, cz); pose(jambe, bois, cx, 0.225, cz).scale.set(8, 1, 8); const dz = pose(dossier, bois, cx + Math.cos(a) * 0.18, 0.72, cz + Math.sin(a) * 0.18); dz.rotation.y = -a + Math.PI / 2; }
-      mursMeubles.push({ p: carre(p.x, p.z, 0.35, 0.35), y0: 0, y1: 0.77 });
-    } else if (l.Type === 'comptoir') {
-      pose(new THREE.BoxGeometry(3.2, 1.06, 0.6), bois, p.x, 0.53, p.z - 0.5);
-      pose(new THREE.BoxGeometry(3.3, 0.05, 0.7), new THREE.MeshStandardNodeMaterial({ color: 0x9aa0a3, roughness: 0.25, metalness: 0.6 }), p.x, 1.085, p.z - 0.5);   // dessus en zinc
-      mursMeubles.push({ p: carre(p.x, p.z - 0.5, 1.6, 0.3), y0: 0, y1: 1.1 });
-    }
-  }
+  const bois = new THREE.MeshStandardNodeMaterial({ color: 0x4a3626, roughness: 0.6 });
+  const mursSol = q.murs.filter(m => m.y0 < 1.2 && m.y1 > 0.4);
+  const estLibre = (x: number, z: number) => !mursSol.some(m => { const xs = m.p.map(v => v[0]), zs = m.p.map(v => v[1]); return x >= Math.min(...xs) && x <= Math.max(...xs) && z >= Math.min(...zs) && z <= Math.max(...zs) && dansPolygone(m.p, x, z); });
+  const decor = construireDecor(d, q.pieces, estLibre); groupe.add(decor.groupe); mursMeubles.push(...decor.murs);
 
   // Panneaux dont le texte change selon l'année : ardoise du café, colonne d'affiches
   const majPanneaux: ((col: 'Etat1939' | 'Etat1941' | 'Etat1942') => void)[] = [];
@@ -125,7 +128,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   const matCiel = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, fog: false, depthWrite: false });
   matCiel.colorNode = mix(cHorizon, cZenith, smoothstep(0.0, 0.55, normalize(positionLocal).y));
   const ciel = new THREE.Mesh(new THREE.SphereGeometry(450, 24, 12), matCiel); ciel.renderOrder = -1; groupe.add(ciel);
-  const brume = new THREE.Fog(0xdfe6e8, 25, 260);
+  const brume = new THREE.Fog(0xdfe6e8, 40, 520);
 
   const dirSoleil = new THREE.Vector3(0.3, 0.8, 0.3); let moment = ''; let satJour = 1;
   const tous = [...q.murs, ...mursMeubles];
@@ -135,6 +138,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
     reglerMoment(jour, phase) {
       if (moment === jour + phase) return; moment = jour + phase;
       for (const [g, objets] of parGroupe) for (const o of objets) o.visible = present(g, jour);
+      decor.reglerAnnee(jour);
       const a = ambiance(jour, phase);
       const az = a.soleil[0] * Math.PI / 180, h = a.soleil[1] * Math.PI / 180; dirSoleil.set(Math.sin(az) * Math.cos(h), Math.sin(h), Math.cos(az) * Math.cos(h));
       soleil.color.set(a.couleur); soleil.intensity = a.force; hemi.intensity = a.ambiante; hemi.color.set(a.ciel).lerp(new THREE.Color(0xffffff), 0.55);

@@ -28,7 +28,9 @@ for (const [nom, [dossier, suffixe]] of Object.entries(MODELES)) {
     const mats = (Array.isArray(c.material) ? c.material : [c.material]).map(m => {
       const [code, partie0] = m.name.split('_'); const partie = partie0 === 'equpiment' ? 'equipment' : partie0;
       const opacite = partie === 'opacity';
-      const fichier = `./tex/${code}_${partie}_color${opacite ? '' : suffixe}.${opacite ? 'png' : 'jpg'}`;
+      // Corps : textures recolorées d'époque (_epoque), ou repeintes pour le soldat (_feldgrau, aussi l'équipement).
+      const suf = opacite || partie === 'head' ? '' : suffixe ? (partie === 'body' || partie === 'equipment' ? suffixe : '') : partie === 'body' ? '_epoque' : '';
+      const fichier = `./tex/${code}_${partie}_color${suf}.${opacite ? 'png' : 'jpg'}`;
       const n = new THREE.MeshStandardMaterial({ name: m.name, roughness: 0.85, metalness: 0, transparent: false, alphaTest: opacite ? 0.5 : 0, side: opacite ? THREE.DoubleSide : THREE.FrontSide });
       promesses.push(tl.loadAsync(fichier).then(t => { t.colorSpace = THREE.SRGBColorSpace; n.map = t; }).catch(() => { n.color.set(0x777777); }));
       return n;

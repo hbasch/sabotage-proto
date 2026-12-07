@@ -2,6 +2,7 @@
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { CHAPEAUX, tablier } from './costumes';
 
 /** Dossier des fichiers lourds : servis à la racine en développement, à côté de jeu/ une fois en ligne. */
 export const RACINE = import.meta.env.DEV ? './' : '../assets-jeu/';
@@ -29,7 +30,7 @@ export interface Acteur {
   parler(oui: boolean): void;
 }
 
-export function creerActeur(nomModele: string, silhouette: string, pose: Pose, decalage: number, secours: () => THREE.Object3D): Acteur {
+export function creerActeur(nomModele: string, silhouette: string, pose: Pose, decalage: number, secours: () => THREE.Object3D, tenue: { chapeau?: string; tablier?: string } = {}): Acteur {
   const groupe = new THREE.Group();
   let mixer: THREE.AnimationMixer | null = null; let actions: Record<string, THREE.AnimationAction> = {}; let cou: THREE.Object3D | null = null;
   let parle = false, tete = 0;
@@ -38,6 +39,7 @@ export function creerActeur(nomModele: string, silhouette: string, pose: Pose, d
     if (!src) { groupe.add(secours()); return false; }
     const m = clone(src); m.traverse(o => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.frustumCulled = false; } if (/Neck$/.test(o.name)) cou = o; });
     groupe.add(m);
+    habiller(m, tenue);
     const liste = await animations(silhouette === 'femme' ? 'f' : 'm');
     mixer = new THREE.AnimationMixer(m);
     for (const c of liste) actions[c.name] = mixer.clipAction(c);
@@ -63,4 +65,23 @@ export function creerActeur(nomModele: string, silhouette: string, pose: Pose, d
       else { actions.debout.reset().play(); actions.debout.crossFadeFrom(actions.parle, 0.4, false); }
     },
   };
+}
+
+/** Pose chapeau et tablier, en pose de repos (avant toute animation) : ils suivent ensuite la tête et le bassin. */
+function habiller(m: THREE.Object3D, tenue: { chapeau?: string; tablier?: string }) {
+  if (!tenue.chapeau && !tenue.tablier) return;
+  m.updateMatrixWorld(true);
+  const boite = new THREE.Box3().setFromObject(m); const os = (fin: RegExp) => { let b: THREE.Object3D | null = null; m.traverse(o => { if (!b && fin.test(o.name)) b = o; }); return b as THREE.Object3D | null; };
+  const tete = os(/Head$/), bassin = os(/Pelvis$/);
+  const inverse = new THREE.Matrix4().copy(m.parent ? m.parent.matrixWorld : new THREE.Matrix4()).invert();
+  const local = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3()).applyMatrix4(inverse);
+  if (tenue.chapeau && CHAPEAUX[tenue.chapeau] && tete) {
+    const h = CHAPEAUX[tenue.chapeau](); const t = local(tete);
+    h.position.set(t.x, boite.max.y - 0.085, t.z + 0.005); h.traverse(o => { o.castShadow = true; });
+    m.parent!.add(h); h.updateMatrixWorld(true); tete.attach(h);
+  }
+  if (tenue.tablier && bassin) {
+    const a = tablier(tenue.tablier); const b = local(bassin);
+    a.position.set(b.x, b.y + 0.08, b.z + 0.13); m.parent!.add(a); a.updateMatrixWorld(true); bassin.attach(a);
+  }
 }

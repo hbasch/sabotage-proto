@@ -7,6 +7,7 @@ import flags from '../../data/flags.csv?raw';
 import lieux from '../../data/lieux.csv?raw';
 import personnages from '../../data/personnages.csv?raw';
 import portes from '../../data/portes.csv?raw';
+import decor from '../../data/decor.csv?raw';
 import textes from '../../data/textes.csv?raw';
 import type { Sources } from './donnees';
-export const sources: Sources = { etapes, dialogues, rumeurs, memoire, flags, lieux, personnages, portes, textes };
+export const sources: Sources = { etapes, dialogues, rumeurs, memoire, flags, lieux, personnages, portes, decor, textes };

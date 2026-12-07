@@ -73,3 +73,44 @@ export function panneau(lignes: string[], style: 'ardoise' | 'affiche' | 'avis')
   });
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; return tex;
 }
+
+/** Bois : veines sur une teinte de base. */
+export const bois = (teinte: number) => toile(256, (c, t, r) => {
+  const k = new THREE.Color(teinte); c.fillStyle = `#${k.getHexString()}`; c.fillRect(0, 0, t, t);
+  for (let i = 0; i < 70; i++) { const y = r() * t; c.strokeStyle = `rgba(${r() < 0.5 ? '0,0,0' : '255,240,220'},${0.04 + r() * 0.08})`; c.lineWidth = 1 + r() * 3; c.beginPath(); c.moveTo(0, y); for (let x = 0; x <= t; x += 16) c.lineTo(x, y + Math.sin(x / 30 + i) * 3); c.stroke(); }
+  grain(c, t, r, 800, 0.05);
+}, teinte & 0xffff);
+
+/** Marbre blanc veiné. */
+export const marbre = () => toile(256, (c, t, r) => {
+  c.fillStyle = '#e4e0d8'; c.fillRect(0, 0, t, t);
+  for (let i = 0; i < 9; i++) { c.strokeStyle = `rgba(110,105,100,${0.12 + r() * 0.2})`; c.lineWidth = 0.5 + r() * 1.5; c.beginPath(); let x = r() * t, y = 0; c.moveTo(x, y); while (y < t) { x += (r() - 0.5) * 30; y += 10 + r() * 20; c.lineTo(x, y); } c.stroke(); }
+  grain(c, t, r, 600, 0.04);
+}, 71);
+
+/** Toile de store à rayures, bord festonné en bas. */
+export function toileStore(c1: string, c2: string): THREE.CanvasTexture {
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const c = cv.getContext('2d')!;
+  for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? c2 : c1; c.fillRect(i * 16, 0, 16, 128); }
+  c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 8; i++) { c.beginPath(); c.arc(16 + i * 32, 128, 12, Math.PI, 0); c.fill(); }
+  c.globalCompositeOperation = 'source-over'; c.fillStyle = 'rgba(0,0,0,0.08)'; for (let y = 0; y < 100; y += 3) c.fillRect(0, y, 256, 1);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; return tex;
+}
+
+/** Enseigne peinte (lettres dorées sur fond sombre) ou plaque de rue émaillée (blanc sur bleu). */
+export function texteEnseigne(lignes: string[], style: 'enseigne' | 'plaque' | 'vitre', largeur = 1024, hauteur = 160, fond = '#2a3a30'): THREE.CanvasTexture {
+  const cv = document.createElement('canvas'); cv.width = largeur; cv.height = hauteur; const c = cv.getContext('2d')!;
+  if (style === 'plaque') { c.fillStyle = '#1d3f7a'; c.fillRect(0, 0, largeur, hauteur); c.strokeStyle = '#2f6b3a'; c.lineWidth = 14; c.strokeRect(7, 7, largeur - 14, hauteur - 14); c.strokeStyle = '#e9e9e4'; c.lineWidth = 4; c.strokeRect(20, 20, largeur - 40, hauteur - 40); }
+  else if (style === 'enseigne') { c.fillStyle = fond; c.fillRect(0, 0, largeur, hauteur); c.strokeStyle = '#b8954a'; c.lineWidth = 6; c.strokeRect(10, 10, largeur - 20, hauteur - 20); }
+  else c.clearRect(0, 0, largeur, hauteur);
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  const n = lignes.length;
+  lignes.forEach((l, i) => {
+    const taille = (i === 0 ? 0.5 : 0.24) * hauteur / Math.max(1, n * 0.75);
+    c.font = `${i === 0 ? 'bold ' : ''}${taille}px ${style === 'plaque' ? 'Arial, sans-serif' : 'Georgia, serif'}`;
+    c.fillStyle = style === 'plaque' ? '#f1f1ec' : style === 'vitre' ? 'rgba(232,206,140,0.92)' : '#d9b862';
+    const y = n === 1 ? hauteur / 2 : hauteur * (0.36 + i * 0.36);
+    c.fillText(l, largeur / 2, y, largeur * 0.9);
+  });
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; return tex;
+}
