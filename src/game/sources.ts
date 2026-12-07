@@ -10,6 +10,7 @@ import portes from '../../data/portes.csv?raw';
 import decor from '../../data/decor.csv?raw';
 import archives from '../../data/archives.csv?raw';
 import jours from '../../data/jours.csv?raw';
+import devantures from '../../data/devantures.csv?raw';
 import textes from '../../data/textes.csv?raw';
 import type { Sources } from './donnees';
-export const sources: Sources = { etapes, dialogues, rumeurs, memoire, flags, lieux, personnages, portes, decor, archives, jours, textes };
+export const sources: Sources = { etapes, dialogues, rumeurs, memoire, flags, lieux, personnages, portes, decor, archives, jours, devantures, textes };

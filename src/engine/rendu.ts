@@ -1,7 +1,7 @@
 // Rendu three.js : WebGPU quand le navigateur le permet, sinon WebGL2 (le repli est géré par WebGPURenderer).
 // Chaîne d'image : scène, puis occlusion ambiante (assombrit les creux et les angles), puis saturation réglable.
 import * as THREE from 'three/webgpu';
-import { mrt, normalView, output, pass, saturation, uniform } from 'three/tsl';
+import { float, length, mix, mrt, normalView, output, pass, rand, saturation, screenUV, smoothstep, time, uniform } from 'three/tsl';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { denoise } from 'three/addons/tsl/display/DenoiseNode.js';
 
@@ -26,6 +26,17 @@ export async function creerRendu(parent: HTMLElement): Promise<Rendu> {
   taille(); window.addEventListener('resize', taille);
   const webgpu = !!(renderer.backend as unknown as { isWebGPUBackend?: boolean }).isWebGPUBackend;
 
+  // Reflets : une petite carte d'environnement (ciel, horizon, sol) pour que le verre, le zinc et les métaux
+  // reflètent quelque chose au lieu de virer au noir. Faible : l'éclairage reste celui du soleil et du ciel.
+  try {
+    const env = new THREE.Scene(); const geo = new THREE.SphereGeometry(10, 32, 16); const pos = geo.attributes.position; const cols = new Float32Array(pos.count * 3);
+    const sol = new THREE.Color(0x7d766a), horizon = new THREE.Color(0xe2e6e4), zenith = new THREE.Color(0x86a9d4), c = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) { const y = pos.getY(i) / 10; if (y < 0) c.copy(horizon).lerp(sol, Math.min(1, -y * 4)); else c.copy(horizon).lerp(zenith, Math.min(1, y * 1.6)); cols.set([c.r, c.g, c.b], i * 3); }
+    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    env.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+    scene.environment = new THREE.PMREMGenerator(renderer).fromScene(env, 0.02).texture; scene.environmentIntensity = 0.35;
+  } catch (e) { console.warn('Pas de carte d’environnement.', e); }
+
   const sat = uniform(1);
   let dessiner = () => renderer.render(scene, camera);
   let effets = 'sans effets';
@@ -39,7 +50,10 @@ export async function creerRendu(parent: HTMLElement): Promise<Rendu> {
     const lisse = denoise(occlusion.getTextureNode(), passe.getTextureNode('depth'), passe.getTextureNode('normal'), camera);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const image: any = passe.getTextureNode('output'), facteur: any = lisse;     // les types de three ne décrivent pas ces nœuds
-    chaine.outputNode = saturation(image.mul(facteur.r), sat);
+    // Grain de pellicule très léger et coins un peu assombris : la même matière que les archives.
+    const grain = rand(screenUV.mul(1000).add(time.mul(37.1).fract())).sub(0.5).mul(0.02);
+    const coins = mix(float(0.8), float(1), smoothstep(0.78, 0.32, length(screenUV.sub(0.5))));
+    chaine.outputNode = saturation(image.mul(facteur.r), sat).mul(coins).add(grain);
     dessiner = () => chaine.render(); effets = 'occlusion';
   } catch (e) { console.warn('Effets d’image indisponibles, rendu simple.', e); }
   return { renderer, scene, camera, canvas, moteur: `${webgpu ? 'WebGPU' : 'WebGL2'} · ${effets}`, saturation: sat, dessiner };

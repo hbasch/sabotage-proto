@@ -17,15 +17,17 @@ export interface Archive {
   /** Premier jour où le document existe (AAAA-MM-JJ), vide si toujours. */ Depuis: string;
   Texte: string; Note: string; Lien: string;
 }
+/** Rez-de-chaussée des rues : boutique (enseigne, peinture, années où le rideau est baissé) ou porte d'immeuble. */
+export interface Devanture { Name: string; Genre: string; Enseigne: string; Couleur: string; Fermee: string }
 /** Un jour de la slice : sa date réelle et l'année du décor. */
 export interface Jour { Name: string; Date: string; Annee: string }
 export interface Porte { Name: string; LieuA: string; LieuB: string; LibelleAversB: string; LibelleBversA: string }
 
 export interface Donnees {
   etapes: Etape[]; dialogues: Replique[]; rumeurs: Rumeur[]; memoire: Souvenir[]; flags: Flag[];
-  lieux: Lieu[]; personnages: Personnage[]; portes: Porte[]; decor: Decor[]; archives: Archive[]; jours: Jour[]; textes: Record<string, string>;
+  lieux: Lieu[]; personnages: Personnage[]; portes: Porte[]; decor: Decor[]; archives: Archive[]; jours: Jour[]; devantures: Devanture[]; textes: Record<string, string>;
 }
-export type Sources = Record<'etapes' | 'dialogues' | 'rumeurs' | 'memoire' | 'flags' | 'lieux' | 'personnages' | 'portes' | 'decor' | 'archives' | 'jours' | 'textes', string>;
+export type Sources = Record<'etapes' | 'dialogues' | 'rumeurs' | 'memoire' | 'flags' | 'lieux' | 'personnages' | 'portes' | 'decor' | 'archives' | 'jours' | 'devantures' | 'textes', string>;
 
 const nombres = (l: Ligne, cles: string[]) => { const o: Record<string, unknown> = { ...l }; for (const c of cles) o[c] = Number(l[c] || 0); return o; };
 
@@ -42,6 +44,7 @@ export function chargerDonnees(s: Sources): Donnees {
     decor: lireCsv(s.decor).map(l => nombres(l, ['X', 'Y', 'Z', 'Lacet', 'Echelle', 'Largeur', 'Hauteur']) as unknown as Decor),
     archives: lireCsv(s.archives).map(l => nombres(l, ['Usure', 'Ratio']) as unknown as Archive),
     jours: lireCsv(s.jours) as unknown as Jour[],
+    devantures: lireCsv(s.devantures) as unknown as Devanture[],
     textes: Object.fromEntries(lireCsv(s.textes).map(l => [l.Name, l.Texte])),
   };
 }

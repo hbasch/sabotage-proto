@@ -1,0 +1,137 @@
+// Rez-de-chaussée des rues : devantures de boutiques (data/devantures.csv), portes d'immeuble, et trottoirs à bordure.
+// Tout est fusionné par matériau : une poignée de maillages pour toute la rue. Les couleurs de peinture passent par
+// les couleurs de sommets, les enseignes ont chacune leur texture (lettres dorées, comme celle du Bougnat).
+import * as THREE from 'three/webgpu';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import type { Devanture } from '../game/donnees';
+import type { Mur } from './collision';
+import { bois, rideauFer, texteEnseigne, vitrine } from './textures';
+
+const ANNEES = ['1939', '1941', '1942'];
+
+/** Les panneaux de devanture du relevé Unreal (kit Paris d'Eloi) au rez-de-chaussée, hors Bougnat : remplacés par de vraies boutiques. */
+export function estDevantureDeRue(p: { k: string; m: number[] }) {
+  if (p.k !== 'devanture') return false;
+  const x = p.m[12], y = p.m[13], z = p.m[14];
+  return y < 2 && !(x > -23.8 && x < -6.2 && z > 7.7 && z < 17.8);
+}
+/** Regroupe les panneaux alignés et voisins en devantures : centre au pied du mur, normale, largeur. */
+export function grouperDevantures(pieces: { k: string; m: number[] }[]) {
+  const pans = pieces.filter(estDevantureDeRue).map(p => {
+    const m = new THREE.Matrix4().fromArray(p.m); const cols = [0, 1, 2].map(i => new THREE.Vector3().setFromMatrixColumn(m, i));
+    const tailles = cols.map(c => c.length()); const iMince = tailles.indexOf(Math.min(...tailles));
+    const autres = [0, 1, 2].filter(i => i !== iMince); const iHaut = autres.reduce((a, b) => (Math.abs(cols[a].y) / tailles[a] > Math.abs(cols[b].y) / tailles[b] ? a : b));
+    const iLarg = autres.find(i => i !== iHaut)!;
+    const n = cols[iMince].clone().setY(0).normalize(), tg = cols[iLarg].clone().setY(0).normalize();
+    return { c: new THREE.Vector3().setFromMatrixPosition(m).setY(0), n, tg, w: tailles[iLarg], mince: tailles[iMince] };
+  });
+  const groupes: { c: THREE.Vector3; n: THREE.Vector3; w: number; mince: number }[] = []; const pris = new Set<number>();
+  pans.forEach((a, i) => {
+    if (pris.has(i)) return; pris.add(i); const membres = [a];
+    let ajoute = true;
+    while (ajoute) {
+      ajoute = false;
+      pans.forEach((b, j) => {
+        if (pris.has(j) || Math.abs(a.n.dot(b.n)) < 0.98) return;
+        const proche = membres.some(m => { const d = b.c.clone().sub(m.c); return Math.abs(d.dot(a.n)) < 0.25 && Math.abs(d.dot(a.tg)) < (m.w + b.w) / 2 + 0.35; });
+        if (proche) { pris.add(j); membres.push(b); ajoute = true; }
+      });
+    }
+    // Étendue le long du mur
+    const us = membres.flatMap(m => { const u = m.c.clone().sub(a.c).dot(a.tg); return [u - m.w / 2, u + m.w / 2]; });
+    const u0 = Math.min(...us), u1 = Math.max(...us);
+    groupes.push({ c: a.c.clone().addScaledVector(a.tg, (u0 + u1) / 2), n: a.n.clone(), w: u1 - u0, mince: a.mince });
+  });
+  return groupes;
+}
+type Couche = 'peint' | 'pierre' | 'vitre' | 'bois' | 'laiton' | 'rideau' | 'trottoir' | 'bordure';
+
+export class Devantures {
+  private parts: Record<string, THREE.BufferGeometry[]> = {};
+  private enseignes: THREE.Mesh[] = [];
+  readonly murs: Mur[] = [];
+  private couleur = new THREE.Color();
+
+  private ajouter(couche: Couche | string, g: THREE.BufferGeometry, m: THREE.Matrix4, teinte?: THREE.Color) {
+    const geo = (g.index ? g.toNonIndexed() : g.clone()).applyMatrix4(m); geo.deleteAttribute('uv1');
+    const n = geo.attributes.position.count; const c = teinte ?? new THREE.Color(1, 1, 1); const cols = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b; }
+    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    (this.parts[couche] ??= []).push(geo);
+  }
+  /** Boîte dans le repère local (x le long du mur, y vers le haut, z vers la rue). */
+  private boite(couche: Couche | string, base: THREE.Matrix4, w: number, h: number, d: number, x: number, y: number, z: number, teinte?: THREE.Color) {
+    this.ajouter(couche, new THREE.BoxGeometry(w, h, d), base.clone().multiply(new THREE.Matrix4().makeTranslation(x, y, z)), teinte);
+  }
+  private repere(x: number, z: number, ry: number) { return new THREE.Matrix4().makeRotationY(ry).setPosition(x, 0, z); }
+
+  /** Une boutique de largeur W centrée en (x, z), face à la rue selon ry. */
+  boutique(x: number, z: number, ry: number, def: Devanture, W = 2.9) {
+    const m = this.repere(x, z, ry); const D = 0.16; const peint = this.couleur.set(def.Couleur || '#3a3a36').clone();
+    const fonce = peint.clone().multiplyScalar(0.7);
+    this.boite('peint', m, 0.24, 2.8, D, -W / 2 + 0.12, 1.4, D / 2, peint);            // pilastres
+    this.boite('peint', m, 0.24, 2.8, D, W / 2 - 0.12, 1.4, D / 2, peint);
+    this.boite('peint', m, W + 0.12, 0.52, D + 0.08, 0, 3.02, (D + 0.08) / 2, peint);   // bandeau de l'enseigne
+    this.boite('peint', m, W + 0.24, 0.07, D + 0.18, 0, 3.31, (D + 0.18) / 2, fonce);   // corniche
+    this.boite('peint', m, W - 0.48, 0.5, D - 0.02, 0, 0.25, (D - 0.02) / 2, fonce);    // soubassement
+    const lv = W - 0.48;
+    this.boite('vitre', m, lv, 2.18, 0.02, 0, 1.6, 0.05);                              // vitrine
+    for (const mx of [-lv / 6, lv / 4]) this.boite('peint', m, 0.05, 2.18, 0.07, mx, 1.6, 0.07, peint);   // montants
+    this.boite('peint', m, lv, 0.05, 0.07, 0, 2.05, 0.07, peint);                       // traverse
+    this.boite('laiton', m, 0.03, 0.16, 0.03, lv / 4 + 0.12, 1.1, 0.12);               // poignée de la porte vitrée
+    // Rideau de fer baissé les années où la boutique est fermée
+    for (const an of ANNEES) if (def.Fermee.split('|').includes(an)) this.boite('rideau_' + an, m, lv + 0.06, 2.2, 0.03, 0, 1.6, 0.13);
+    // Enseigne peinte
+    const tex = texteEnseigne([def.Enseigne], 'enseigne', 1024, 128, def.Couleur || '#2a3a30');
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(W, 0.44), new THREE.MeshStandardNodeMaterial({ map: tex, roughness: 0.55 }));
+    pl.applyMatrix4(m.clone().multiply(new THREE.Matrix4().makeTranslation(0, 3.02, D + 0.081))); this.enseignes.push(pl);
+    this.bloquer(x, z, ry, W + 0.2, D + 0.1);
+  }
+
+  /** Porte d'immeuble : encadrement de pierre, deux vantaux de bois, imposte vitrée. */
+  porte(x: number, z: number, ry: number, def: Devanture) {
+    const m = this.repere(x, z, ry); const b = this.couleur.set(def.Couleur || '#3a2a1e').clone();
+    this.boite('pierre', m, 0.3, 3.1, 0.14, -0.8, 1.55, 0.07); this.boite('pierre', m, 0.3, 3.1, 0.14, 0.8, 1.55, 0.07);
+    this.boite('pierre', m, 1.9, 0.35, 0.16, 0, 3.25, 0.08);
+    this.boite('bois', m, 0.64, 2.6, 0.06, -0.33, 1.3, 0.03, b); this.boite('bois', m, 0.64, 2.6, 0.06, 0.33, 1.3, 0.03, b);
+    for (const px of [-0.33, 0.33]) for (const py of [0.6, 1.75]) this.boite('bois', m, 0.46, py < 1 ? 0.8 : 1.1, 0.03, px, py, 0.07, b.clone().multiplyScalar(0.8));   // panneaux
+    this.boite('vitre', m, 1.3, 0.45, 0.03, 0, 2.85, 0.03);
+    this.boite('laiton', m, 0.04, 0.04, 0.05, -0.06, 1.15, 0.09); this.boite('laiton', m, 0.04, 0.04, 0.05, 0.06, 1.15, 0.09);
+    this.bloquer(x, z, ry, 1.9, 0.16);
+  }
+
+  /** Trottoir le long d'un mur, de a à b, et bordure de granit côté rue (n : normale vers la rue). */
+  trottoir(ax: number, az: number, bx: number, bz: number, nx: number, nz: number, largeur = 1.5) {
+    const L = Math.hypot(bx - ax, bz - az); const ry = Math.atan2(nx, nz); const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+    const m = this.repere(mx, mz, ry);
+    this.boite('trottoir', m, L, 0.05, largeur, 0, 0.025, largeur / 2);
+    this.boite('bordure', m, L, 0.09, 0.2, 0, 0.045, largeur + 0.1);
+  }
+
+  private bloquer(x: number, z: number, ry: number, w: number, d: number) {
+    const c = Math.cos(ry), s = Math.sin(ry); const pt = (u: number, v: number): [number, number] => [x + u * c + v * s, z - u * s + v * c];
+    this.murs.push({ p: [pt(-w / 2, 0), pt(w / 2, 0), pt(w / 2, d), pt(-w / 2, d)], y0: 0, y1: 3.3 });
+  }
+
+  construire(): { groupe: THREE.Group; parAnnee: Record<string, THREE.Object3D[]> } {
+    const groupe = new THREE.Group(); groupe.name = 'devantures'; const parAnnee: Record<string, THREE.Object3D[]> = { 1939: [], 1941: [], 1942: [] };
+    const tBois = bois(0x6a4a32); tBois.repeat.set(2, 2);
+    const mats: Record<string, THREE.Material> = {
+      peint: new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.55 }),
+      pierre: new THREE.MeshStandardNodeMaterial({ color: 0xcfc6b4, roughness: 0.9 }),
+      vitre: new THREE.MeshStandardNodeMaterial({ map: vitrine(), roughness: 0.1, metalness: 0 }),
+      bois: new THREE.MeshStandardNodeMaterial({ vertexColors: true, map: tBois, roughness: 0.7 }),
+      laiton: new THREE.MeshStandardNodeMaterial({ color: 0xb08d4a, roughness: 0.35, metalness: 0.6 }),
+      rideau: new THREE.MeshStandardNodeMaterial({ map: rideauFer(), roughness: 0.65, metalness: 0.15 }),
+      trottoir: new THREE.MeshStandardNodeMaterial({ color: 0x8a857b, roughness: 0.95 }),
+      bordure: new THREE.MeshStandardNodeMaterial({ color: 0xa9a49a, roughness: 0.85 }),
+    };
+    for (const [couche, geos] of Object.entries(this.parts)) {
+      const an = couche.startsWith('rideau_') ? couche.slice(7) : ''; const mat = mats[an ? 'rideau' : couche];
+      const mesh = new THREE.Mesh(mergeGeometries(geos, false)!, mat); mesh.castShadow = couche !== 'trottoir' && couche !== 'bordure'; mesh.receiveShadow = true;
+      groupe.add(mesh); if (an) parAnnee[an].push(mesh);
+    }
+    for (const e of this.enseignes) groupe.add(e);
+    return { groupe, parAnnee };
+  }
+}

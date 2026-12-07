@@ -1,10 +1,12 @@
 // Construit le quartier à partir de quartier.json (issu du relevé) et de lieux.csv, et règle l'ambiance du moment.
 import * as THREE from 'three/webgpu';
-import { mix, normalize, positionLocal, smoothstep, uniform } from 'three/tsl';
+import { float, mix, mx_fractal_noise_float, normalize, positionLocal, smoothstep, time, uniform, vec3 } from 'three/tsl';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import brut from './quartier.json';
 import { dansPolygone, type Mur } from './collision';
 import { construireDecor } from './decor';
 import { Afficheur, type Affiche } from './affiches';
+import { estDevantureDeRue } from './devantures';
 import type { Donnees, Lieu } from '../game/donnees';
 import { creerMateriaux } from './materiaux';
 import { panneau } from './textures';
@@ -52,7 +54,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   const mats = creerMateriaux();
   const boite = new THREE.BoxGeometry(1, 1, 1);
   const parCle = new Map<string, Piece[]>();
-  for (const p of q.pieces) { if (p.k === 'feuillage' || p.k === 'tronc') continue; const c = `${p.k}|${p.g ?? ''}`; (parCle.get(c) ?? parCle.set(c, []).get(c)!).push(p); }
+  for (const p of q.pieces) { if (p.k === 'feuillage' || p.k === 'tronc' || estDevantureDeRue(p)) continue; const c = `${p.k}|${p.g ?? ''}`; (parCle.get(c) ?? parCle.set(c, []).get(c)!).push(p); }
   const parGroupe = new Map<string, THREE.Object3D[]>();
   const m4 = new THREE.Matrix4();
   for (const [cle, pieces] of parCle) {
@@ -78,12 +80,41 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
     const ville = new THREE.InstancedMesh(geo, mats.parGenre.bati, villes.length); villes.forEach((m, i) => ville.setMatrixAt(i, m)); ville.frustumCulled = false; groupe.add(ville);
   }
 
-  // Arbres : un tronc et trois masses de feuillage
-  const tronc = new THREE.CylinderGeometry(0.16, 0.22, 4, 8), boule = new THREE.IcosahedronGeometry(1, 1);
-  for (const p of q.pieces) if (p.k === 'tronc') {
-    const x = p.m[12], z = p.m[14];
-    const t = new THREE.Mesh(tronc, mats.parGenre.tronc); t.position.set(x, 2, z); t.castShadow = true; groupe.add(t);
-    [[0, 5.2, 0, 2.3], [1.1, 4.4, 0.6, 1.6], [-0.9, 4.6, -0.8, 1.7]].forEach(([dx, y, dz, r]) => { const f = new THREE.Mesh(boule, mats.parGenre.feuillage); f.position.set(x + dx, y, z + dz); f.scale.setScalar(r); f.castShadow = true; groupe.add(f); });
+  // Arbres : tronc, trois maîtresses branches, feuillage en touffes bosselées. Couleurs de sommets : le dessous des
+  // touffes est sombre, le dessus pris par la lumière. Tout est fusionné : deux maillages pour tous les arbres.
+  {
+    const feuilles: THREE.BufferGeometry[] = [], bois: THREE.BufferGeometry[] = []; let s = 7;
+    const h = () => { const v = Math.sin(s++ * 78.233) * 43758.5453; return v - Math.floor(v); };
+    const vert = [new THREE.Color(0x4a6236), new THREE.Color(0x56703c), new THREE.Color(0x3f5a33)];
+    const tige = (a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number) => {
+      const d = b.clone().sub(a); const g = new THREE.CylinderGeometry(r1, r0, d.length(), 7);
+      g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(1, 1, 1)));
+      bois.push(g.toNonIndexed());
+    };
+    for (const p of q.pieces) if (p.k === 'tronc') {
+      const x = p.m[12], z = p.m[14]; const base = new THREE.Vector3(x, 0, z), fourche = new THREE.Vector3(x, 3.3, z);
+      tige(base, fourche, 0.24, 0.17);
+      const teinte = vert[Math.floor(h() * vert.length)];
+      for (let k = 0; k < 3; k++) {
+        const a = k * 2.1 + h(); const bout = new THREE.Vector3(x + Math.cos(a) * 1.3, 4.6 + h() * 0.6, z + Math.sin(a) * 1.3); tige(fourche, bout, 0.13, 0.06);
+      }
+      for (let k = 0; k < 16; k++) {
+        const a = h() * Math.PI * 2, r = Math.sqrt(h()) * 2.0, y = 4.5 + h() * 2.0 - r * 0.3, R = 0.7 + h() * 0.6;
+        const ico = new THREE.IcosahedronGeometry(1, 2); ico.deleteAttribute('uv'); ico.deleteAttribute('normal'); const g = mergeVertices(ico); const pos = g.attributes.position; const cols = new Float32Array(pos.count * 3);
+        const cx = x + Math.cos(a) * r, cz = z + Math.sin(a) * r; const c = new THREE.Color();
+        for (let i = 0; i < pos.count; i++) {
+          const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+          const bosse = 1 + 0.13 * Math.sin(vx * 6.1 + k) * Math.sin(vy * 5.3 + a) * Math.sin(vz * 5.7 + r) + 0.06 * Math.sin(vx * 17 + vz * 13 + k);
+          pos.setXYZ(i, cx + vx * R * bosse, y + vy * R * 0.85 * bosse, cz + vz * R * bosse);
+          c.copy(teinte).multiplyScalar(0.55 + 0.55 * (vy * 0.5 + 0.5) + (h() - 0.5) * 0.08); cols.set([c.r, c.g, c.b], i * 3);
+        }
+        g.setAttribute('color', new THREE.BufferAttribute(cols, 3)); g.computeVertexNormals(); feuilles.push(g);
+      }
+    }
+    if (feuilles.length) {
+      const f = new THREE.Mesh(mergeGeometries(feuilles, false)!, new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.9 })); f.castShadow = f.receiveShadow = true; groupe.add(f);
+      const b = new THREE.Mesh(mergeGeometries(bois.map(g => { g.deleteAttribute('uv'); return g; }), false)!, mats.parGenre.tronc); b.castShadow = true; groupe.add(b);
+    }
   }
 
   // Décor : café, objets de decor.csv, détails de façade
@@ -130,9 +161,13 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   if (chambre) { const p = posLieu(chambre); const l = new THREE.PointLight(0xffe2b8, 9, 10, 1.6); l.position.set(p.x, p.y + 2, p.z); groupe.add(l); }
 
   // Ciel : une grande sphère en dégradé, centrée sur le joueur
-  const cZenith = uniform(new THREE.Color(0x6f9fd6)), cHorizon = uniform(new THREE.Color(0xdfe6e8));
+  const cZenith = uniform(new THREE.Color(0x6f9fd6)), cHorizon = uniform(new THREE.Color(0xdfe6e8)), cNuages = uniform(0.7);
   const matCiel = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, fog: false, depthWrite: false });
-  matCiel.colorNode = mix(cHorizon, cZenith, smoothstep(0.0, 0.55, normalize(positionLocal).y));
+  // Nuages : bruit fractal projeté sur un plafond, qui dérive lentement ; ils s'effacent vers l'horizon.
+  const dir = normalize(positionLocal); const plafond = dir.xz.div(dir.y.max(0.06)).mul(0.9);
+  const bruit = mx_fractal_noise_float(vec3(plafond.x.add(time.mul(0.004)), plafond.y, float(0.3)), 4, 2.0, 0.5);
+  const nuages = smoothstep(0.05, 0.45, bruit).mul(smoothstep(0.03, 0.25, dir.y)).mul(cNuages);
+  matCiel.colorNode = mix(mix(cHorizon, cZenith, smoothstep(0.0, 0.55, dir.y)), cHorizon.mul(1.04), nuages.mul(0.85));
   const ciel = new THREE.Mesh(new THREE.SphereGeometry(450, 24, 12), matCiel); ciel.renderOrder = -1; groupe.add(ciel);
   const brume = new THREE.Fog(0xdfe6e8, 40, 520);
 
@@ -148,7 +183,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
       const a = ambiance(jour, phase);
       const az = a.soleil[0] * Math.PI / 180, h = a.soleil[1] * Math.PI / 180; dirSoleil.set(Math.sin(az) * Math.cos(h), Math.sin(h), Math.cos(az) * Math.cos(h));
       soleil.color.set(a.couleur); soleil.intensity = a.force; hemi.intensity = a.ambiante; hemi.color.set(a.ciel).lerp(new THREE.Color(0xffffff), 0.55);
-      cZenith.value.set(a.ciel); cHorizon.value.set(a.horizon); brume.color.set(a.horizon);
+      cZenith.value.set(a.ciel); cHorizon.value.set(a.horizon); brume.color.set(a.horizon); cNuages.value = jour === '1939' ? 0.45 : 0.8;
       saturation.value = satJour = a.saturation; mats.calfeutre.value = jour === '1939' ? 0 : 1;
       for (const maj of majPanneaux) maj(annee(jour));
       if (groupe.parent) (groupe.parent as THREE.Scene).fog = brume;

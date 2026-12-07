@@ -7,6 +7,7 @@ import { texteEnseigne, toileStore } from './textures';
 import { textureArchive } from './archives';
 import { ANNEES as ANNEES_AFF, type Afficheur, type Variantes, variantesParAnnee } from './affiches';
 import { construireCafe } from './cafe';
+import { Devantures, grouperDevantures } from './devantures';
 import { dansPolygone, type Mur } from './collision';
 
 /** Position et cap three.js d'une ligne de decor.csv (cm Unreal, lacet Unreal en degrés). */
@@ -112,6 +113,19 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
   const presDuJeu = (x: number, z: number) => lieuxSol.some(l => Math.hypot(l.x - x, l.z - z) < 24);
   const interdits = d.lieux.filter(l => SANS_AFFICHES[l.Name]).map(l => ({ x: l.Y / 100, z: -l.X / 100, r: SANS_AFFICHES[l.Name] }));
   const interdit = (x: number, z: number) => interdits.some(l => Math.hypot(l.x - x, l.z - z) < l.r);
+  // Rez-de-chaussée : boutiques et portes d'immeuble (data/devantures.csv), trottoirs, puis affiches sur ce qui reste.
+  const dev = new Devantures();
+  const boutiques = d.devantures.filter(v => v.Genre === 'boutique'), portes = d.devantures.filter(v => v.Genre === 'porte');
+  let nb = 0, np = 0;
+  // D'abord les devantures du relevé Unreal : de vraies boutiques à leur place, une enseigne par devanture.
+  for (const g of grouperDevantures(pieces)) {
+    let n = g.n.clone(); if (!dehors(g.c.x + n.x * 1.2, g.c.z + n.z * 1.2)) n.negate();
+    const base = g.c.clone().addScaledVector(n, -g.mince / 2);
+    dev.boutique(base.x, base.z, Math.atan2(n.x, n.z), boutiques[nb++ % boutiques.length], Math.max(2.2, Math.min(g.w, 6)));
+    prises.push({ x: base.x, y: 0, z: base.z, ry: 0 });
+  }
+  const auCafe = (x: number, z: number) => x > -23.8 && x < -6.2 && z > 7.7 && z < 17.8;
+  const presDe = (x: number, z: number, r: number) => prises.some(p => Math.hypot(p.x - x, p.z - z) < r);
   for (const m of mursRue) {
     if (m.g || m.y0 > 0.3 || m.y1 < 2.8) continue;
     let precedente: Variantes | null = null;
@@ -120,9 +134,16 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
       const tx = (bx - ax) / L, tz = (bz - az) / L; let nx = tz, nz = -tx;
       const mx = (ax + bx) / 2, mz = (az + bz) / 2; if (dansPolygone(m.p, mx + nx * 0.2, mz + nz * 0.2)) { nx = -nx; nz = -nz; }
       const ry = Math.atan2(nx, nz); precedente = null;
+      // Trottoir le long des murs qui donnent sur une rue (assez de place devant), hors cour et escalier
+      if (presDuJeu(mx, mz) && !interdit(mx, mz) && dehors(mx + nx * 3, mz + nz * 3) && dehors(mx + nx * 1, mz + nz * 1) && L > 3) dev.trottoir(ax, az, bx, bz, nx, nz);
       for (let u = (L % 3) / 2 + 1.5; u <= L - 1.2; u += 3) {
         const x = ax + tx * u, z = az + tz * u;
         if (!presDuJeu(x, z) || interdit(x, z) || !dehors(x + nx * 1.2, z + nz * 1.2) || !dehors(x + nx * 0.3, z + nz * 0.3) || pres(x, z)) { precedente = null; continue; }
+        const h = hasard(graine++);
+        if (!auCafe(x, z) && !presDe(x, z, 3) && u > 1.6 && u < L - 1.6) {
+          if (h < 0.3 && boutiques.length) { dev.boutique(x, z, ry, boutiques[nb++ % boutiques.length]); precedente = null; continue; }
+          if (h < 0.48 && portes.length) { dev.porte(x, z, ry, portes[np++ % portes.length]); precedente = null; continue; }
+        }
         const v: Variantes = {}; let une = false;
         for (const an of ANNEES_AFF) {
           if (hasard(graine++) > DENSITE[an] || !pioche[an].length) continue;
@@ -135,6 +156,8 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
       }
     }
   }
+  const rdc = dev.construire(); groupe.add(rdc.groupe); murs.push(...dev.murs);
+  for (const an of ANNEES) parAnnee[an].push(...rdc.parAnnee[an]);
 
   // ---------- Intérieur du Bougnat
   const cafe = construireCafe(d, mats, poseurs.tous);

@@ -114,3 +114,21 @@ export function texteEnseigne(lignes: string[], style: 'enseigne' | 'plaque' | '
   });
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; return tex;
 }
+
+/** Vitrine de boutique : intérieur sombre et chaud (étagères, comptoir), reflets du ciel en biais sur le verre. */
+export const vitrine = () => toile(256, (c, t, r) => {
+  const fond = c.createLinearGradient(0, 0, 0, t); fond.addColorStop(0, '#3b3a35'); fond.addColorStop(0.5, '#2a2722'); fond.addColorStop(1, '#1d1b18');
+  c.fillStyle = fond; c.fillRect(0, 0, t, t);
+  for (let y = t * 0.2; y < t * 0.75; y += t * 0.13) { c.fillStyle = 'rgba(120,95,60,0.35)'; c.fillRect(0, y, t, 4); for (let x = 4; x < t; x += 8 + r() * 14) { c.fillStyle = `rgba(${150 + r() * 80},${120 + r() * 60},${80 + r() * 40},${0.15 + r() * 0.25})`; c.fillRect(x, y - 6 - r() * 14, 4 + r() * 8, 6 + r() * 14); } }
+  c.fillStyle = 'rgba(90,70,50,0.5)'; c.fillRect(0, t * 0.8, t, t * 0.2);
+  const reflet = c.createLinearGradient(0, 0, t, t); reflet.addColorStop(0, 'rgba(210,225,235,0.28)'); reflet.addColorStop(0.35, 'rgba(210,225,235,0.06)'); reflet.addColorStop(0.55, 'rgba(210,225,235,0.18)'); reflet.addColorStop(1, 'rgba(210,225,235,0.03)');
+  c.fillStyle = reflet; c.fillRect(0, 0, t, t);
+}, 81);
+
+/** Rideau de fer : lames horizontales ondulées, un peu de rouille. */
+export const rideauFer = () => toile(256, (c, t, r) => {
+  c.fillStyle = '#7d807b'; c.fillRect(0, 0, t, t);
+  for (let y = 0; y < t; y += 8) { const g = c.createLinearGradient(0, y, 0, y + 8); g.addColorStop(0, 'rgba(255,255,255,0.18)'); g.addColorStop(0.5, 'rgba(0,0,0,0.05)'); g.addColorStop(1, 'rgba(0,0,0,0.28)'); c.fillStyle = g; c.fillRect(0, y, t, 8); }
+  grain(c, t, r, 1500, 0.08); coulures(c, t, r, 8);
+  for (let i = 0; i < 6; i++) { c.fillStyle = `rgba(120,70,35,${0.08 + r() * 0.12})`; c.fillRect(r() * t, t * 0.7 + r() * t * 0.3, 10 + r() * 40, 4 + r() * 20); }
+}, 91);

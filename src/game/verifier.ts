@@ -68,5 +68,12 @@ export function verifier(d: Donnees): string[] {
   for (const l of d.decor) if (l.Objet === 'affiche') for (const v of cites(l.Texte)) if (!arch.has(v)) err.push(`decor ${l.Name} : Archive inconnue "${v}"`);
   for (const l of d.decor) if (l.Objet === 'document' && !arch.has(l.Texte)) err.push(`decor ${l.Name} : Archive inconnue "${l.Texte}"`);
   for (const l of d.lieux) for (const v of cites([l.Etat1939, l.Etat1941, l.Etat1942].join(' ;; '))) if (!arch.has(v)) err.push(`lieux ${l.Name} : Archive inconnue "${v}"`);
+  unique(d.devantures.map(v => v.Name), 'devantures');
+  for (const v of d.devantures) {
+    if (!['boutique', 'porte'].includes(v.Genre)) err.push(`devantures ${v.Name} : Genre inconnu "${v.Genre}"`);
+    if (v.Genre === 'boutique' && !v.Enseigne) err.push(`devantures ${v.Name} : Enseigne vide`);
+    if (v.Couleur && !/^#[0-9a-f]{6}$/i.test(v.Couleur)) err.push(`devantures ${v.Name} : Couleur illisible`);
+    for (const an of v.Fermee ? v.Fermee.split('|') : []) if (!['1939', '1941', '1942'].includes(an)) err.push(`devantures ${v.Name} : Fermee "${an}" inconnue`);
+  }
   return err;
 }
