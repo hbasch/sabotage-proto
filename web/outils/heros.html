@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><title>Immeubles héros : FBX vers GLB</title>
+<script type="module">
+// Outil hors jeu : convertit les FBX « Complet » des immeubles héros (Blender, Sources/Blender_Montmartre_Hero)
+// en GLB pour le proto. Repère de sortie : façade dans le plan z = 0, rue côté +z, x de gauche à droite vu de la rue,
+// y = 0 au-dessus du trottoir. Une géométrie par matériau (HER_Enduit, HER_Bois_Volet…), couleurs de sommets gardées.
+// Piloté par tools/heros/convertir.py (navigateur sans écran).
+import * as THREE from 'three';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const UV_UTILES = new Set(['HER_Dentelle', 'HER_Decal_Affiche', 'HER_Plaque', 'HER_Plaque_Numero', 'HER_Plaque_EauGaz', 'HER_Masque']);
+window.convertir = async (url) => {
+  const o = await new FBXLoader().loadAsync(url); o.updateMatrixWorld(true);
+  // Le FBX a la rue côté -z et la largeur vers -x : demi-tour autour de y.
+  const tourne = new THREE.Matrix4().makeRotationY(Math.PI);
+  const parMat = new Map();
+  o.traverse(m => {
+    if (!m.isMesh) return;
+    const mats = [m.material].flat(); let g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+    g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(tourne, m.matrixWorld));
+    for (const n of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(n)) g.deleteAttribute(n);
+    if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+    if (!g.attributes.color) { const c = new Float32Array(g.attributes.position.count * 3).fill(1); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); }
+    if (g.attributes.color.itemSize === 4) { const s = g.attributes.color.array, c = new Float32Array(s.length / 4 * 3); for (let i = 0, j = 0; i < s.length; i += 4, j += 3) { c[j] = s[i]; c[j + 1] = s[i + 1]; c[j + 2] = s[i + 2]; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); }
+    const groupes = g.groups.length && mats.length > 1 ? g.groups : [{ start: 0, count: g.attributes.position.count, materialIndex: 0 }];
+    for (const gr of groupes) {
+      const nom = mats[gr.materialIndex ?? 0]?.name || 'HER_Enduit';
+      const part = new THREE.BufferGeometry();
+      for (const [n, a] of Object.entries(g.attributes)) part.setAttribute(n, new THREE.BufferAttribute(a.array.slice(gr.start * a.itemSize, (gr.start + gr.count) * a.itemSize), a.itemSize));
+      (parMat.get(nom) ?? parMat.set(nom, []).get(nom)).push(part);
+    }
+  });
+  const scene = new THREE.Scene(); let tris = 0; const resume = {};
+  for (const [nom, geos] of parMat) {
+    const g0 = mergeGeometries(geos, false); tris += g0.attributes.position.count / 3; resume[nom] = g0.attributes.position.count / 3;
+    // Allègement : les matériaux tuilés sont projetés en coordonnées monde dans le jeu, pas besoin d'UV ;
+    // couleurs de sommets sur 8 bits ; sommets fusionnés et indices 16 bits quand c'est possible.
+    if (!UV_UTILES.has(nom)) g0.deleteAttribute('uv');
+    const g = mergeVertices(g0, 1e-4);
+    const c = g.attributes.color; const c8 = new Uint8Array(c.count * 4);
+    for (let i = 0; i < c.count; i++) { c8[i * 4] = Math.round(c.getX(i) * 255); c8[i * 4 + 1] = Math.round(c.getY(i) * 255); c8[i * 4 + 2] = Math.round(c.getZ(i) * 255); c8[i * 4 + 3] = 255; }
+    g.setAttribute('color', new THREE.BufferAttribute(c8, 4, true));
+    if (g.attributes.position.count < 65536) g.setIndex(new THREE.BufferAttribute(Uint16Array.from(g.index.array), 1));
+    const mat = new THREE.MeshStandardMaterial({ name: nom, vertexColors: true }); const m = new THREE.Mesh(g, mat); m.name = nom; scene.add(m);
+  }
+  const b = new THREE.Box3().setFromObject(scene);
+  const facade = parMat.get('HER_Enduit') ? new THREE.Box3().setFromBufferAttribute(mergeGeometries(parMat.get('HER_Enduit'), false).attributes.position) : b;
+  const buf = await new GLTFExporter().parseAsync(scene, { binary: true });
+  let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000));
+  return { b64: btoa(s), tris, resume, min: b.min.toArray(), max: b.max.toArray(), facadeMin: facade.min.toArray(), facadeMax: facade.max.toArray() };
+};
+window.pret = true;
+</script>

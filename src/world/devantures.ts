@@ -2,6 +2,8 @@
 // Tout est fusionné par matériau : une poignée de maillages pour toute la rue. Les couleurs de peinture passent par
 // les couleurs de sommets, les enseignes ont chacune leur texture (lettres dorées, comme celle du Bougnat).
 import * as THREE from 'three/webgpu';
+import { positionWorld, texture } from 'three/tsl';
+import { RACINE } from '../engine/racine';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Devanture } from '../game/donnees';
 import type { Mur } from './collision';
@@ -116,6 +118,7 @@ export class Devantures {
   construire(): { groupe: THREE.Group; parAnnee: Record<string, THREE.Object3D[]> } {
     const groupe = new THREE.Group(); groupe.name = 'devantures'; const parAnnee: Record<string, THREE.Object3D[]> = { 1939: [], 1941: [], 1942: [] };
     const tBois = bois(0x6a4a32); tBois.repeat.set(2, 2);
+    const scan = (f: string) => { const tx = new THREE.TextureLoader().load(`${RACINE}textures/${f}`); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; return tx; };
     const mats: Record<string, THREE.Material> = {
       peint: new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.55 }),
       pierre: new THREE.MeshStandardNodeMaterial({ color: 0xcfc6b4, roughness: 0.9 }),
@@ -123,8 +126,8 @@ export class Devantures {
       bois: new THREE.MeshStandardNodeMaterial({ vertexColors: true, map: tBois, roughness: 0.7 }),
       laiton: new THREE.MeshStandardNodeMaterial({ color: 0xb08d4a, roughness: 0.35, metalness: 0.6 }),
       rideau: new THREE.MeshStandardNodeMaterial({ map: rideauFer(), roughness: 0.65, metalness: 0.15 }),
-      trottoir: new THREE.MeshStandardNodeMaterial({ color: 0x8a857b, roughness: 0.95 }),
-      bordure: new THREE.MeshStandardNodeMaterial({ color: 0xa9a49a, roughness: 0.85 }),
+      trottoir: Object.assign(new THREE.MeshStandardNodeMaterial({ roughness: 0.95 }), { colorNode: texture(scan('asphalte.jpg'), positionWorld.xz.div(3)).rgb.mul(1.25) }),
+      bordure: Object.assign(new THREE.MeshStandardNodeMaterial({ roughness: 0.85 }), { colorNode: texture(scan('granit.jpg'), positionWorld.xz.add(positionWorld.y).div(1.5)).rgb.mul(1.3) }),
     };
     for (const [couche, geos] of Object.entries(this.parts)) {
       const an = couche.startsWith('rideau_') ? couche.slice(7) : ''; const mat = mats[an ? 'rideau' : couche];

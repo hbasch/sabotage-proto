@@ -75,5 +75,7 @@ export function verifier(d: Donnees): string[] {
     if (v.Couleur && !/^#[0-9a-f]{6}$/i.test(v.Couleur)) err.push(`devantures ${v.Name} : Couleur illisible`);
     for (const an of v.Fermee ? v.Fermee.split('|') : []) if (!['1939', '1941', '1942'].includes(an)) err.push(`devantures ${v.Name} : Fermee "${an}" inconnue`);
   }
+  const modeles = new Set(d.immeublesModeles.map(m => m.Name));
+  for (const i of d.immeubles) if (!modeles.has(i.Modele)) err.push(`immeubles ${i.Name} : Modele inconnu "${i.Modele}"`);
   return err;
 }

@@ -1,7 +1,8 @@
 // Matériaux du quartier. Les textures sont plaquées en coordonnées du monde (mètres) :
 // des volumes de tailles différentes reçoivent ainsi des fenêtres et des pavés à la même échelle.
 import * as THREE from 'three/webgpu';
-import { dot, float, floor, hash, mix, normalWorld, positionWorld, select, smoothstep, step, texture, uniform, vec2, vec3 } from 'three/tsl';
+import { dot, float, floor, hash, mix, normalMap, normalWorld, positionWorld, select, smoothstep, step, texture, uniform, vec2, vec3 } from 'three/tsl';
+import { RACINE } from '../engine/racine';
 import * as T from './textures';
 
 export interface Materiaux { parGenre: Record<string, THREE.Material>; sol: THREE.Material; calfeutre: { value: number } }
@@ -9,6 +10,12 @@ export interface Materiaux { parGenre: Record<string, THREE.Material>; sol: THRE
 export function creerMateriaux(): Materiaux {
   const calfeutre = uniform(0);                              // 0 en 1939, 1 à partir de 1941 : vitres peintes, volets tirés
   const tEnduit = T.enduit(), tFacade = T.facade(false), tFacadeNuit = T.facade(true), tRdc = T.rezDeChaussee(), tZinc = T.zinc(), tPaves = T.paves(), tCarrelage = T.carrelage();
+
+  // Textures scannées (Poly Haven, les mêmes que dans Unreal) : grain d'enduit, pavés.
+  const chargeur = new THREE.TextureLoader();
+  const scan = (f: string, srgb = true) => { const tx = chargeur.load(`${RACINE}textures/${f}`); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 8; if (srgb) tx.colorSpace = THREE.SRGBColorSpace; return tx; };
+  const sEnduit = scan('enduit.jpg'), sTaches = scan('taches.jpg'), sPaves = scan('paves.jpg'), sPavesN = scan('paves_n.jpg', false), sPavesR = scan('paves_r.jpg', false);
+  const lum = vec3(0.299, 0.587, 0.114);
 
   // Coordonnée le long d'un mur, quelle que soit son orientation.
   const tangente = vec2(normalWorld.z.negate(), normalWorld.x);
@@ -24,15 +31,21 @@ export function creerMateriaux(): Materiaux {
   const uvEtage = vec2(u.div(3), v.sub(3.4).div(3.1));
   const etage = mix(texture(tFacade, uvEtage), texture(tFacadeNuit, uvEtage), calfeutre);
   const rdc = texture(tRdc, vec2(u.div(3), v.div(3.4)));
-  const mur = select(v.lessThan(3.4), rdc, etage).rgb.mul(teinte).mul(pied);
+  // Grain de l'enduit scanné, ramené autour de 1 : la couleur reste celle de la maison, comme dans Unreal.
+  const grainEnduit = texture(sEnduit, vec2(u, v).div(2.4)).rgb.dot(lum).div(0.24).pow(0.45).mul(texture(sTaches, vec2(u, v).div(9)).rgb.dot(lum).div(0.62).pow(0.18));
+  const mur = select(v.lessThan(3.4), rdc, etage).rgb.mul(teinte).mul(pied).mul(grainEnduit);
   const toit = texture(tZinc, positionWorld.xz.div(2)).rgb;
   const facade = mat(mix(mur, toit, dessus));
 
-  const uni = (r: number, g: number, b: number) => texture(tEnduit, vec2(u.div(3), v.div(3))).rgb.mul(vec3(r, g, b)).mul(pied);
+  const uni = (r: number, g: number, b: number) => texture(tEnduit, vec2(u.div(3), v.div(3))).rgb.mul(vec3(r, g, b)).mul(pied).mul(grainEnduit);
   const plat = (hex: number, rug = 0.9) => new THREE.MeshStandardNodeMaterial({ color: hex, roughness: rug, metalness: 0, side: THREE.DoubleSide });
   const c = (hex: number) => { const k = new THREE.Color(hex); return vec3(k.r, k.g, k.b); };
 
-  const sol = mat(texture(tPaves, positionWorld.xz.div(2)).rgb.mul(vec3(1.22, 1.14, 1.0)), 0.95);
+  // Pavés scannés : couleur, relief (carte de normales) et rugosité ; un carreau de texture fait 2,5 m.
+  const uvSol = positionWorld.xz.div(2.5);
+  const sol = mat(texture(sPaves, uvSol).rgb.mul(1.15), 0.95);
+  sol.normalNode = normalMap(texture(sPavesN, uvSol)); sol.roughnessNode = texture(sPavesR, uvSol).r;
+  void tPaves;
   const parGenre: Record<string, THREE.Material> = {
     bati: facade, fond: facade,
     immeuble: mat(uni(1.0, 0.97, 0.9)), chambre: mat(uni(0.98, 0.95, 0.88)), cafe: mat(uni(1.0, 0.93, 0.8)),

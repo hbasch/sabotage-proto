@@ -7,6 +7,7 @@ import { dansPolygone, type Mur } from './collision';
 import { construireDecor } from './decor';
 import { Afficheur, type Affiche } from './affiches';
 import { estDevantureDeRue } from './devantures';
+import { construireImmeubles } from './immeubles';
 import type { Donnees, Lieu } from '../game/donnees';
 import { creerMateriaux } from './materiaux';
 import { panneau } from './textures';
@@ -126,6 +127,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   const estLibre = (x: number, z: number) => !mursSol.some(m => { const xs = m.p.map(v => v[0]), zs = m.p.map(v => v[1]); return x >= Math.min(...xs) && x <= Math.max(...xs) && z >= Math.min(...zs) && z <= Math.max(...zs) && dansPolygone(m.p, x, z); });
   const afficheur = new Afficheur(d); groupe.add(afficheur.groupe);
   const decor = construireDecor(d, q.pieces, estLibre, afficheur, mursSol); groupe.add(decor.groupe); mursMeubles.push(...decor.murs);
+  const immeubles = construireImmeubles(d); groupe.add(immeubles.groupe); mursMeubles.push(...immeubles.murs);
 
   // Panneaux dont le texte change selon l'année : ardoise du café, colonne d'affiches
   const majPanneaux: ((col: 'Etat1939' | 'Etat1941' | 'Etat1942') => void)[] = [];
@@ -182,7 +184,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
       decor.reglerAnnee(jour); afficheur.regler(jour);
       const a = ambiance(jour, phase);
       const az = a.soleil[0] * Math.PI / 180, h = a.soleil[1] * Math.PI / 180; dirSoleil.set(Math.sin(az) * Math.cos(h), Math.sin(h), Math.cos(az) * Math.cos(h));
-      soleil.color.set(a.couleur); soleil.intensity = a.force; hemi.intensity = a.ambiante; hemi.color.set(a.ciel).lerp(new THREE.Color(0xffffff), 0.55);
+      soleil.color.set(a.couleur); soleil.intensity = a.force; hemi.intensity = a.ambiante * 0.4; hemi.color.set(a.ciel).lerp(new THREE.Color(0xffffff), 0.55);
       cZenith.value.set(a.ciel); cHorizon.value.set(a.horizon); brume.color.set(a.horizon); cNuages.value = jour === '1939' ? 0.45 : 0.8;
       saturation.value = satJour = a.saturation; mats.calfeutre.value = jour === '1939' ? 0 : 1;
       for (const maj of majPanneaux) maj(annee(jour));
@@ -190,6 +192,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
     },
     saturationJour: () => satJour,
     suivre(pos) {
+      immeubles.suivre(pos.x, pos.z);
       ciel.position.copy(pos);
       soleil.target.position.set(Math.round(pos.x / 4) * 4, 0, Math.round(pos.z / 4) * 4);
       soleil.position.copy(soleil.target.position).addScaledVector(dirSoleil, 200);

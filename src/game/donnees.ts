@@ -19,15 +19,19 @@ export interface Archive {
 }
 /** Rez-de-chaussée des rues : boutique (enseigne, peinture, années où le rideau est baissé) ou porte d'immeuble. */
 export interface Devanture { Name: string; Genre: string; Enseigne: string; Couleur: string; Fermee: string }
+/** Immeuble héros (Blender, comme dans Unreal) : modèle GLB et dimensions en mètres. */
+export interface ModeleImmeuble { Name: string; Fichier: string; Largeur: number; Profondeur: number; Hauteur: number; Teinte: string; Triangles: number }
+/** Immeuble posé : coin gauche de la façade (vu de la rue) en cm Unreal, lacet Unreal, comme decor.csv. */
+export interface Immeuble { Name: string; Modele: string; X: number; Y: number; Z: number; Lacet: number }
 /** Un jour de la slice : sa date réelle et l'année du décor. */
 export interface Jour { Name: string; Date: string; Annee: string }
 export interface Porte { Name: string; LieuA: string; LieuB: string; LibelleAversB: string; LibelleBversA: string }
 
 export interface Donnees {
   etapes: Etape[]; dialogues: Replique[]; rumeurs: Rumeur[]; memoire: Souvenir[]; flags: Flag[];
-  lieux: Lieu[]; personnages: Personnage[]; portes: Porte[]; decor: Decor[]; archives: Archive[]; jours: Jour[]; devantures: Devanture[]; textes: Record<string, string>;
+  lieux: Lieu[]; personnages: Personnage[]; portes: Porte[]; decor: Decor[]; archives: Archive[]; jours: Jour[]; devantures: Devanture[]; immeubles: Immeuble[]; immeublesModeles: ModeleImmeuble[]; textes: Record<string, string>;
 }
-export type Sources = Record<'etapes' | 'dialogues' | 'rumeurs' | 'memoire' | 'flags' | 'lieux' | 'personnages' | 'portes' | 'decor' | 'archives' | 'jours' | 'devantures' | 'textes', string>;
+export type Sources = Record<'etapes' | 'dialogues' | 'rumeurs' | 'memoire' | 'flags' | 'lieux' | 'personnages' | 'portes' | 'decor' | 'archives' | 'jours' | 'devantures' | 'immeubles' | 'immeublesModeles' | 'textes', string>;
 
 const nombres = (l: Ligne, cles: string[]) => { const o: Record<string, unknown> = { ...l }; for (const c of cles) o[c] = Number(l[c] || 0); return o; };
 
@@ -45,6 +49,8 @@ export function chargerDonnees(s: Sources): Donnees {
     archives: lireCsv(s.archives).map(l => nombres(l, ['Usure', 'Ratio']) as unknown as Archive),
     jours: lireCsv(s.jours) as unknown as Jour[],
     devantures: lireCsv(s.devantures) as unknown as Devanture[],
+    immeubles: lireCsv(s.immeubles).map(l => nombres(l, ['X', 'Y', 'Z', 'Lacet']) as unknown as Immeuble),
+    immeublesModeles: lireCsv(s.immeublesModeles).map(l => nombres(l, ['Largeur', 'Profondeur', 'Hauteur', 'Triangles']) as unknown as ModeleImmeuble),
     textes: Object.fromEntries(lireCsv(s.textes).map(l => [l.Name, l.Texte])),
   };
 }

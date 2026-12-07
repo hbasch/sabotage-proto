@@ -8,6 +8,7 @@ import { textureArchive } from './archives';
 import { ANNEES as ANNEES_AFF, type Afficheur, type Variantes, variantesParAnnee } from './affiches';
 import { construireCafe } from './cafe';
 import { Devantures, grouperDevantures } from './devantures';
+import { couvert } from './immeubles';
 import { dansPolygone, type Mur } from './collision';
 
 /** Position et cap three.js d'une ligne de decor.csv (cm Unreal, lacet Unreal en degrés). */
@@ -119,6 +120,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
   let nb = 0, np = 0;
   // D'abord les devantures du relevé Unreal : de vraies boutiques à leur place, une enseigne par devanture.
   for (const g of grouperDevantures(pieces)) {
+    if (couvert(d, g.c.x, g.c.z)) continue;
     let n = g.n.clone(); if (!dehors(g.c.x + n.x * 1.2, g.c.z + n.z * 1.2)) n.negate();
     const base = g.c.clone().addScaledVector(n, -g.mince / 2);
     dev.boutique(base.x, base.z, Math.atan2(n.x, n.z), boutiques[nb++ % boutiques.length], Math.max(2.2, Math.min(g.w, 6)));
@@ -138,7 +140,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
       if (presDuJeu(mx, mz) && !interdit(mx, mz) && dehors(mx + nx * 3, mz + nz * 3) && dehors(mx + nx * 1, mz + nz * 1) && L > 3) dev.trottoir(ax, az, bx, bz, nx, nz);
       for (let u = (L % 3) / 2 + 1.5; u <= L - 1.2; u += 3) {
         const x = ax + tx * u, z = az + tz * u;
-        if (!presDuJeu(x, z) || interdit(x, z) || !dehors(x + nx * 1.2, z + nz * 1.2) || !dehors(x + nx * 0.3, z + nz * 0.3) || pres(x, z)) { precedente = null; continue; }
+        if (!presDuJeu(x, z) || interdit(x, z) || !dehors(x + nx * 1.2, z + nz * 1.2) || !dehors(x + nx * 0.3, z + nz * 0.3) || pres(x, z) || couvert(d, x, z)) { precedente = null; continue; }
         const h = hasard(graine++);
         if (!auCafe(x, z) && !presDe(x, z, 3) && u > 1.6 && u < L - 1.6) {
           if (h < 0.3 && boutiques.length) { dev.boutique(x, z, ry, boutiques[nb++ % boutiques.length]); precedente = null; continue; }

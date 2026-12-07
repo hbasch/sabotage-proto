@@ -4,6 +4,8 @@ import * as THREE from 'three/webgpu';
 import { float, length, mix, mrt, normalView, output, pass, rand, saturation, screenUV, smoothstep, time, uniform } from 'three/tsl';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { denoise } from 'three/addons/tsl/display/DenoiseNode.js';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { RACINE } from './racine';
 
 export interface Rendu {
   renderer: THREE.WebGPURenderer; scene: THREE.Scene; camera: THREE.PerspectiveCamera; canvas: HTMLCanvasElement; moteur: string;
@@ -17,7 +19,7 @@ export async function creerRendu(parent: HTMLElement): Promise<Rendu> {
   await renderer.init();
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.0;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;   // le tonemapper filmique d'Unreal
   const canvas = renderer.domElement; parent.append(canvas);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 500);
@@ -36,6 +38,8 @@ export async function creerRendu(parent: HTMLElement): Promise<Rendu> {
     env.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
     scene.environment = new THREE.PMREMGenerator(renderer).fromScene(env, 0.02).texture; scene.environmentIntensity = 0.35;
   } catch (e) { console.warn('Pas de carte d’environnement.', e); }
+  // Puis le ciel couvert d'Unreal (Poly Haven « kloofendal overcast ») : lumière d'ambiance et reflets, comme la SkyLight.
+  new HDRLoader().load(`${RACINE}textures/ciel_couvert.hdr`, hdr => { hdr.mapping = THREE.EquirectangularReflectionMapping; scene.environment = hdr; scene.environmentIntensity = 0.75; }, undefined, () => {});
 
   const sat = uniform(1);
   let dessiner = () => renderer.render(scene, camera);

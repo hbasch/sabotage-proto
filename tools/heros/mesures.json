@@ -1,0 +1,1031 @@
+{
+ "A_E1a": {
+  "tris": 38760,
+  "resume": {
+   "HER_Bois_Volet": 3952,
+   "HER_Fer": 9492,
+   "HER_Bois_Fenetre": 5520,
+   "HER_Vitre": 48,
+   "HER_Laiton": 824,
+   "HER_Interieur": 116,
+   "HER_Pierre": 728,
+   "HER_Decal_Affiche": 2,
+   "HER_Fonte": 12862,
+   "HER_Enduit": 2512,
+   "HER_Soubassement": 44,
+   "HER_Zinc": 1732,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Dentelle": 320
+  },
+  "min": [
+   -0.08598130196332932,
+   -0.5900000333786011,
+   -6.223493576049805
+  ],
+  "max": [
+   6.0859808921813965,
+   10.123544692993164,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.5899999737739563,
+   -6.000000476837158
+  ],
+  "facadeMax": [
+   6.019999980926514,
+   9.463285446166992,
+   0.30000001192092896
+  ]
+ },
+ "A_E1b": {
+  "tris": 72098,
+  "resume": {
+   "HER_Pierre": 1596,
+   "HER_Fer": 15320,
+   "HER_Zinc": 2738,
+   "HER_Enduit": 5174,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Bois_Volet": 7016,
+   "HER_Fonte": 24430,
+   "HER_Interieur": 210,
+   "HER_Bois_Fenetre": 10856,
+   "HER_Vitre": 92,
+   "HER_Laiton": 2160,
+   "HER_Soubassement": 88,
+   "HER_Decal_Affiche": 2,
+   "HER_Dentelle": 480,
+   "HER_Email_Numero": 44,
+   "HER_Bois_Porte": 1284
+  },
+  "min": [
+   -0.08598130196332932,
+   -0.3500000238418579,
+   -6.2259626388549805
+  ],
+  "max": [
+   12.085981369018555,
+   10.740260124206543,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.3499999940395355,
+   -6.000000953674316
+  ],
+  "facadeMax": [
+   12.020000457763672,
+   10.080000877380371,
+   0.30000001192092896
+  ]
+ },
+ "A_E2a": {
+  "tris": 82170,
+  "resume": {
+   "HER_Bois_Fenetre": 11040,
+   "HER_Vitre": 96,
+   "HER_Laiton": 2140,
+   "HER_Fer": 14200,
+   "HER_Interieur": 218,
+   "HER_Pierre": 1484,
+   "HER_Fonte": 35998,
+   "HER_Zinc": 2084,
+   "HER_Enduit": 4260,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Email_Numero": 44,
+   "HER_Dentelle": 320,
+   "HER_Bois_Volet": 8304,
+   "HER_Bois_Porte": 1284,
+   "HER_Soubassement": 88,
+   "HER_Decal_Affiche": 2
+  },
+  "min": [
+   -0.08598113059997559,
+   -0.12999999523162842,
+   -4.217282772064209
+  ],
+  "max": [
+   7.5859808921813965,
+   11.586712837219238,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.11999999731779099,
+   -4.000000476837158
+  ],
+  "facadeMax": [
+   7.519999980926514,
+   10.92645263671875,
+   0.30000001192092896
+  ]
+ },
+ "A_E2b": {
+  "tris": 56302,
+  "resume": {
+   "HER_Bois_Volet": 5928,
+   "HER_Fer": 13248,
+   "HER_Zinc": 1990,
+   "HER_Enduit": 3340,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Bois_Fenetre": 9476,
+   "HER_Vitre": 80,
+   "HER_Laiton": 1432,
+   "HER_Interieur": 168,
+   "HER_Pierre": 1092,
+   "HER_Fonte": 18414,
+   "HER_Dentelle": 480,
+   "HER_Decal_Affiche": 2,
+   "HER_Soubassement": 44
+  },
+  "min": [
+   -0.08598112314939499,
+   -0.12999999523162842,
+   -4.217282772064209
+  ],
+  "max": [
+   7.0859808921813965,
+   9.586712837219238,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.11999999731779099,
+   -4.000000476837158
+  ],
+  "facadeMax": [
+   7.019999980926514,
+   9.210165977478027,
+   0.30000001192092896
+  ]
+ },
+ "A_E2c": {
+  "tris": 111924,
+  "resume": {
+   "HER_Bois_Volet": 11368,
+   "HER_Fer": 19424,
+   "HER_Bois_Fenetre": 16376,
+   "HER_Vitre": 140,
+   "HER_Laiton": 2944,
+   "HER_Interieur": 290,
+   "HER_Enduit": 6604,
+   "HER_Zinc": 2738,
+   "HER_Pierre": 1968,
+   "HER_Dentelle": 480,
+   "HER_Fonte": 47566,
+   "HER_Decal_Affiche": 2,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Bois_Porte": 1284,
+   "HER_Soubassement": 88,
+   "HER_Email_Numero": 44
+  },
+  "min": [
+   -0.08598113059997559,
+   -0.12999999523162842,
+   -4.217283248901367
+  ],
+  "max": [
+   11.585981369018555,
+   11.736712455749512,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.11999999731779099,
+   -4.000000953674316
+  ],
+  "facadeMax": [
+   11.520000457763672,
+   11.3601655960083,
+   0.29999998211860657
+  ]
+ },
+ "A_W1a": {
+  "tris": 37358,
+  "resume": {
+   "HER_Zinc": 1814,
+   "HER_Enduit": 2922,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Bois_Volet": 3064,
+   "HER_Fer": 7148,
+   "HER_Pierre": 760,
+   "HER_Email_Numero": 44,
+   "HER_Fonte": 12630,
+   "HER_Bois_Fenetre": 5336,
+   "HER_Vitre": 44,
+   "HER_Laiton": 1336,
+   "HER_Interieur": 118,
+   "HER_Dentelle": 160,
+   "HER_Bois_Porte": 1284,
+   "HER_Soubassement": 88,
+   "HER_Decal_Affiche": 2
+  },
+  "min": [
+   -0.08598130196332932,
+   -0.5800000429153442,
+   -6.2217817306518555
+  ],
+  "max": [
+   6.0859808921813965,
+   10.328597068786621,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.5799999833106995,
+   -6.000000476837158
+  ],
+  "facadeMax": [
+   6.019999980926514,
+   9.668336868286133,
+   0.30000001192092896
+  ]
+ },
+ "A_W1b": {
+  "tris": 59314,
+  "resume": {
+   "HER_Bois_Fenetre": 8280,
+   "HER_Vitre": 72,
+   "HER_Laiton": 1216,
+   "HER_Fer": 11932,
+   "HER_Interieur": 156,
+   "HER_Fonte": 24430,
+   "HER_Zinc": 1820,
+   "HER_Decal_Affiche": 2,
+   "HER_Bois_Volet": 6128,
+   "HER_Dentelle": 320,
+   "HER_Enduit": 3338,
+   "HER_Soubassement": 44,
+   "HER_Pierre": 968,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520
+  },
+  "min": [
+   -0.08598130196332932,
+   -0.1600000113248825,
+   -6.217282772064209
+  ],
+  "max": [
+   6.0859808921813965,
+   12.286920547485352,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.1599999964237213,
+   -6.000000476837158
+  ],
+  "facadeMax": [
+   6.019999980926514,
+   11.626660346984863,
+   0.30000001192092896
+  ]
+ },
+ "A_W2": {
+  "tris": 136902,
+  "resume": {
+   "HER_Bois_Volet": 14432,
+   "HER_Fer": 23912,
+   "HER_Fonte": 59134,
+   "HER_Pierre": 2604,
+   "HER_Bois_Fenetre": 20516,
+   "HER_Vitre": 176,
+   "HER_Laiton": 3552,
+   "HER_Interieur": 362,
+   "HER_Zinc": 2826,
+   "HER_Enduit": 6722,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Email_Numero": 44,
+   "HER_Dentelle": 640,
+   "HER_Soubassement": 88,
+   "HER_Bois_Porte": 1284,
+   "HER_Decal_Affiche": 2
+  },
+  "min": [
+   -0.08598113059997559,
+   -0.33000001311302185,
+   -4.217283248901367
+  ],
+  "max": [
+   12.085981369018555,
+   11.736712455749512,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.33000001311302185,
+   -4.000000953674316
+  ],
+  "facadeMax": [
+   12.020000457763672,
+   11.3601655960083,
+   0.30000001192092896
+  ]
+ },
+ "C_CI1a": {
+  "tris": 85210,
+  "resume": {
+   "HER_Fer": 14604,
+   "HER_Bois_Fenetre": 12236,
+   "HER_Vitre": 104,
+   "HER_Laiton": 2336,
+   "HER_Interieur": 150,
+   "HER_Zinc": 2386,
+   "HER_Enduit": 5218,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Bois_Volet": 8304,
+   "HER_Fonte": 35998,
+   "HER_Pierre": 1528,
+   "HER_Dentelle": 320,
+   "HER_Bois_Porte": 1284,
+   "HER_Soubassement": 88,
+   "HER_Email_Numero": 44,
+   "HER_Decal_Affiche": 2
+  },
+  "min": [
+   -0.08598139137029648,
+   -0.12999999523162842,
+   -7.2259626388549805
+  ],
+  "max": [
+   9.26598072052002,
+   13.540260314941406,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.11999999731779099,
+   -7.000000953674316
+  ],
+  "facadeMax": [
+   9.199999809265137,
+   12.880000114440918,
+   0.30000001192092896
+  ]
+ },
+ "C_CI2a": {
+  "tris": 80189,
+  "resume": {
+   "HER_Bois_Fenetre": 10856,
+   "HER_Vitre": 92,
+   "HER_Laiton": 2592,
+   "HER_Fer": 11672,
+   "HER_Interieur": 150,
+   "HER_Enduit": 5231,
+   "HER_Zinc": 2386,
+   "HER_Pierre": 1240,
+   "HER_Bois_Volet": 7416,
+   "HER_Dentelle": 160,
+   "HER_Fonte": 35534,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Bois_Porte": 2076,
+   "HER_Email_Numero": 44,
+   "HER_Soubassement": 132
+  },
+  "min": [
+   -0.08598125725984573,
+   -0.12999999523162842,
+   -5.723494052886963
+  ],
+  "max": [
+   8.908981323242188,
+   13.648444175720215,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.11999999731779099,
+   -5.500000953674316
+  ],
+  "facadeMax": [
+   8.843000411987305,
+   12.988183975219727,
+   0.30000001192092896
+  ]
+ },
+ "C_CW1a": {
+  "tris": 88231,
+  "resume": {
+   "HER_Fer": 16832,
+   "HER_Pierre": 1452,
+   "HER_Dentelle": 480,
+   "HER_Laiton": 2020,
+   "HER_Interieur": 228,
+   "HER_Fonte": 36230,
+   "HER_Bois_Volet": 9192,
+   "HER_Bois_Fenetre": 13616,
+   "HER_Vitre": 116,
+   "HER_Zinc": 2386,
+   "HER_Enduit": 5025,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Soubassement": 44,
+   "HER_Decal_Affiche": 2
+  },
+  "min": [
+   -0.08598142862319946,
+   -0.12999999523162842,
+   -7.721782207489014
+  ],
+  "max": [
+   8.940980911254883,
+   13.15792179107666,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.11999999731779099,
+   -7.500000953674316
+  ],
+  "facadeMax": [
+   8.875,
+   12.497661590576172,
+   0.30000001192092896
+  ]
+ },
+ "C_CW2b": {
+  "tris": 88154,
+  "resume": {
+   "HER_Enduit": 4948,
+   "HER_Zinc": 2386,
+   "HER_Pierre": 1452,
+   "HER_Bois_Fenetre": 13616,
+   "HER_Vitre": 116,
+   "HER_Laiton": 2020,
+   "HER_Fer": 16832,
+   "HER_Interieur": 228,
+   "HER_Fonte": 36230,
+   "HER_Bois_Volet": 9192,
+   "HER_Dentelle": 480,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Decal_Affiche": 2,
+   "HER_Soubassement": 44
+  },
+  "min": [
+   -0.08598143607378006,
+   -0.12999999523162842,
+   -7.7259626388549805
+  ],
+  "max": [
+   8.897980690002441,
+   13.790260314941406,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.11999999731779099,
+   -7.500000953674316
+  ],
+  "facadeMax": [
+   8.831999778747559,
+   13.130000114440918,
+   0.30000001192092896
+  ]
+ },
+ "C_PS2b": {
+  "tris": 82747,
+  "resume": {
+   "HER_Bois_Fenetre": 11040,
+   "HER_Vitre": 96,
+   "HER_Laiton": 2140,
+   "HER_Fer": 14416,
+   "HER_Interieur": 218,
+   "HER_Bois_Volet": 8304,
+   "HER_Zinc": 2260,
+   "HER_Enduit": 4677,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Decal_Affiche": 2,
+   "HER_Pierre": 1484,
+   "HER_Fonte": 35766,
+   "HER_Bois_Porte": 1284,
+   "HER_Dentelle": 320,
+   "HER_Soubassement": 88,
+   "HER_Email_Numero": 44
+  },
+  "min": [
+   -0.0859813541173935,
+   -0.12999999523162842,
+   -6.7200188636779785
+  ],
+  "max": [
+   8.580981254577637,
+   12.540069580078125,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.11999999731779099,
+   -6.500000953674316
+  ],
+  "facadeMax": [
+   8.515000343322754,
+   11.879810333251953,
+   0.30000001192092896
+  ]
+ },
+ "FG_a": {
+  "tris": 61512,
+  "resume": {
+   "HER_Bois_Volet": 6128,
+   "HER_Fer": 12012,
+   "HER_Bois_Fenetre": 9476,
+   "HER_Vitre": 80,
+   "HER_Laiton": 1412,
+   "HER_Interieur": 168,
+   "HER_Pierre": 1012,
+   "HER_Fonte": 24430,
+   "HER_Decal_Affiche": 2,
+   "HER_Zinc": 1946,
+   "HER_Enduit": 3874,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Soubassement": 44,
+   "HER_Dentelle": 320
+  },
+  "min": [
+   -0.08598139137029648,
+   -0.30000001192092896,
+   -7.2217817306518555
+  ],
+  "max": [
+   6.5859808921813965,
+   12.94814682006836,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.30000001192092896,
+   -7.000000476837158
+  ],
+  "facadeMax": [
+   6.519999980926514,
+   12.287887573242188,
+   0.30000001192092896
+  ]
+ },
+ "FG_b": {
+  "tris": 83406,
+  "resume": {
+   "HER_Pierre": 1700,
+   "HER_Fer": 14416,
+   "HER_Bois_Fenetre": 11040,
+   "HER_Vitre": 96,
+   "HER_Laiton": 2140,
+   "HER_Interieur": 218,
+   "HER_Bois_Volet": 8304,
+   "HER_Fonte": 35766,
+   "HER_Bois_Porte": 1284,
+   "HER_Zinc": 2260,
+   "HER_Dentelle": 320,
+   "HER_Decal_Affiche": 2,
+   "HER_Enduit": 5120,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Email_Numero": 44,
+   "HER_Soubassement": 88
+  },
+  "min": [
+   -0.08598139137029648,
+   -0.9500000476837158,
+   -7.217283248901367
+  ],
+  "max": [
+   8.585981369018555,
+   13.237024307250977,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.949999988079071,
+   -7.000000953674316
+  ],
+  "facadeMax": [
+   8.520000457763672,
+   12.576764106750488,
+   0.30000001192092896
+  ]
+ },
+ "J_J1": {
+  "tris": 56870,
+  "resume": {
+   "HER_Pierre": 1000,
+   "HER_Fer": 9360,
+   "HER_Dentelle": 160,
+   "HER_Laiton": 1728,
+   "HER_Bois_Fenetre": 8096,
+   "HER_Vitre": 68,
+   "HER_Interieur": 158,
+   "HER_Bois_Porte": 1284,
+   "HER_Bois_Volet": 5240,
+   "HER_Fonte": 24198,
+   "HER_Email_Numero": 44,
+   "HER_Zinc": 1770,
+   "HER_Enduit": 3066,
+   "HER_Soubassement": 88,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Decal_Affiche": 2
+  },
+  "min": [
+   -0.08598139137029648,
+   -0.12999999523162842,
+   -7.223493576049805
+  ],
+  "max": [
+   5.0859808921813965,
+   13.173747062683105,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.11999999731779099,
+   -7.000000476837158
+  ],
+  "facadeMax": [
+   5.019999980926514,
+   12.513487815856934,
+   0.30000001192092896
+  ]
+ },
+ "NO_N1": {
+  "tris": 61318,
+  "resume": {
+   "HER_Pierre": 2112,
+   "HER_Bois_Volet": 6128,
+   "HER_Fer": 12040,
+   "HER_Zinc": 2008,
+   "HER_Dentelle": 320,
+   "HER_Laiton": 1216,
+   "HER_Bois_Fenetre": 8280,
+   "HER_Vitre": 72,
+   "HER_Interieur": 156,
+   "HER_Fonte": 24430,
+   "HER_Enduit": 3902,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Soubassement": 44,
+   "HER_Decal_Affiche": 2
+  },
+  "min": [
+   -0.10923732817173004,
+   -0.32600000500679016,
+   -6.7217817306518555
+  ],
+  "max": [
+   7.0859808921813965,
+   12.738371849060059,
+   1.875
+  ],
+  "facadeMin": [
+   -0.09792334586381912,
+   -0.15000000596046448,
+   -6.500000476837158
+  ],
+  "facadeMax": [
+   7.019999980926514,
+   12.078112602233887,
+   0.30000001192092896
+  ]
+ },
+ "NO_N2": {
+  "tris": 58382,
+  "resume": {
+   "HER_Pierre": 2144,
+   "HER_Fer": 9712,
+   "HER_Email_Numero": 44,
+   "HER_Fonte": 23966,
+   "HER_Dentelle": 160,
+   "HER_Laiton": 1532,
+   "HER_Zinc": 2096,
+   "HER_Enduit": 4400,
+   "HER_Interieur": 146,
+   "HER_Soubassement": 88,
+   "HER_Decal_Affiche": 2,
+   "HER_Bois_Fenetre": 6900,
+   "HER_Vitre": 60,
+   "HER_Bois_Volet": 5240,
+   "HER_Bois_Porte": 1284,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520
+  },
+  "min": [
+   -0.0859813466668129,
+   -0.32600000500679016,
+   -6.723493576049805
+  ],
+  "max": [
+   7.49898099899292,
+   13.148646354675293,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.11999999731779099,
+   -6.500000476837158
+  ],
+  "facadeMax": [
+   7.4769287109375,
+   12.488386154174805,
+   0.30000001192092896
+  ]
+ },
+ "NO_NW1": {
+  "tris": 35518,
+  "resume": {
+   "HER_Fer": 7336,
+   "HER_Bois_Volet": 3064,
+   "HER_Pierre": 1716,
+   "HER_Fonte": 12630,
+   "HER_Zinc": 1832,
+   "HER_Interieur": 84,
+   "HER_Enduit": 3258,
+   "HER_Soubassement": 44,
+   "HER_Bois_Fenetre": 4140,
+   "HER_Vitre": 36,
+   "HER_Laiton": 608,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Dentelle": 160,
+   "HER_Decal_Affiche": 2
+  },
+  "min": [
+   -0.22420763969421387,
+   -1.315999984741211,
+   -6.7217817306518555
+  ],
+  "max": [
+   5.5859808921813965,
+   12.838372230529785,
+   1.875
+  ],
+  "facadeMin": [
+   -0.20086079835891724,
+   -1.149999976158142,
+   -6.500000476837158
+  ],
+  "facadeMax": [
+   5.519999980926514,
+   12.178112030029297,
+   0.30000004172325134
+  ]
+ },
+ "NO_NW2": {
+  "tris": 40790,
+  "resume": {
+   "HER_Interieur": 128,
+   "HER_Pierre": 772,
+   "HER_Fer": 9680,
+   "HER_Zinc": 1946,
+   "HER_Enduit": 3148,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Bois_Fenetre": 6716,
+   "HER_Vitre": 56,
+   "HER_Laiton": 1020,
+   "HER_Fonte": 12398,
+   "HER_Bois_Volet": 3952,
+   "HER_Soubassement": 44,
+   "HER_Dentelle": 320,
+   "HER_Decal_Affiche": 2
+  },
+  "min": [
+   -0.0859813541173935,
+   -1.1200000047683716,
+   -6.725152969360352
+  ],
+  "max": [
+   6.893980979919434,
+   10.822572708129883,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -1.1200000047683716,
+   -6.500000476837158
+  ],
+  "facadeMax": [
+   6.828000068664551,
+   10.162312507629395,
+   0.30000001192092896
+  ]
+ },
+ "NO_W1a": {
+  "tris": 57490,
+  "resume": {
+   "HER_Zinc": 1858,
+   "HER_Fer": 9468,
+   "HER_Bois_Volet": 5240,
+   "HER_Fonte": 24198,
+   "HER_Pierre": 1000,
+   "HER_Bois_Fenetre": 8096,
+   "HER_Vitre": 68,
+   "HER_Laiton": 1728,
+   "HER_Interieur": 158,
+   "HER_Email_Numero": 44,
+   "HER_Dentelle": 160,
+   "HER_Enduit": 3490,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Decal_Affiche": 2,
+   "HER_Bois_Porte": 1284,
+   "HER_Soubassement": 88
+  },
+  "min": [
+   -0.0859813466668129,
+   -0.7799999713897705,
+   -6.723493576049805
+  ],
+  "max": [
+   5.842980861663818,
+   12.998645782470703,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.7799999713897705,
+   -6.500000476837158
+  ],
+  "facadeMax": [
+   5.7769999504089355,
+   12.338386535644531,
+   0.30000001192092896
+  ]
+ },
+ "NO_W2c": {
+  "tris": 84432,
+  "resume": {
+   "HER_Bois_Volet": 8304,
+   "HER_Fer": 14416,
+   "HER_Fonte": 35998,
+   "HER_Zinc": 2272,
+   "HER_Enduit": 4930,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Email_Numero": 44,
+   "HER_Bois_Porte": 1284,
+   "HER_Laiton": 2140,
+   "HER_Interieur": 218,
+   "HER_Bois_Fenetre": 11040,
+   "HER_Vitre": 96,
+   "HER_Pierre": 2672,
+   "HER_Soubassement": 88,
+   "HER_Dentelle": 320,
+   "HER_Decal_Affiche": 2
+  },
+  "min": [
+   -0.0859813466668129,
+   -0.656000018119812,
+   -6.721782207489014
+  ],
+  "max": [
+   8.875239372253418,
+   12.838372230529785,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.4699999988079071,
+   -6.500000953674316
+  ],
+  "facadeMax": [
+   8.851888656616211,
+   12.178112030029297,
+   0.30000001192092896
+  ]
+ },
+ "PS_a": {
+  "tris": 83380,
+  "resume": {
+   "HER_Enduit": 4092,
+   "HER_Zinc": 2034,
+   "HER_Pierre": 1528,
+   "HER_Bois_Fenetre": 12236,
+   "HER_Vitre": 104,
+   "HER_Laiton": 2336,
+   "HER_Fer": 14172,
+   "HER_Interieur": 230,
+   "HER_Bois_Volet": 8304,
+   "HER_Fonte": 35998,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Dentelle": 320,
+   "HER_Email_Numero": 44,
+   "HER_Bois_Porte": 1284,
+   "HER_Soubassement": 88,
+   "HER_Decal_Affiche": 2
+  },
+  "min": [
+   -0.08598148077726364,
+   -0.12999999523162842,
+   -8.223494529724121
+  ],
+  "max": [
+   7.0859808921813965,
+   13.62394905090332,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.11999999731779099,
+   -8.000000953674316
+  ],
+  "facadeMax": [
+   7.019999980926514,
+   12.963689804077148,
+   0.30000001192092896
+  ]
+ },
+ "PS_b": {
+  "tris": 38084,
+  "resume": {
+   "HER_Fer": 9384,
+   "HER_Bois_Volet": 3952,
+   "HER_Zinc": 1732,
+   "HER_Enduit": 2408,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Fonte": 12398,
+   "HER_Dentelle": 320,
+   "HER_Laiton": 824,
+   "HER_Bois_Fenetre": 5520,
+   "HER_Vitre": 48,
+   "HER_Interieur": 116,
+   "HER_Pierre": 728,
+   "HER_Soubassement": 44,
+   "HER_Decal_Affiche": 2
+  },
+  "min": [
+   -0.08598147332668304,
+   -0.12999999523162842,
+   -8.217283248901367
+  ],
+  "max": [
+   5.5859808921813965,
+   10.287127494812012,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.11999999731779099,
+   -8.000000953674316
+  ],
+  "facadeMax": [
+   5.519999980926514,
+   9.62686824798584,
+   0.29999998211860657
+  ]
+ },
+ "PS_c": {
+  "tris": 84214,
+  "resume": {
+   "HER_Bois_Volet": 8304,
+   "HER_Fer": 14388,
+   "HER_Pierre": 1744,
+   "HER_Interieur": 230,
+   "HER_Bois_Porte": 1284,
+   "HER_Enduit": 4550,
+   "HER_Zinc": 2210,
+   "HER_Bois_Fenetre": 12236,
+   "HER_Vitre": 104,
+   "HER_Laiton": 2336,
+   "HER_Fonte": 35766,
+   "HER_Dentelle": 320,
+   "HER_Brique": 88,
+   "HER_TerreCuite": 520,
+   "HER_Decal_Affiche": 2,
+   "HER_Email_Numero": 44,
+   "HER_Soubassement": 88
+  },
+  "min": [
+   -0.08598147332668304,
+   -0.5600000023841858,
+   -8.225963592529297
+  ],
+  "max": [
+   8.085981369018555,
+   14.040260314941406,
+   1.875
+  ],
+  "facadeMin": [
+   -0.019999999552965164,
+   -0.5600000023841858,
+   -8.000000953674316
+  ],
+  "facadeMax": [
+   8.020000457763672,
+   13.380000114440918,
+   0.30000001192092896
+  ]
+ }
+}
