@@ -51,13 +51,21 @@ function ambiance(jour: string, phase: string): Ambiance {
   return { ...j, soleil: [110, 30], ambiante: 0.9 };                                                                                    // matin
 }
 
+/** Blocs bas du relevé posés dans la chambre (le lit en volume gris) : remplacés par les meubles de decor.csv. */
+function meubleDuReleve(p: Piece): boolean {
+  if (p.k !== 'chambre') return false;
+  const m = new THREE.Matrix4().fromArray(p.m), b = new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(), new THREE.Vector3(1, 1, 1)).applyMatrix4(m);
+  return b.min.y > q.solChambre.y - 0.2 && b.max.y < q.solChambre.y + 1.3 && b.max.y - b.min.y > 0.5 && dansPolygone(q.solChambre.p, m.elements[12], m.elements[14]);
+}
+
 export function construireQuartier(d: Donnees, saturation: { value: number }): Quartier {
   declarerProps(d.props);
   const groupe = new THREE.Group();
-  const mats = creerMateriaux();
+  const xs = q.solChambre.p.map(c => c[0]), zs = q.solChambre.p.map(c => c[1]);
+  const mats = creerMateriaux(q.solChambre.y, [Math.min(...xs) + 1.5, Math.min(...zs), Math.max(...xs) - 1, 31]);
   const boite = new THREE.BoxGeometry(1, 1, 1);
   const parCle = new Map<string, Piece[]>();
-  for (const p of q.pieces) { if (p.k === 'feuillage' || p.k === 'tronc' || p.k === 'sacs' || estDevantureDuReleve(p)) continue; const c = `${p.k}|${p.g ?? ''}`; (parCle.get(c) ?? parCle.set(c, []).get(c)!).push(p); }
+  for (const p of q.pieces) { if (p.k === 'feuillage' || p.k === 'tronc' || p.k === 'sacs' || estDevantureDuReleve(p)) continue; if (meubleDuReleve(p)) continue; const c = `${p.k}|${p.g ?? ''}`; (parCle.get(c) ?? parCle.set(c, []).get(c)!).push(p); }
   const parGroupe = new Map<string, THREE.Object3D[]>();
   const m4 = new THREE.Matrix4();
   for (const [cle, pieces] of parCle) {

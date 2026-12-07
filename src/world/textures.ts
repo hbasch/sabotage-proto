@@ -181,3 +181,11 @@ export const toileJute = () => { const t = toile(128, (c, t, r) => {
   for (let i = 0; i < t; i += 4) { c.fillStyle = `rgba(60,50,30,${0.12 + r() * 0.14})`; c.fillRect(i, 0, 1.5, t); c.fillStyle = `rgba(255,245,215,${0.05 + r() * 0.1})`; c.fillRect(0, i, t, 1.5); }
   grain(c, t, r, 500, 0.12);
 }, 87); t.repeat.set(6, 3); return t; };
+
+/** Papier peint de chambre de bonne : rayures passées et semis de petites fleurs, jauni. */
+export const papierPeint = () => toile(256, (c, t, r) => {
+  c.fillStyle = '#cfc3a2'; c.fillRect(0, 0, t, t);
+  for (let x = 0; x < t; x += 32) { c.fillStyle = 'rgba(120,135,105,0.28)'; c.fillRect(x, 0, 10, t); c.fillStyle = 'rgba(255,250,230,0.25)'; c.fillRect(x + 14, 0, 2, t); }
+  for (let y = 16; y < t; y += 32) for (let x = 21; x < t; x += 32) { const d = (y / 32 | 0) % 2 ? 16 : 0; c.fillStyle = 'rgba(150,80,70,0.55)'; c.beginPath(); c.arc((x + d) % t, y, 3, 0, 6.3); c.fill(); c.fillStyle = 'rgba(90,110,70,0.5)'; c.fillRect((x + d) % t - 1, y + 3, 2, 6); }
+  grain(c, t, r, 900, 0.07); coulures(c, t, r, 4);
+}, 61);

@@ -8,7 +8,7 @@ import { patine } from './patine';
 
 export interface Materiaux { parGenre: Record<string, THREE.Material>; sol: THREE.Material; calfeutre: { value: number } }
 
-export function creerMateriaux(): Materiaux {
+export function creerMateriaux(ySolChambre = 8.63, boiteChambre: [number, number, number, number] = [0, 0, 0, 0]): Materiaux {
   const calfeutre = uniform(0);                              // 0 en 1939, 1 à partir de 1941 : vitres peintes, volets tirés
   const tEnduit = T.enduit(), tFacade = T.facade(false), tFacadeNuit = T.facade(true), tRdc = T.rezDeChaussee(), tZinc = T.zinc(), tPaves = T.paves(), tCarrelage = T.carrelage();
 
@@ -55,9 +55,19 @@ export function creerMateriaux(): Materiaux {
   const sol = mat(texture(sPaves, uvSol).rgb.mul(1.15), 0.95);
   sol.normalNode = normalMap(texture(sPavesN, uvSol)); sol.roughnessNode = texture(sPavesR, uvSol).r;
   void tPaves;
+  // Chambre de bonne : parquet, plinthe, papier peint jusqu'à 2,5 m, plâtre au-dessus et au plafond.
+  const hCh = positionWorld.y.sub(ySolChambre);
+  const parquet = texture(scan('planches.jpg'), positionWorld.xz.div(vec2(1.1, 2.2))).rgb.mul(vec3(0.62, 0.45, 0.3)).mul(1.5);
+  const papier = texture(T.papierPeint(), vec2(u, v).div(0.9)).rgb.mul(mix(float(1), float(0.86), pat.teinte.x.oneMinus().mul(2).clamp(0, 1)));
+  const platre = vec3(0.9, 0.87, 0.8).mul(grainEnduit.mul(0.3).add(0.7));
+  const murCh = mix(vec3(0.3, 0.2, 0.13), mix(papier, platre, step(2.5, hCh)), step(0.12, hCh));
+  // Les murs voisins du relevé qui ferment la chambre reçoivent le même papier peint, côté pièce.
+  const [cx0, cz0, cx1, cz1] = boiteChambre;
+  const dansChambre = step(cx0, positionWorld.x).mul(step(positionWorld.x, cx1)).mul(step(cz0, positionWorld.z)).mul(step(positionWorld.z, cz1)).mul(step(-0.05, hCh)).mul(step(hCh, 4.4));
+  const matChambre = mat(mix(murCh, mix(platre, parquet, step(hCh, float(0.3))), step(0.6, normalWorld.y.abs())), 0.85);
   const parGenre: Record<string, THREE.Material> = {
     bati: facade, fond: facade,
-    immeuble: mat(uni(1.0, 0.97, 0.9)), chambre: mat(uni(0.98, 0.95, 0.88)), cafe: mat(uni(1.0, 0.93, 0.8)),
+    immeuble: mat(mix(uni(1.0, 0.97, 0.9), mix(murCh, platre, step(0.6, normalWorld.y.abs())), dansChambre)), chambre: matChambre, cafe: mat(uni(1.0, 0.93, 0.8)),
     plafond: plat(0xd8d2c2), carrelage: mat(texture(tCarrelage, positionWorld.xz.div(0.8)).rgb, 0.6),
     toit: mat(texture(tZinc, positionWorld.xz.add(positionWorld.y).div(2)).rgb), gouttiere: plat(0x5c6164), garde: plat(0x8d887c, 0.9), lanterne: mat(mix(c(0xe8e2c8), c(0x26304a), calfeutre), 0.4),
     fenetre: mat(mix(c(0x46525a), c(0x1c2230), calfeutre), 0.35), vitre: Object.assign(mat(mix(c(0x8fa3a8), c(0x2a3240), calfeutre), 0.1), { transparent: true, opacity: 0.32, depthWrite: false }),

@@ -41,6 +41,12 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
       const a = annees(l.Annees);
       if (!a.length) poseurs.tous.ajouter(l.Objet, x, y, z, ry, s); else for (const an of a) poseurs[an]?.ajouter(l.Objet, x, y, z, ry, s);
       if (RAYON[l.Objet] && y < 0.5 && !a.length) bloque(x, z, RAYON[l.Objet]);
+      // Encombrement donné dans decor.csv (Largeur × Hauteur = largeur × profondeur, en m) : mur de collision, l'année comprise.
+      else if (l.Largeur > 0 && l.Hauteur > 0) {
+        const c = Math.cos(ry), sn = Math.sin(ry), w = l.Largeur / 2, p = l.Hauteur / 2;
+        const coin = (u: number, v: number): [number, number] => [x + u * c + v * sn, z - u * sn + v * c];
+        murs.push({ p: [coin(-w, -p), coin(w, -p), coin(w, p), coin(-w, p)], y0: y, y1: y + 2.2, g: a.length ? `decor_${l.Name}` : undefined });
+      }
       continue;
     }
     const o = pivot(x, y, z, ry);
