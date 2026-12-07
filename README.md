@@ -55,6 +55,9 @@ UTF-8, virgule. La première colonne `Name` est unique : c'est la clé de ligne 
 - Les textures du décor sont dessinées par le code (`src/world/textures.ts`). Reste à brancher : scans Poly Haven.
 - Planque et témoins : les personnages marqués `Temoin` dans `personnages.csv` regardent selon leur colonne `Regard` (`balaye` : tourne la tête autour de `RegardCible` ; `intermittent` : à la fenêtre 4 s sur 8 ; `ronde` : va et vient jusqu'à `RegardCible` et s'arrête pour regarder le mur ; `fixe`). Leur cône est dessiné au sol, rouge quand il voit Suzanne ; les murs coupent la vue. Appuyer sur E au mur pendant qu'on est vue (`vu_maintenant=1`) grille la planque en 1941 (`vue_planque`, `planque_grillee`) et crée une rumeur en 1942 (`vue_recup`). La version texte garde ses choix (`mode=texte`).
 - Voix : un fichier par réplique dans `assets-jeu/voix/`, voir le `LISEZMOI.md` de ce dossier.
-- `CONTROLE_42` reste une scène en texte en attendant la mécanique de l'objet porté.
+- Objet porté : avec l'arme ou l'enveloppe sur elle, l'image se resserre (vignettage), se désature et le cœur bat. La tension monte près des soldats, quand un témoin voit Suzanne, et au maximum pendant le contrôle (`CONTROLE_42`, plus long s'il y a des rumeurs).
+- Mémoire de Suzanne : Échap (qui libère la souris) ou Tab ouvre le menu pause : enjeu du jour, objectif, adresses et bribes entendues (`memoire.csv`, catégories `enjeu`, `adresse`, `bribe`). Le jeu est arrêté tant qu'il est ouvert.
+- Debug : F2 ouvre un panneau pour sauter à n'importe quelle étape (Suzanne est posée au lieu de l'étape), cocher ou modifier les flags et voir les rumeurs actives.
+- Pendant une scène, le regard se tourne vers celui qui parle.
 - Les lieux sans intérieur (Minot, Blum, librairie) se jouent à leur porte.
 - Les dialogues sont un premier jet à réécrire.

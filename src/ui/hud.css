@@ -27,3 +27,16 @@
 .hud .lien{position:absolute;right:12px;bottom:10px;font-size:12px;pointer-events:auto;color:#fff;opacity:.6}
 .hud .alerte{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:15px;text-shadow:0 1px 4px #000;background:#0007;padding:5px 12px;border-radius:4px;text-align:center;max-width:80vw}
 .hud .bas{transition:opacity .15s}
+.hud .vignette{--t:0;position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent calc(72% - var(--t)*38%),rgba(8,4,2,calc(var(--t)*0.92)) 100%);opacity:min(1,calc(var(--t)*3))}
+.memoire{position:absolute;inset:0;background:rgba(20,17,13,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4vh 6vw;overflow:auto;font:17px/1.5 Georgia,serif;color:#efe8d8;z-index:5}
+.memoire>*{width:min(640px,100%)}
+.memoire .date{font:12px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.memoire h2{font-weight:400;font-size:30px;margin:4px 0 14px;border-bottom:1px solid #efe8d840;padding-bottom:10px}
+.memoire h3{font:600 12px system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#e0b6a6;margin:16px 0 4px}
+.memoire p{margin:3px 0;font-style:italic}.memoire p.vide{opacity:.45}
+.memoire .pied{font:12px system-ui,sans-serif;opacity:.6;margin-top:22px}
+.debug{position:absolute;right:10px;top:30px;width:min(440px,92vw);max-height:88vh;overflow:auto;background:#111d;color:#eee;font:12px/1.4 ui-monospace,monospace;padding:10px;border:1px solid #555;border-radius:4px;z-index:6}
+.debug h2{font-size:13px;margin:0 0 6px}.debug h3{font-size:11px;margin:10px 0 4px;color:#e0b6a6;text-transform:uppercase}
+.debug select{width:100%;background:#222;color:#eee;font:11px ui-monospace,monospace}
+.debug .grille{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}.debug p{margin:2px 0;opacity:.85}
+.debug button{margin-top:10px;background:#333;color:#eee;border:1px solid #666;padding:4px 8px;cursor:pointer}

@@ -9,6 +9,8 @@ import { construireQuartier, posLieu } from '../world/quartier';
 import { HAUTEUR_JOUEUR, murGene, pousser, type Mur } from '../world/collision';
 import { creerHud, type Etiquette } from '../ui/hud';
 import { Audio } from '../engine/audio';
+import { creerMemoire } from '../ui/memoire';
+import { creerDebug } from '../ui/debug';
 import { creerActeur, RACINE, type Acteur } from '../world/personnages';
 import { creerTemoin, majTemoin, masque, type Temoin } from './temoins';
 
@@ -24,6 +26,13 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
   for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => audio.reveiller());
   const quartier = construireQuartier(jeu.d, rendu.saturation); scene.add(quartier.groupe);
   const hud = creerHud(cadre, jeu, moteur);
+  // Mémoire : s'ouvre quand on libère la souris (Échap) ou avec Tab ; le jeu est en pause tant qu'elle est ouverte.
+  const memoire = creerMemoire(cadre, jeu); let avaitSouris = false;
+  document.addEventListener('pointerlockchange', () => { const prise = document.pointerLockElement === canvas; if (!prise && avaitSouris && !debug.ouvert) memoire.montrer(true); if (prise) memoire.montrer(false); avaitSouris = prise; });
+  window.addEventListener('keydown', ev => { if (ev.code === 'Tab') { ev.preventDefault(); const o = !memoire.ouverte; memoire.montrer(o); if (o) document.exitPointerLock?.(); } });
+  cadre.addEventListener('click', () => { if (memoire.ouverte) memoire.montrer(false); });
+  // Debug : un saut d'étape pose Suzanne au lieu de la nouvelle étape.
+  const debug = creerDebug(cadre, jeu, nom => { dernierFondu = ''; ouverts.clear(); const e = nom ? jeu.etape : undefined; if (e && e.Type !== 'fondu') placer(lieu(e.Lieu)); });
   const lieu = (n: string) => jeu.d.lieux.find(l => l.Name === n)!;
 
   // --- Joueur : position des pieds
@@ -79,17 +88,19 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
 
   // --- Boucle
   const ecoute = { ligne: '', t: 0, pretexte: 0, regard: 0, clarte: 0 };
+  let tension = 0; let parleurVise = '', viseLacet = 0, viseT = 0;
   let selection = 0; const ouverts = new Set<string>(); const v3 = new THREE.Vector3(); let avant = performance.now();
   hud.onChoix = i => { jeu.agir(i); selection = 0; };
 
   function image(maintenant: number) {
     const dt = Math.max(0, Math.min(0.1, (maintenant - avant) / 1000)); avant = maintenant;
-    const frappes = controles.lireFrappes(); const E = frappes.includes('KeyE') || frappes.includes('Enter');
+    const frappes = controles.lireFrappes(); const enPause = memoire.ouverte || debug.ouvert; const E = !enPause && (frappes.includes('KeyE') || frappes.includes('Enter'));
+    if (enPause) { audio.taire(); quartier.suivre(pieds); rendu.dessiner(); return; }
     const v = jeu.vue(); let invite = '';
 
     if (v.genre === 'fin') {
       if (E) { jeu.recommencer(); ouverts.clear(); dernierFondu = ''; }
-      audio.taire(); hud.ambiance(1, '');
+      audio.taire(); hud.ambiance(1, ''); hud.tension(0); tension = 0;
     } else {
       const e = v.etape; const cible = lieu(e.Lieu); const pc = posLieu(cible);
       quartier.reglerMoment(e.Jour, e.Phase); peupler(e.Jour);
@@ -99,7 +110,7 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
       const libre = !enScene || (v.genre === 'replique' && v.replique.Type === 'ecoute');
 
       if (libre && !(v.genre === 'etape' && e.Type === 'fondu')) {      // marcher
-        const [d, a] = controles.deplacement(true); const n = Math.hypot(d, a);
+        const [d, a] = enPause ? [0, 0] : controles.deplacement(true); const n = Math.hypot(d, a);
         if (n > 0) {
           const vit = (controles.presse ? 5 : 2.8) * dt / n; const s = Math.sin(controles.lacet), c = Math.cos(controles.lacet);
           const nx = pieds.x + (d * c - a * s) * vit, nz = pieds.z + (-d * s - a * c) * vit;
@@ -140,6 +151,17 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
         const pl = posLieu(lieu(l)); const dl = Math.abs(pieds.y - pl.y) < 2 ? Math.hypot(pieds.x - pl.x, pieds.z - pl.z) : 99; const base = Math.max(0, 1 - dl / 9) * 0.35;
         audio.murmure(l, enEcoute ? (l === e.Lieu ? base + ecoute.clarte * 0.5 : base * 0.3) : base, enEcoute && l === e.Lieu ? ecoute.clarte : 0.2);
       }
+      // Objet porté : l'image se resserre et le cœur bat, plus fort près des soldats, quand on est vue, et au contrôle.
+      const porte = jeu.flags.arme_en_main || jeu.flags.papiers_en_main;
+      let tCible = 0;
+      if (porte) {
+        tCible = 0.3;
+        for (const w of temoins) if (w.p.Silhouette === 'soldat') { const d = Math.hypot(w.groupe.position.x - pieds.x, w.groupe.position.z - pieds.z); if (Math.abs(w.groupe.position.y - pieds.y) < 2) tCible += Math.max(0, 1 - d / 14) * 0.4; }
+        if (vue) tCible += 0.2;
+        if (e.Type === 'controle' && (v.genre !== 'etape' || dist < 6)) tCible = v.genre === 'etape' ? Math.max(tCible, 0.7) : 1;
+      }
+      tension += (Math.min(1, tCible) - tension) * Math.min(1, dt * (tCible > tension ? 1.5 : 0.6));
+      hud.tension(tension); audio.coeur(tension); rendu.saturation.value = quartier.saturationJour() * (1 - tension * 0.45);
       const prochePlanque = discret && dist < 6;
       hud.ambiance(enEcoute ? ecoute.clarte : 1, regardee && ecoute.regard > 0.6 ? jeu.d.textes.on_te_regarde : enEcoute && e.Jour === '1939' ? jeu.d.textes.aide_ecoute : prochePlanque ? (vue ? jeu.d.textes.on_te_voit : jeu.d.textes.personne) : '');
 
@@ -165,6 +187,12 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
     }
 
     camera.position.set(pieds.x, pieds.y + YEUX, pieds.z); camera.rotation.set(controles.tangage, controles.lacet, 0);
+    // Pendant une scène, le regard se tourne doucement vers celui qui parle (s'il est là, à moins de 6 m).
+    if (v.genre === 'replique' && v.replique.Type !== 'ecoute' && v.replique.Locuteur !== parleurVise) {
+      parleurVise = v.replique.Locuteur; const a = acteurs.find(x => x.nom === parleurVise);
+      if (a && a.acteur.groupe.position.distanceTo(pieds) < 6) { const p = a.acteur.groupe.position; viseLacet = Math.atan2(pieds.x - p.x, pieds.z - p.z); viseT = 0.6; }
+    }
+    if (viseT > 0) { viseT -= dt; controles.lacet += Math.atan2(Math.sin(viseLacet - controles.lacet), Math.cos(viseLacet - controles.lacet)) * Math.min(1, dt * 6); controles.tangage += (0 - controles.tangage) * Math.min(1, dt * 6); }
     const v2 = jeu.vue();
     audio.dire(v2.genre === 'replique' ? v2.replique.Name : '');
     hud.rendre(v2, invite, selection, controles.souriePrise);

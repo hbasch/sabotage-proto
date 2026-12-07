@@ -10,9 +10,9 @@ export function creerHud(parent: HTMLElement, jeu: Jeu, moteur: string) {
   const el = (cls: string, txt = '') => { const e = document.createElement('div'); e.className = cls; e.textContent = txt; return e; };
   const hud = el('hud');
   const haut = el('haut'), date = el('date'), objectif = el('objectif'), porte = el('porte'); haut.append(date, objectif, porte);
-  const alerte = el('alerte'); const invite = el('invite'), bas = el('bas'), fondu = el('fondu'), viseur = el('viseur'), etiquettes = el('etiquettes');
+  const alerte = el('alerte'); const vignette = el('vignette'); const invite = el('invite'), bas = el('bas'), fondu = el('fondu'), viseur = el('viseur'), etiquettes = el('etiquettes');
   const lien = document.createElement('a'); lien.className = 'lien'; lien.href = '#texte'; lien.textContent = t('mode_texte');
-  hud.append(etiquettes, viseur, haut, el('moteur', moteur), invite, alerte, bas, fondu, lien); parent.append(hud);
+  hud.append(vignette, etiquettes, viseur, haut, el('moteur', moteur), invite, alerte, bas, fondu, lien); parent.append(hud);
   let cle = '';
   const pool: HTMLElement[] = [];
 
@@ -49,6 +49,8 @@ export function creerHud(parent: HTMLElement, jeu: Jeu, moteur: string) {
       if (alerte.textContent !== message) alerte.textContent = message;
       alerte.style.display = message ? '' : 'none';
     },
+    /** Vignettage : 0 (rien) à 1 (l'image se resserre). */
+    tension(t: number) { vignette.style.setProperty('--t', t.toFixed(3)); },
     etiqueter(liste: Etiquette[]) {
       while (pool.length < liste.length) { const e = el('etiquette'); etiquettes.append(e); pool.push(e); }
       pool.forEach((e, i) => {

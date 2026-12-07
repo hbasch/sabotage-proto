@@ -20,6 +20,8 @@ export interface Quartier {
   reglerMoment(jour: string, phase: string): void;
   /** À appeler à chaque image : le soleil et le ciel suivent le joueur. */
   suivre(pos: THREE.Vector3): void;
+  /** Saturation propre au jour (1939 franche, 1941 désaturée). */
+  saturationJour(): number;
 }
 
 // Groupes de pièces présents seulement certains jours.
@@ -125,7 +127,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   const ciel = new THREE.Mesh(new THREE.SphereGeometry(450, 24, 12), matCiel); ciel.renderOrder = -1; groupe.add(ciel);
   const brume = new THREE.Fog(0xdfe6e8, 25, 260);
 
-  const dirSoleil = new THREE.Vector3(0.3, 0.8, 0.3); let moment = '';
+  const dirSoleil = new THREE.Vector3(0.3, 0.8, 0.3); let moment = ''; let satJour = 1;
   const tous = [...q.murs, ...mursMeubles];
   return {
     groupe,
@@ -137,10 +139,11 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
       const az = a.soleil[0] * Math.PI / 180, h = a.soleil[1] * Math.PI / 180; dirSoleil.set(Math.sin(az) * Math.cos(h), Math.sin(h), Math.cos(az) * Math.cos(h));
       soleil.color.set(a.couleur); soleil.intensity = a.force; hemi.intensity = a.ambiante; hemi.color.set(a.ciel).lerp(new THREE.Color(0xffffff), 0.55);
       cZenith.value.set(a.ciel); cHorizon.value.set(a.horizon); brume.color.set(a.horizon);
-      saturation.value = a.saturation; mats.calfeutre.value = jour === '1939' ? 0 : 1;
+      saturation.value = satJour = a.saturation; mats.calfeutre.value = jour === '1939' ? 0 : 1;
       for (const maj of majPanneaux) maj(annee(jour));
       if (groupe.parent) (groupe.parent as THREE.Scene).fog = brume;
     },
+    saturationJour: () => satJour,
     suivre(pos) {
       ciel.position.copy(pos);
       soleil.target.position.set(Math.round(pos.x / 4) * 4, 0, Math.round(pos.z / 4) * 4);

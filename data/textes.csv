@@ -41,3 +41,15 @@ on_te_regarde,On te regarde. Occupe-toi les mains.
 aide_ecoute,"Reste occupée près de la table pour entendre. Si tu restes plantée, ils se taisent."
 on_te_voit,On te voit.
 personne,Personne ne regarde.
+memoire_titre,Mémoire de Suzanne
+memoire_maintenant,Ce que j’avais à faire
+memoire_enjeu,Ce jour-là
+memoire_adresses,Où aller
+memoire_bribes,Ce que j’avais entendu
+memoire_rien,Rien encore.
+memoire_reprendre,Clique pour reprendre. Tab ouvre ou ferme la mémoire.
+debug_titre,Debug (F2)
+debug_etapes,Aller à une étape
+debug_flags,Flags
+debug_rumeurs,Rumeurs actives
+debug_recommencer,Recommencer la slice

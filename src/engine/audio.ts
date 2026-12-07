@@ -48,5 +48,21 @@ export class Audio {
     if (!nom || !this.dispo?.has(nom)) return;
     this.voix = new window.Audio(`${this.racine}voix/${nom}.mp3`); this.voix.volume = 0.9; void this.voix.play().catch(() => {});
   }
+  private prochainBattement = 0;
+  /** Battements de cœur : tension 0 (rien) à 1 (au contrôle). Appelé à chaque image. */
+  coeur(tension: number): void {
+    const ctx = this.ctx; if (!ctx || tension < 0.05) return;
+    const t = ctx.currentTime; if (t < this.prochainBattement - 0.05) return;
+    const bpm = 64 + tension * 66; const debut = Math.max(t, this.prochainBattement);
+    const coup = (quand: number, force: number) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine';
+      o.frequency.setValueAtTime(70, quand); o.frequency.exponentialRampToValueAtTime(38, quand + 0.12);
+      g.gain.setValueAtTime(0.0001, quand); g.gain.exponentialRampToValueAtTime(force, quand + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, quand + 0.18);
+      o.connect(g).connect(ctx.destination); o.start(quand); o.stop(quand + 0.2);
+    };
+    const force = 0.15 + tension * 0.55;
+    coup(debut, force); coup(debut + 0.22 * 70 / bpm, force * 0.6);       // « poum-poum »
+    this.prochainBattement = debut + 60 / bpm;
+  }
   taire(): void { for (const [cle] of this.murmures) this.murmure(cle, 0, 0); }
 }
