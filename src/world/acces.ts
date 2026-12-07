@@ -14,7 +14,14 @@ export function carteAcces(murs: Mur[], depart: [number, number], pas = 0.25, ma
   }
   const vu = new Uint8Array(n * n); const file: number[] = [];
   const idx = (x: number, z: number) => Math.round((x - x0) / pas) * n + Math.round((z - z0) / pas);
-  const d = idx(depart[0], depart[1]); if (libre[d]) { vu[d] = 1; file.push(d); }
+  // Départ dans un mur (un lieu posé contre une façade) : on part de la case libre la plus proche, à 3 m au plus.
+  let d = idx(depart[0], depart[1]);
+  if (!libre[d]) {
+    const ci = Math.round((depart[0] - x0) / pas), cj = Math.round((depart[1] - z0) / pas); let meilleur = Infinity;
+    const r = Math.ceil(3 / pas);
+    for (let i = ci - r; i <= ci + r; i++) for (let j = cj - r; j <= cj + r; j++) { if (i < 0 || j < 0 || i >= n || j >= n || !libre[i * n + j]) continue; const q = (i - ci) ** 2 + (j - cj) ** 2; if (q < meilleur) { meilleur = q; d = i * n + j; } }
+  }
+  if (libre[d]) { vu[d] = 1; file.push(d); }
   while (file.length) {
     const c = file.pop()!; const i = Math.floor(c / n), j = c % n;
     for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
