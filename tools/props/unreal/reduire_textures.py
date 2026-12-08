@@ -9,7 +9,7 @@ os.makedirs(dst, exist_ok=True)
 fin = time.time() + float(sys.argv[1] if len(sys.argv) > 1 else 150)
 reste = 0
 for f in sorted(os.listdir(src)):
-    if not f.endswith('.png'): continue
+    if not f.endswith(('.png', '.tga')): continue
     out = os.path.join(dst, f[:-4] + '.jpg')
     if os.path.exists(out): continue
     if time.time() > fin: reste += 1; continue

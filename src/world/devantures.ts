@@ -109,6 +109,17 @@ export class Devantures {
     this.bloquer(x, z, ry, W + 0.2, D + 0.1);
   }
 
+  /** Devanture posée en vrai modèle (kit Montmartre, huilerie…) : seulement l'enseigne peinte sur son panneau et la collision.
+   *  y et avance : hauteur et saillie du panneau d'enseigne du modèle. */
+  enseigneSeule(x: number, z: number, ry: number, def: Devanture, W: number, y: number, avance: number, l: number) {
+    if (def.Enseigne) {
+      const tex = texteEnseigne([def.Enseigne], 'enseigne', 1024, 128, def.Couleur || '#2a3a30');
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(l, l / 8), new THREE.MeshStandardNodeMaterial({ map: tex, roughness: 0.55 }));
+      pl.applyMatrix4(this.repere(x, z, ry).multiply(new THREE.Matrix4().makeTranslation(0, y, avance))); this.enseignes.push(pl);
+    }
+    this.bloquer(x, z, ry, W + 0.2, 0.3);
+  }
+
   /** Porte d'immeuble : encadrement de pierre, deux vantaux de bois, imposte vitrée. */
   porte(x: number, z: number, ry: number, def: Devanture) {
     const m = this.repere(x, z, ry); const b = this.couleur.set(def.Couleur || '#3a2a1e').clone();

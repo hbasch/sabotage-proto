@@ -47,6 +47,8 @@ def materiau(src, s, cote):
     normale = t.get('NormalMap') or t.get('normal') or t.get('Normal')
     orm = t.get('MRA') or t.get('SRMH')
     clair = sc.get('AlbedoBrightness', sc.get('brightness', 1.0))
+    if 'Interiors' in p:                                        # faux intérieur derrière la vitre (pack Paris) : vitre sombre
+        return {'couleur': '#2a3036', 'rugosite': 0.12, 'metal': 0.3}
     if 'Glass' in p or 'Translucent' in p:
         m.update(transparent=True, opacite=0.35 if 'Glass' in p else 0.55, rugosite=0.08, role='verre')
         if p.endswith('Translucent') and base:
@@ -54,6 +56,10 @@ def materiau(src, s, cote):
         else:
             m['couleur'] = '#9aa3a0'
         return m
+    if p in ('M_MTM_Simple', 'M_MTM_Mur'):                      # kit Montmartre (SF5GASP) : teinte unie, rugosité et métal en paramètres
+        c = v.get('Teinte', [0.8, 0.8, 0.8])[:3]
+        return {'couleur': '#%02x%02x%02x' % tuple(int(x * 255) for x in lin_srgb(c)),
+                'rugosite': float(sc.get('Rugosite', 0.9)), 'metal': float(sc.get('Metal', 0.0))}
     if p.startswith('mi_ColumnAdvertising') or s['mi'].endswith('_motion'):
         return {'role': 'affiche', 'rugosite': 0.9, 'metal': 0, 'couleur': '#9d937c'}  # papier passé entre les affiches
     if not t and p.startswith('FBXLegacy'):
@@ -115,15 +121,17 @@ def main():
     manif = json.load(open(os.path.join(src, 'manifeste.json')))
     voulus = set(manif) if tous else {l['Fichier'] for l in csv.DictReader(open(os.path.join(RACINE, 'data', 'props.csv'), encoding='utf-8'))}
     os.makedirs(SORTIE, exist_ok=True)
-    mats, modeles = {}, {}
+    # On complète materiaux.json (plusieurs exports : Sabotage_VS, Sabotage_V2, SF5GASP) au lieu de l'écraser.
+    f = os.path.join(SORTIE, 'materiaux.json')
+    ancien = json.load(open(f, encoding='utf-8')) if os.path.exists(f) else {'materiaux': {}, 'modeles': {}}
+    mats, modeles = ancien['materiaux'], ancien['modeles']
     for nom, info in sorted(manif.items()):
         if nom not in voulus:
             continue
         b = np.subtract(info['max'], info['min']) / 100
         cote = 1024 if max(b) > 0.9 else 512
-        for s in info['slots']:
-            if s['mi'] not in mats:
-                mats[s['mi']] = materiau(src, s, cote)
+        for s in info['slots']:                                  # recalculé à chaque passage (les règles de traduction évoluent)
+            mats[s['mi']] = materiau(src, s, cote)
         shutil.copy(os.path.join(src, 'glb', nom + '.glb'), os.path.join(SORTIE, nom + '.glb'))
         modeles[nom] = {'chemin': info['chemin'], 'taille_m': [round(x, 2) for x in b]}
     json.dump({'materiaux': mats, 'modeles': modeles}, open(os.path.join(SORTIE, 'materiaux.json'), 'w'), indent=1, ensure_ascii=False)

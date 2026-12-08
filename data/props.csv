@@ -59,3 +59,6 @@ sm_Window_01_11_Shutter_02,sm_Window_01_11_Shutter_02,1,0,0,,,Map d'Eloi : posé
 sm_Window_01_11_Shutter_04,sm_Window_01_11_Shutter_04,1,0,0,,,Map d'Eloi : posé à la place exacte du relevé
 sm_Window_02_03,sm_Window_02_03,1,0,0,,,Map d'Eloi : posé à la place exacte du relevé
 store_banne_rouge,sm_WindowUmbrella_02_01,1,-90,0,1,,Store banne rouge (pack Paris)
+devanture_mtm,SM_MTM_Devanture,1,90,0,1,,Devanture du kit Montmartre (SF5GASP), ouverte
+devanture_mtm_rideau,SM_MTM_Devanture_Rideau,1,90,0,1,,Devanture du kit Montmartre, rideau de fer baissé
+huilerie_saint_michel,huilerie_st_michael_storefront_shopfront,1,-90,0,1,,Devanture de l'Huilerie Saint-Michel (SF5GASP)

@@ -295,6 +295,256 @@
    "base": "t_WoodenBox_01_01_bc.jpg",
    "normale": "t_WoodenBox_01_01_n.jpg",
    "orm": "t_WoodenBox_01_01_m_orm.jpg"
+  },
+  "WorldGridMaterial": {
+   "garder": true
+  },
+  "": {
+   "garder": true
+  },
+  "Metal_MatMain": {
+   "garder": true
+  },
+  "Pin_MatMain": {
+   "garder": true
+  },
+  "Line_MatMain": {
+   "garder": true
+  },
+  "Clothes_MatMain": {
+   "garder": true
+  },
+  "MI_MTM_Enduit_00": {
+   "couleur": "#f9f9fc",
+   "rugosite": 0.9,
+   "metal": 0.0
+  },
+  "MI_MTM_Pierre": {
+   "couleur": "#f5f1e7",
+   "rugosite": 0.9,
+   "metal": 0.0
+  },
+  "MI_MTM_PierreLisse": {
+   "couleur": "#faf5ec",
+   "rugosite": 0.9,
+   "metal": 0.0
+  },
+  "MI_MTM_Fer": {
+   "couleur": "#303332",
+   "rugosite": 0.5,
+   "metal": 0.25
+  },
+  "MI_MTM_Zinc": {
+   "couleur": "#a9adb1",
+   "rugosite": 0.42,
+   "metal": 0.55
+  },
+  "MI_MTM_Devanture_00": {
+   "couleur": "#7b3f38",
+   "rugosite": 0.38,
+   "metal": 0.0
+  },
+  "MI_MTM_Enseigne": {
+   "couleur": "#59544a",
+   "rugosite": 0.4,
+   "metal": 0.0
+  },
+  "MI_MTM_Vitre": {
+   "couleur": "#2a3036",
+   "rugosite": 0.12,
+   "metal": 0.3
+  },
+  "MI_MTM_Moellon": {
+   "couleur": "#ede7dc",
+   "rugosite": 0.9,
+   "metal": 0.0
+  },
+  "MI_MTM_BoisPeint_00": {
+   "couleur": "#d4d4cf",
+   "rugosite": 0.55,
+   "metal": 0.0
+  },
+  "MI_MTM_Interieur": {
+   "couleur": "#262420",
+   "rugosite": 1.0,
+   "metal": 0.0
+  },
+  "MI_MTM_Tuile": {
+   "couleur": "#946854",
+   "rugosite": 0.8,
+   "metal": 0.0
+  },
+  "MI_MTM_Brique": {
+   "couleur": "#9b6854",
+   "rugosite": 0.85,
+   "metal": 0.0
+  },
+  "MI_MTM_EnduitNeuf": {
+   "couleur": "#f5f1e7",
+   "rugosite": 0.9,
+   "metal": 0.0
+  },
+  "MI_MTM_TerreCuite": {
+   "couleur": "#b47e61",
+   "rugosite": 0.75,
+   "metal": 0.0
+  },
+  "MI_MTM_Toile_00": {
+   "couleur": "#945945",
+   "rugosite": 0.95,
+   "metal": 0.0
+  },
+  "MI_MTM_Ardoise": {
+   "couleur": "#525459",
+   "rugosite": 0.5,
+   "metal": 0.05
+  },
+  "MI_MTM_Bois": {
+   "couleur": "#cebead",
+   "rugosite": 0.75,
+   "metal": 0.0
+  },
+  "MI_Brown_Bread_whplejz_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Green_Apple_tefadiqla_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Half_Pork_Pie_wfsoefxs_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Leather_Luggage_Suitcase_wk2iafu_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Metal_Toolbox_vhvpado_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Modular_Fence_Post_xh0rah1iy_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Oily_Paper_Roll_vkopffss_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Old_Military_Trunk_uh2ucdkfa_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Old_Wooden_Beam_vkbfcbj_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Old_Wooden_Beam_vkbhcho_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Old_Wooden_Crate_ukqncf3bw_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Old_Wooden_Crate_ukqoeiwbw_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Red_Grapes_wjbgdiz_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Round_White_Bread_whplffy_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Rusty_Metal_Milk_Churn_ukoschvbw_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Sandbag_Barrier_udtvadqfa_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Sandbag_Barrier_udtvegsfa_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Sandbag_Pile_udqjbg1qx_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Smoked_Sausage_wewjbdtaa_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Wooden_Ammo_Box_uddkcfgqx_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Wooden_Bookshelf_vmhndfu_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Wooden_Box_ubgmdjzhw_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Wooden_Chair_uknkaffaw_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Wooden_Chest_ukqiebvbw_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Wooden_Crate_ugzgagwga_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Wooden_Drawer_Cabinet_uknpaeabw_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Wooden_Ladder_venqbcobw_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Wooden_Slab_wgrraee_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Worn_Metal_Workbench_wbuidixga_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Worn_Violin_Case_vi5gch1ga_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "MI_Worn_Wooden_Crate_vi5hdewga_2K": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "cordonnerie_mat": {
+   "garder": true
+  },
+  "door_handle_G_silver": {
+   "garder": true
+  },
+  "house_number_12": {
+   "garder": true
+  },
+  "lantern_b_mat": {
+   "garder": true
+  },
+  "shop": {
+   "garder": true
+  },
+  "gaz_hatch": {
+   "garder": true
   }
  },
  "modeles": {
@@ -458,14 +708,6 @@
     1.5
    ]
   },
-  "sm_Gutter_01_04": {
-   "chemin": "/Game/Paris/Environment/Gutter_01/sm_Gutter_01_04",
-   "taille_m": [
-    0.28,
-    0.28,
-    0.35
-   ]
-  },
   "sm_LampHanging_01_01": {
    "chemin": "/Game/Paris/Environment/Restaurant/LampHanging_01/sm_LampHanging_01_01",
    "taille_m": [
@@ -526,14 +768,6 @@
    "chemin": "/Game/Paris/Environment/Roof_01/sm_Roof_01_01_Main_01",
    "taille_m": [
     3.01,
-    2.69,
-    1.1
-   ]
-  },
-  "sm_Roof_01_02_Main_02": {
-   "chemin": "/Game/Paris/Environment/Roof_01/sm_Roof_01_02_Main_02",
-   "taille_m": [
-    2.01,
     2.69,
     1.1
    ]
@@ -706,14 +940,6 @@
     0.9
    ]
   },
-  "sm_WindowUmbrella_01_01": {
-   "chemin": "/Game/Paris/Environment/WindowUmbrella_01/sm_WindowUmbrella_01_01",
-   "taille_m": [
-    5.57,
-    2.71,
-    1.77
-   ]
-  },
   "sm_WindowUmbrella_02_01": {
    "chemin": "/Game/Paris/Environment/WindowUmbrella_02/sm_WindowUmbrella_02_01",
    "taille_m": [
@@ -800,6 +1026,30 @@
     0.34,
     0.2,
     0.13
+   ]
+  },
+  "SM_MTM_Devanture": {
+   "chemin": "/Game/Sabotage/Montmartre/Kit/Meshes/SM_MTM_Devanture",
+   "taille_m": [
+    3.06,
+    0.37,
+    3.28
+   ]
+  },
+  "SM_MTM_Devanture_Rideau": {
+   "chemin": "/Game/Sabotage/Montmartre/Kit/Meshes/SM_MTM_Devanture_Rideau",
+   "taille_m": [
+    3.06,
+    0.37,
+    3.28
+   ]
+  },
+  "huilerie_st_michael_storefront_shopfront": {
+   "chemin": "/Game/NewBuildings/HuilerieSaintMichel/huilerie_st_michael_storefront_shopfront",
+   "taille_m": [
+    2.27,
+    0.45,
+    2.7
    ]
   }
  }

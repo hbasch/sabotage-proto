@@ -85,6 +85,18 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
   // ---------- Détails de façade, déduits des volumes du relevé (masses bâties « bati »)
   const hasard = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
   const dehors = (x: number, z: number) => estLibre(x, z) && !(x > -23.3 && x < -6.7 && z > 8.2 && z < 17.3);   // pas dans la salle du café
+  // Boutique : vrai modèle (devantures.csv, colonnes Modele et ModeleFerme = noms de props.csv) ou devanture dessinée.
+  // Le kit Montmartre fait 3,06 m de large : étiré à la largeur de la devanture ; enseigne peinte sur son panneau.
+  const poserBoutique = (def: Devanture, x: number, z: number, ry: number, W: number) => {
+    if (!def.Modele || !PROPS.has(def.Modele)) { dev.boutique(x, z, ry, def, W); return; }
+    const fermee = def.Fermee.split('|').filter(Boolean), kit = def.Modele.startsWith('devanture_mtm');
+    const s = kit ? W / 3.06 : 1;
+    for (const an of ANNEES) {
+      const m = fermee.includes(an) && def.ModeleFerme && PROPS.has(def.ModeleFerme) ? def.ModeleFerme : def.Modele;
+      poseurs[an].ajouter(m, x, 0, z, ry, s, 1);
+    }
+    if (kit) dev.enseigneSeule(x, z, ry, def, W, 2.92, 0.2, Math.min(W - 0.4, 2.9)); else dev.enseigneSeule(x, z, ry, { ...def, Enseigne: '' }, W, 0, 0, 0);
+  };
   // Garniture d'une boutique (devantures.csv) : store banne (colonne Store : deux couleurs, ou « lambrequin »), étal sur le trottoir
   // (colonne Etalage). En 1939, store tiré et étal plein ; en 1941-42, moins de stores tirés et des étals maigres ou vides ;
   // rien les années où la boutique est fermée (rideau baissé).
@@ -161,7 +173,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
     if (l.Objet !== 'devanture') continue;
     const def = d.devantures.find(v => v.Name === l.Texte); if (!def) { console.warn('Devanture inconnue', l.Texte); continue; }
     const { x, z, ry } = posDecor(l); const W = l.Largeur || 2.9;
-    if (def.Genre === 'boutique') { dev.boutique(x, z, ry, def, W); garnir(def, x, z, ry, W); for (const u of [-W / 3, W / 3]) prises.push({ x: x + Math.cos(ry) * u, y: 0, z: z - Math.sin(ry) * u, ry }); }
+    if (def.Genre === 'boutique') { poserBoutique(def, x, z, ry, W); garnir(def, x, z, ry, W); for (const u of [-W / 3, W / 3]) prises.push({ x: x + Math.cos(ry) * u, y: 0, z: z - Math.sin(ry) * u, ry }); }
     else if (def.Genre === 'portillon') dev.portillon(x, z, ry, def); else dev.porte(x, z, ry, def);
   }
   const boutiques = d.devantures.filter(v => v.Genre === 'boutique' && !posees.has(v.Name)), portes = d.devantures.filter(v => v.Genre === 'porte' && !posees.has(v.Name));
@@ -173,7 +185,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
     if (couvert(d, g.c.x, g.c.z) || horsBoutiques.some(l => Math.hypot(l.x - g.c.x, l.z - g.c.z) < l.r)) continue;
     let n = g.n.clone(); if (!dehors(g.c.x + n.x * 1.2, g.c.z + n.z * 1.2)) n.negate();
     const base = g.c.clone().addScaledVector(n, -g.mince / 2);
-    { const def = boutiques[nb++ % boutiques.length], W = Math.max(2.2, Math.min(g.w, 6)), ry = Math.atan2(n.x, n.z); dev.boutique(base.x, base.z, ry, def, W); garnir(def, base.x + n.x * 0.16, base.z + n.z * 0.16, ry, W); }
+    { const def = boutiques[nb++ % boutiques.length], W = Math.max(2.2, Math.min(g.w, 6)), ry = Math.atan2(n.x, n.z); poserBoutique(def, base.x, base.z, ry, W); garnir(def, base.x + n.x * 0.16, base.z + n.z * 0.16, ry, W); }
     prises.push({ x: base.x, y: 0, z: base.z, ry: 0 });
   }
   const auCafe = (x: number, z: number) => x > -23.8 && x < -6.2 && z > 7.7 && z < 17.8;
@@ -193,7 +205,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
         if (!presDuJeu(x, z) || interdit(x, z) || !dehors(x + nx * 1.2, z + nz * 1.2) || !dehors(x + nx * 0.3, z + nz * 0.3) || pres(x, z) || couvert(d, x, z)) { precedente = null; continue; }
         const h = hasard(graine++);
         if (!auCafe(x, z) && !presDe(x, z, 3) && u > 1.6 && u < L - 1.6) {
-          if (h < 0.3 && boutiques.length) { const def = boutiques[nb++ % boutiques.length]; dev.boutique(x, z, ry, def); garnir(def, x + nx * 0.16, z + nz * 0.16, ry, 2.9); precedente = null; continue; }
+          if (h < 0.3 && boutiques.length) { const def = boutiques[nb++ % boutiques.length]; poserBoutique(def, x, z, ry, 2.9); garnir(def, x + nx * 0.16, z + nz * 0.16, ry, 2.9); precedente = null; continue; }
           if (h < 0.48 && portes.length) { dev.porte(x, z, ry, portes[np++ % portes.length]); precedente = null; continue; }
         }
         const v: Variantes = {}; let une = false;
