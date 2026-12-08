@@ -2,6 +2,7 @@
 // La salle vient du relevé (convertir-releve.mjs) : x de -23 à -7, z de 8,5 à 17, 3,2 m sous plafond (mètres, repère du jeu).
 // Les tables et le comptoir suivent lieux.csv (Type table, comptoir).
 import * as THREE from 'three/webgpu';
+import { abs, normalWorld, positionWorld, select, texture, vec2 } from 'three/tsl';
 import type { Donnees } from '../game/donnees';
 import type { Poseur } from './props';
 import type { Mur } from './collision';
@@ -11,7 +12,16 @@ const carre = (x: number, z: number, dx: number, dz: number): [number, number][]
 
 export function construireCafe(d: Donnees, mats: Record<string, THREE.Material>, poseur: Poseur) {
   const g = new THREE.Group(); g.name = 'cafe'; const murs: Mur[] = [];
-  const boite = (w: number, h: number, p: number, x: number, y: number, z: number, mat: string, ry = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, p), mats[mat]); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+  // Bois et marbre des boîtes du café projetés dans le monde : un panneau de 16 m n'étire plus le grain d'une seule image.
+  const uvMonde = select(abs(normalWorld.y).greaterThan(0.6), positionWorld.xz,
+    select(abs(normalWorld.x).greaterThan(abs(normalWorld.z)), vec2(positionWorld.z, positionWorld.y), vec2(positionWorld.x, positionWorld.y))).div(0.7);
+  const projete = new Map<string, THREE.Material>();
+  const matBoite = (n: string) => {
+    const m = mats[n] as THREE.MeshStandardNodeMaterial; if (!m?.map || !['bois', 'bois_fonce', 'bois_clair', 'marbre'].includes(n)) return mats[n];
+    if (!projete.has(n)) { const c = m.clone(); (c as unknown as { colorNode: unknown }).colorNode = texture(m.map, uvMonde); projete.set(n, c); }
+    return projete.get(n)!;
+  };
+  const boite = (w: number, h: number, p: number, x: number, y: number, z: number, mat: string, ry = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, p), matBoite(mat)); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; g.add(m); return m; };
   const lieu = (n: string) => { const l = d.lieux.find(x => x.Name === n); return l ? { x: l.Y / 100, z: -l.X / 100 } : null; };
 
   // Lambris : panneaux de bois jusqu'à 1,1 m, avec une cimaise ; sauf la porte et la vitrine (façade est).
