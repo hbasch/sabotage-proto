@@ -211,7 +211,10 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
           for (const a of acteurs) { const gp = a.acteur.groupe.position; const dx = gp.x - pieds.x, dz = gp.z - pieds.z, d = Math.hypot(dx, dz);
             if (d < dMin && Math.abs(gp.y - pieds.y) < 1 && (dx * v3.x + dz * v3.z) / (d * (Math.hypot(v3.x, v3.z) || 1)) > 0.8) { dMin = d; qui = a; } }
           const p = qui && jeu.d.personnages.find(x => x.Name === qui!.nom);
-          if (p?.Salut) { invite = jeu.d.textes.verbe_saluer; if (E) { salut = p.Salut; salutT = 4; } }
+          // La personne de l'étape en cours (on lui parle, on la sert) : E joue l'étape, même un peu loin du lieu.
+          const delEtape = qui && assis.find(x => x.m === qui!.acteur.groupe)?.lieu === e.Lieu && ['parler', 'servir'].includes(e.Type);
+          if (delEtape) { invite = jeu.d.textes['verbe_' + e.Type]; if (E) jeu.agir(); }
+          else if (p?.Salut) { invite = jeu.d.textes.verbe_saluer; if (E) { salut = p.Salut; salutT = 4; } }
         }
         if (!invite && e.Type !== 'fondu') {                                // affiches qu'on peut lire de près
           const a = afficheVisee();

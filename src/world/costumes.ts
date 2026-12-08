@@ -134,10 +134,10 @@ function casque35(): THREE.Object3D {
  *  Origine à la taille, devant vers +z. */
 export function tablier(couleur: string, femme: boolean): THREE.Object3D {
   const g = new THREE.Group(), m = etoffe(new THREE.Color(couleur).getHex(), { double: true, grain: 0.12 });
-  const haut = femme ? 0.56 : 0.72, rx = femme ? 0.2 : 0.19, rz = femme ? 0.16 : 0.15, ouv = femme ? 1.7 : 1.9;      // demi-angle couvert, en radians
+  const haut = femme ? 0.56 : 0.72, rx = femme ? 0.235 : 0.19, rz = femme ? 0.175 : 0.15, ouv = femme ? 1.75 : 1.9;      // demi-angle couvert, en radians
   const pan = new THREE.PlaneGeometry(1, 1, 24, 6), p = pan.attributes.position;
   for (let i = 0; i < p.count; i++) {
-    const u = p.getX(i) * 2, v = 0.5 - p.getY(i), a = u * ouv, ev = 1 + v * (femme ? 0.12 : 0.1) + Math.sin(a * 7) * 0.012 * v;
+    const u = p.getX(i) * 2, v = 0.5 - p.getY(i), a = u * ouv, ev = 1 + v * (femme ? 0.24 : 0.1) + Math.sin(a * 7) * 0.012 * v;
     p.setXYZ(i, Math.sin(a) * rx * ev, -v * haut, Math.cos(a) * rz * ev + 0.012);
   }
   pan.computeVertexNormals(); g.add(piece(pan, m));
@@ -162,9 +162,11 @@ export const ACCESSOIRES: Record<string, (r: Reperes, texte: (cle: string) => st
   // Balai de bouleau de la gardienne, tenu dans la main droite, le long du bras.
   balai: r => { const g = new THREE.Group(), bois = etoffe(0x8a6a44, { grain: 0.15 }), paille = etoffe(0x7a6038, { grain: 0.3 });
     const d = r.mainD.clone().sub(r.avantBrasD).normalize(), paume = r.mainD.clone().addScaledVector(d, 0.07).add(v3(0, 0, 0.035));
-    const haut = paume.clone().addScaledVector(d, -0.62), bas = paume.clone().addScaledVector(d, 0.5);
-    g.add(barre(haut, bas, 0.013, bois, 8)); g.add(barre(bas, bas.clone().addScaledVector(d, 0.36), 0.03, paille, 10, 0.085));
-    g.add(barre(bas.clone().addScaledVector(d, 0.02), bas.clone().addScaledVector(d, 0.05), 0.034, etoffe(0x2a2520), 10)); return { objet: g, os: 'mainD' }; },
+    // Manche incliné vers l'avant et vers l'extérieur : la paille touche le sol devant le pied droit, à l'écart du tablier.
+    const ecart = v3(-0.1, 0, 0.15), axe = d.clone().multiplyScalar(0.5).add(ecart).normalize();
+    const haut = paume.clone().addScaledVector(axe, -0.62), bas = paume.clone().addScaledVector(axe, 0.5);
+    g.add(barre(haut, bas, 0.013, bois, 8)); g.add(barre(bas, bas.clone().addScaledVector(axe, 0.36), 0.03, paille, 10, 0.085));
+    g.add(barre(bas.clone().addScaledVector(axe, 0.02), bas.clone().addScaledVector(axe, 0.05), 0.034, etoffe(0x2a2520), 10)); return { objet: g, os: 'mainD' }; },
   // Sac à main de cuir, tenu par l'anse dans la main gauche.
   sac: r => { const g = new THREE.Group(), cuir = etoffe(0x3a2218, { grain: 0.08, rugosite: 0.55 }), laiton = etoffe(0xb08d4a, { rugosite: 0.4, metal: 0.8 });
     const d = r.mainG.clone().sub(r.avantBrasG).normalize(), paume = r.mainG.clone().addScaledVector(d, 0.07), c = paume.clone().addScaledVector(d, 0.2);
