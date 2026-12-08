@@ -76,6 +76,11 @@ chambre_lucarne_41,lucarne_bleue,-3050,2406,863,180,1,1941|1942,,1.9,0.3
 chambre_porte_bois,porte_chambre,-2820,2972,863,270,1,,,,
 porte_cour,devanture,-2260,2900,0,300,1,,DEV_PORTE_COUR,,
 cour_pierre,pierre_descellee,-1278,2256,75,169.9,1,1941|1942,,,
-reclame_chocolat,reclame,-105,-1019,195,90,1,,#7a3524 #eadcb8 :: CHOCOLAT LAMARCHE / LE DÉJEUNER DES ENFANTS,2.1,1.5
-reclame_savon,reclame,-2240,-2298,190,90,1,,#1f3d5c #efe6cc :: SAVON LA BERGÈRE / POUR LE LINGE ET LA TOILETTE,3.6,2.0
-reclame_quinquina,reclame,998,700,195,180,1,,#e2d3a8 #6a2018 :: QUINQUINA / ST-ROMAIN / APÉRITIF AU VIN,2.4,1.7
+arbre_place_1,arbre,400,1650,0,0,1,,,,
+arbre_place_2,arbre,300,2150,0,0,1,,,,
+arbre_place_3,arbre,550,3550,0,0,1,,,,
+arbre_place_4,arbre,650,4300,0,0,1,,,,
+arbre_place_5,arbre,1130,1750,0,0,1,,,,
+arbre_place_6,arbre,1200,2380,0,0,1,,,,
+arbre_place_7,arbre,1320,3480,0,0,1,,,,
+arbre_place_8,arbre,450,850,0,0,1,,,,

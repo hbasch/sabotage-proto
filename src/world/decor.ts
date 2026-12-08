@@ -4,7 +4,7 @@ import * as THREE from 'three/webgpu';
 import type { Decor, Devanture, Donnees } from '../game/donnees';
 import { OBJETS, Poseur, creerMateriauxObjets } from './props';
 import { PROPS } from './modeles';
-import { reclamePeinte, texteEnseigne, toileStore } from './textures';
+import { texteEnseigne, toileStore } from './textures';
 import { textureArchive } from './archives';
 import { ANNEES as ANNEES_AFF, type Afficheur, type Variantes, variantesParAnnee } from './affiches';
 import { construireCafe } from './cafe';
@@ -73,6 +73,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
       continue;
     }
     if (l.Objet === 'devanture') continue;                                 // posée plus bas, avec le rez-de-chaussée des rues
+    if (l.Objet === 'arbre') { bloque(x, z, 0.3); continue; }                // platane ajouté : dessiné avec ceux du relevé (quartier.ts)
     const o = pivot(x, y, z, ry);
     if (l.Objet === 'enseigne' || l.Objet === 'plaque') {
       const tex = texteEnseigne(l.Texte.split(' / '), l.Objet, l.Objet === 'plaque' ? 512 : 1024, l.Objet === 'plaque' ? 136 : 160);
@@ -90,10 +91,6 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
       const diag = Math.hypot(pw, H), a = Math.atan2(H, pw);
       for (let k = 0; k < n; k++) { const cx = -W / 2 + pw * (k + 0.5); bande(cx, 0, diag, a); bande(cx, 0, diag, -a); }
       bande(0, 0, W, 0);
-    } else if (l.Objet === 'reclame') {                                    // réclame peinte à même un mur aveugle : Texte = « fond encre :: ligne / ligne »
-      const [couleurs, texte] = l.Texte.split(' :: '); const [fond, encre] = couleurs.split(' ');
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(l.Largeur, l.Hauteur), new THREE.MeshStandardNodeMaterial({ map: reclamePeinte(texte.split(' / '), fond, encre, l.Largeur, l.Hauteur), transparent: true, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2 }));
-      m.position.z = 0.03; m.receiveShadow = true; o.add(m);
     } else if (l.Objet === 'store') {
       o.add(faireStore(l.Largeur, l.Hauteur, l.Texte || '#7a2a22 #e6dcc4'));
     } else if (l.Objet === 'affiche' || l.Objet === 'cadre') {             // archive ou texte, une variante par année ; « cadre » : sous cadre de bois

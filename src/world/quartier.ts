@@ -131,8 +131,9 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
       g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(1, 1, 1)));
       bois.push(g.toNonIndexed());
     };
-    for (const p of q.pieces) if (p.k === 'tronc') {
-      const x = p.m[12], z = p.m[14]; const base = new THREE.Vector3(x, 0, z), fourche = new THREE.Vector3(x, 3.3, z);
+    // Platanes du relevé, plus ceux ajoutés dans decor.csv (Objet « arbre »)
+    const troncs = [...q.pieces.filter(p => p.k === 'tronc').map(p => [p.m[12], p.m[14]]), ...d.decor.filter(l => l.Objet === 'arbre').map(l => [l.Y / 100, -l.X / 100])];
+    for (const [x, z] of troncs) { const base = new THREE.Vector3(x, 0, z), fourche = new THREE.Vector3(x, 3.3, z);
       tige(base, fourche, 0.24, 0.17);
       pieds.push(new THREE.Matrix4().makeTranslation(x, 0.012, z));
       const teinte = vert[Math.floor(h() * vert.length)];
