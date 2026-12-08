@@ -141,7 +141,10 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
       bois.push(g.toNonIndexed());
     };
     // Platanes du relevé, plus ceux ajoutés dans decor.csv (Objet « arbre »)
-    const troncs = [...q.pieces.filter(p => p.k === 'tronc').map(p => [p.m[12], p.m[14]]), ...d.decor.filter(l => l.Objet === 'arbre').map(l => [l.Y / 100, -l.X / 100])];
+    // Un platane du relevé pris dans un bâtiment (à moins d'1 m d'une façade) n'est pas planté.
+    const grands = q.murs.filter(m => m.y0 < 1.2 && m.y1 > 2 && Math.max(Math.max(...m.p.map(v => v[0])) - Math.min(...m.p.map(v => v[0])), Math.max(...m.p.map(v => v[1])) - Math.min(...m.p.map(v => v[1]))) > 1.6);
+    const contreMur = (x: number, z: number) => grands.some(m => dansPolygone(m.p, x, z) || m.p.some((a, i) => { const b = m.p[(i + 1) % m.p.length]; const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L)); return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz) < 1; }));
+    const troncs = [...q.pieces.filter(p => p.k === 'tronc').map(p => [p.m[12], p.m[14]]).filter(([x, z]) => !contreMur(x, z)), ...d.decor.filter(l => l.Objet === 'arbre').map(l => [l.Y / 100, -l.X / 100])];
     for (const [x, z] of troncs) { const base = new THREE.Vector3(x, 0, z), fourche = new THREE.Vector3(x, 3.3, z);
       tige(base, fourche, 0.24, 0.17);
       pieds.push(new THREE.Matrix4().makeTranslation(x, 0.012, z));

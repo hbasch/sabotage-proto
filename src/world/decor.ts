@@ -125,8 +125,8 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
     const c = Math.cos(ry), sn = Math.sin(ry); const at = (u: number, v: number) => ({ x: x + c * u + sn * v, z: z - sn * u + c * v });
     const ouverte = ANNEES.filter(an => !def.Fermee.split('|').includes(an));
     const tire = ouverte.filter(an => an === '1939' || hasard(graine++) < 0.4);
-    if (def.Store === 'lambrequin') for (const an of ouverte) poseurs[an].ajouter('lambrequin_boulangerie', x, 2.55, z, ry, W / 2.9, 1);
-    else if (def.Store && tire.length) for (const an of tire) poseurs[an].ajouter(def.Store, x, 2.78, z, ry, Math.min(1.25, W / 1.76), 0.75);   // store du pack Paris (props.csv)
+    if (def.Store === 'lambrequin') for (const an of ouverte) poseurs[an].ajouter('lambrequin_boulangerie', x, 2.95, z, ry, W / 2.9, 1);
+    else if (def.Store && tire.length) for (const an of tire) poseurs[an].ajouter(def.Store, x, 3.22, z, ry, Math.min(1.25, W / 1.76), 0.75);   // store du pack Paris (props.csv)
     const pose = (nom: string, u: number, v: number, ans: string[], y = 0, r = 0, s = 1) => { const p = at(u, v); for (const an of ans) poseurs[an].ajouter(nom, p.x, y, p.z, ry + r, s); };
     const pleine = ouverte.filter(an => an === '1939'), maigre = ouverte.filter(an => an !== '1939');
     const u0 = -W / 2 + 0.45;
@@ -217,12 +217,18 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
     if (m.g || m.y0 > 0.3 || m.y1 < 2.8) continue;
     let precedente: Variantes | null = null;
     for (let i = 0; i < m.p.length; i++) {
-      const [ax, az] = m.p[i], [bx, bz] = m.p[(i + 1) % m.p.length]; const L = Math.hypot(bx - ax, bz - az); if (L < 2) continue;
+      const [ax, az] = m.p[i], [bx, bz] = m.p[(i + 1) % m.p.length]; const L = Math.hypot(bx - ax, bz - az); if (L < 1.2) continue;
       const tx = (bx - ax) / L, tz = (bz - az) / L; let nx = tz, nz = -tx;
       const mx = (ax + bx) / 2, mz = (az + bz) / 2; if (dansPolygone(m.p, mx + nx * 0.2, mz + nz * 0.2)) { nx = -nx; nz = -nz; }
       const ry = Math.atan2(nx, nz); precedente = null;
       // Trottoir le long des murs qui donnent sur une rue (assez de place devant), hors cour et escalier
-      if (presDuJeu(mx, mz) && !interdit(mx, mz) && dehors(mx + nx * 3, mz + nz * 3) && dehors(mx + nx * 1, mz + nz * 1) && L > 3) dev.trottoir(ax, az, bx, bz, nx, nz);
+      // Trottoir continu le long des façades sur rue (hors cour) : largeur selon la place devant (0,8 à 1,5 m), prolongé
+      // aux deux bouts pour rejoindre celui de la façade voisine au coin (la texture est projetée au sol : le recouvrement ne se voit pas).
+      if (L > 1.2 && !interdit(mx, mz) && lieuxSol.some(l => Math.hypot(l.x - mx, l.z - mz) < 45) && dehors(mx + nx * 0.6, mz + nz * 0.6)) {
+        let libre = 0.6; while (libre < 6 && dehors(mx + nx * (libre + 0.3), mz + nz * (libre + 0.3))) libre += 0.3;
+        const w = Math.max(0.8, Math.min(1.5, (libre - 2.6) / 2));
+        if (libre >= 3.2) dev.trottoir(ax - tx * w, az - tz * w, bx + tx * w, bz + tz * w, nx, nz, w);
+      }
       for (let u = (L % 3) / 2 + 1.5; u <= L - 1.2; u += 3) {
         const x = ax + tx * u, z = az + tz * u;
         if (!presDuJeu(x, z) || interdit(x, z) || !dehors(x + nx * 1.2, z + nz * 1.2) || !dehors(x + nx * 0.3, z + nz * 0.3) || pres(x, z) || couvert(d, x, z)) { precedente = null; continue; }
