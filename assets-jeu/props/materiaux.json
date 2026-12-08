@@ -568,6 +568,95 @@
    "metal": 1.0,
    "normale": "cordonnerie_Normal.jpg",
    "orm": "epicerie_mat_orm.jpg"
+  },
+  "pbh_j_facade_mat": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "bi_bc728f74cc.jpg",
+   "normale": "bi_afa1ecc4cd.jpg",
+   "orm": "bi_527368db3c_orm.jpg"
+  },
+  "pbh_side_wall_mat": {
+   "rugosite": 0.9,
+   "metal": 0.0,
+   "base": "bi_afcf2aa34e.jpg"
+  },
+  "pbh_k_facade_mat": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "bi_502afeb09e.jpg",
+   "normale": "bi_115cdda95b.jpg",
+   "orm": "bi_c02a2eb1d9_orm.jpg"
+  },
+  "painted_wood3": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "bi_5618bfc510.jpg",
+   "normale": "bi_3556f0ad83.jpg",
+   "orm": "bi_c00fb59c83_orm.jpg"
+  },
+  "glass": {
+   "rugosite": 0.1,
+   "metal": 0.0,
+   "base": "bi_b0d5a8e2fe.jpg",
+   "normale": "bi_291468972a.jpg",
+   "transparent": true,
+   "opacite": 0.6,
+   "role": "verre"
+  },
+  "tin_roof_mat": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "bi_7103055143.jpg",
+   "orm": "bi_2633139476_orm.jpg"
+  },
+  "door_A": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "bi_26e78063fa.jpg",
+   "normale": "bi_1cd90c20d3.jpg",
+   "orm": "bi_c6f6ebe9eb_orm.jpg"
+  },
+  "pbh_g_facade_mat": {
+   "rugosite": 0.9,
+   "metal": 0.0,
+   "base": "bi_af1d6c7914.jpg",
+   "normale": "bi_7bcb9e0c23.jpg"
+  },
+  "pbh_h_facade_mat": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "bi_feaae90492.jpg",
+   "orm": "bi_f89da24239_orm.jpg"
+  },
+  "pbh_i_facade_mat": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "bi_07b82c9a30.jpg",
+   "orm": "bi_b41d883e59_orm.jpg"
+  },
+  "pbh_l": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "bi_2ad3aca3f9.jpg",
+   "normale": "bi_59b773fa7b.jpg",
+   "orm": "bi_aee6c3c295_orm.jpg"
+  },
+  "plaster_02": {
+   "rugosite": 0.9,
+   "metal": 0.0,
+   "base": "bi_bca7ac6492.jpg",
+   "normale": "bi_b6ced39db4.jpg"
+  },
+  "plaster_01": {
+   "rugosite": 0.9,
+   "metal": 0.0,
+   "base": "bi_bd8a6d6d44.jpg",
+   "normale": "bi_eec8620a60.jpg"
+  },
+  "interior_plaster": {
+   "rugosite": 0.9,
+   "metal": 0.0
   }
  },
  "modeles": {
@@ -1090,6 +1179,22 @@
     1.39,
     4.26
    ]
+  },
+  "pbh_k": {
+   "chemin": "allégé (SF5GASP)",
+   "taille_m": []
+  },
+  "pbh_j": {
+   "chemin": "allégé (SF5GASP)",
+   "taille_m": []
+  },
+  "Combined_72913C9C": {
+   "chemin": "allégé (SF5GASP)",
+   "taille_m": []
+  },
+  "SM_Door_01": {
+   "chemin": "allégé (SF5GASP)",
+   "taille_m": []
   }
  }
 }

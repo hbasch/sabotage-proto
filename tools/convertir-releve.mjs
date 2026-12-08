@@ -70,9 +70,9 @@ function poser(n, xf) {
 for (const b of src.boxes) {
   const chemin = b.mesh.path; const c = coins(b.mesh.origin, b.mesh.extent, b.xform);
   const n = chemin.split('/').pop();
-  if (!/RoadSplines|TreeGrate|Tree_03|StreetLamp|AutresBatiments|Building4Mod|Sandbag/.test(chemin)) poser(n, b.xform);
+  if (!/RoadSplines|TreeGrate|Tree_03|StreetLamp|Sandbag/.test(chemin)) poser(n, b.xform);
   if (/RoadSplines|TreeGrate/.test(chemin)) continue;
-  if (/AutresBatiments|Building4Mod/.test(chemin)) { if (FOND) ajouter('fond', c); continue; }
+  if (/AutresBatiments|Building4Mod/.test(chemin)) { if (FOND) ajouter('fond', c, { n }); continue; }
   if (/Tree_03/.test(chemin)) {
     const ctr = mul(c.reduce(add), 1 / 8);
     ajouter('tronc', coins([ctr[0], ctr[1], 200], [18, 18, 200]));
