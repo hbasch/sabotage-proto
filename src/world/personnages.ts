@@ -2,7 +2,7 @@
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
-import { CHAPEAUX, tablier } from './costumes';
+import { ACCESSOIRES, CHAPEAUX, tablier, type Reperes } from './costumes';
 
 /** Dossier des fichiers lourds : servis à la racine en développement, à côté de jeu/ une fois en ligne. */
 import { RACINE } from '../engine/racine';
@@ -31,7 +31,7 @@ export interface Acteur {
   parler(oui: boolean): void;
 }
 
-export function creerActeur(nomModele: string, silhouette: string, pose: Pose, decalage: number, secours: () => THREE.Object3D, tenue: { chapeau?: string; tablier?: string } = {}): Acteur {
+export function creerActeur(nomModele: string, silhouette: string, pose: Pose, decalage: number, secours: () => THREE.Object3D, tenue: Tenue = {}): Acteur {
   const groupe = new THREE.Group();
   let mixer: THREE.AnimationMixer | null = null; let actions: Record<string, THREE.AnimationAction> = {}; let cou: THREE.Object3D | null = null;
   let parle = false, tete = 0;
@@ -68,22 +68,47 @@ export function creerActeur(nomModele: string, silhouette: string, pose: Pose, d
   };
 }
 
-/** Pose chapeau et tablier, en pose de repos (avant toute animation) : ils suivent ensuite la tête et le bassin. */
-function habiller(m: THREE.Object3D, tenue: { chapeau?: string; tablier?: string }) {
-  if (!tenue.chapeau && !tenue.tablier) return;
+export interface Tenue { chapeau?: string; tablier?: string; accessoires?: string[]; femme?: boolean; texte?: (cle: string) => string }
+
+/** Pose coiffure, tablier et accessoires sur le modèle au repos (avant toute animation) : chacun suit ensuite son os. */
+function habiller(m: THREE.Object3D, tenue: Tenue) {
+  const acc = tenue.accessoires ?? [];
+  if (!tenue.chapeau && !tenue.tablier && !acc.length) return;
   m.updateMatrixWorld(true);
+  const parent = m.parent!, monde = parent.matrixWorld, inverse = monde.clone().invert();
   const boite = new THREE.Box3().setFromObject(m); const os = (fin: RegExp) => { let b: THREE.Object3D | null = null; m.traverse(o => { if (!b && fin.test(o.name)) b = o; }); return b as THREE.Object3D | null; };
-  const tete = os(/Head$/), bassin = os(/Pelvis$/);
-  const inverse = new THREE.Matrix4().copy(m.parent ? m.parent.matrixWorld : new THREE.Matrix4()).invert();
-  const local = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3()).applyMatrix4(inverse);
+  const local = (o: THREE.Object3D | null) => (o ? o.getWorldPosition(new THREE.Vector3()).applyMatrix4(inverse) : new THREE.Vector3());
+  const tete = os(/Head$/), bassin = os(/Pelvis$/), buste = os(/Spine2$/), mainD = os(/R_Hand$/), mainG = os(/L_Hand$/), epG = os(/L_UpperArm$/), epD = os(/R_UpperArm$/);
+  const poser = (objet: THREE.Object3D, o: THREE.Object3D | null) => { if (!o) return; objet.traverse(x => { x.castShadow = true; x.frustumCulled = false; }); parent.add(objet); objet.updateMatrixWorld(true); o.attach(objet); };
+  // Le policier Rocketbox porte radio, étui et pistolet modernes : on les retire quand il reçoit son ceinturon.
+  const cacher = (motif: RegExp) => m.traverse(o => { const me = o as THREE.Mesh; if (!me.isMesh) return; const l = Array.isArray(me.material) ? me.material : [me.material]; if (l.every(x => motif.test(x.name))) me.visible = false; else if (Array.isArray(me.material)) me.material = me.material.map(x => (motif.test(x.name) ? Object.assign(x.clone(), { visible: false }) : x)); });
+  if (acc.includes('ceinturon')) cacher(/equ|pistol/);
+  // Sous un fichu, les cheveux (cartes transparentes du modèle) dépasseraient : on les retire.
+  if (tenue.chapeau === 'fichu') cacher(/opacity/);
   if (tenue.chapeau && CHAPEAUX[tenue.chapeau] && tete) {
     const h = CHAPEAUX[tenue.chapeau](); const t = local(tete);
     const sommet = tete.getWorldPosition(new THREE.Vector3()).setY(boite.max.y).applyMatrix4(inverse);   // sommet du crâne, ramené dans le repère du parent
-    h.position.set(t.x, sommet.y - 0.085, t.z + 0.005); h.traverse(o => { o.castShadow = true; });
-    m.parent!.add(h); h.updateMatrixWorld(true); tete.attach(h);
+    h.position.set(t.x, sommet.y - 0.085, t.z + 0.005); poser(h, tete);
   }
+  const rayon = new THREE.Raycaster(), corps: THREE.Object3D[] = []; m.traverse(o => { if ((o as THREE.Mesh).isMesh) corps.push(o); });
+  const reperes: Reperes = {
+    taille: local(bassin).add(new THREE.Vector3(0, 0.1, 0)), poitrine: local(buste), epauleG: local(epG), epauleD: local(epD),
+    mainD: local(mainD), mainG: local(mainG), avantBrasD: local(os(/R_Forearm$/)), avantBrasG: local(os(/L_Forearm$/)),
+    surface(x, y, devant = true) {
+      const o = new THREE.Vector3(x, y, devant ? 1.5 : -1.5).applyMatrix4(monde), d = new THREE.Vector3(0, 0, devant ? -1 : 1).transformDirection(monde);
+      rayon.set(o, d); const t = rayon.intersectObjects(corps, false)[0];
+      return t ? t.point.clone().applyMatrix4(inverse) : new THREE.Vector3(x, y, devant ? 0.12 : -0.12);
+    },
+  };
   if (tenue.tablier && bassin) {
-    const a = tablier(tenue.tablier); const b = local(bassin);
-    a.position.set(b.x, b.y + 0.08, b.z + 0.13); m.parent!.add(a); a.updateMatrixWorld(true); bassin.attach(a);
+    const a = tablier(tenue.tablier, !!tenue.femme); const y = reperes.taille.y, av = reperes.surface(0, y - 0.1, true), ar = reperes.surface(0, y - 0.1, false);
+    a.position.set(0, y, (av.z + ar.z) / 2); a.position.x = local(bassin).x; poser(a, bassin);
   }
+  const cibles: Record<string, THREE.Object3D | null> = { bassin, buste, mainD, mainG, epauleG: os(/L_Clavicle$/) };
+  for (const nom of acc) { const f = ACCESSOIRES[nom]; if (!f) continue; const { objet, os: ou } = f(reperes, tenue.texte ?? (c => c)); poser(objet, cibles[ou]); }
+}
+
+/** Colonne Accessoires de personnages.csv : `nom|nom@1942` (@ : seulement ce jour-là, par son année). */
+export function accessoiresDuJour(colonne: string | undefined, jour: string): string[] {
+  return (colonne ?? '').split('|').map(a => a.trim()).filter(Boolean).filter(a => !a.includes('@') || jour.startsWith(a.split('@')[1])).map(a => a.split('@')[0]);
 }

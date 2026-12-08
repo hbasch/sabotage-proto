@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><base href="/"><title>Personnages : planche</title>
+<style>body{margin:0;background:#2b2a27;color:#ddd;font:12px sans-serif}#p{display:grid;grid-template-columns:repeat(6,320px);gap:4px;padding:4px}
+figure{margin:0;position:relative}figcaption{position:absolute;left:4px;top:2px;text-shadow:0 0 3px #000}canvas{display:block}</style>
+<div id="p"></div>
+<script type="module">
+// Outil hors jeu : chaque personnage de personnages.csv, de face et de trois quarts dos, éclairé comme dans le jeu.
+// ?noms=marcel,blum pour n'en voir que quelques-uns ; ?pose=assis ; ?zoom=buste.
+import * as THREE from 'three/webgpu';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { chargerDonnees } from '../../src/game/donnees';
+import { sources } from '../../src/game/sources';
+import { creerActeur, accessoiresDuJour } from '../../src/world/personnages';
+import { RACINE } from '../../src/engine/racine';
+const W = 320, H = 480, q = new URLSearchParams(location.search);
+const r = new THREE.WebGPURenderer({ antialias: true }); r.setSize(W, H); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.9; await r.init();
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x8d8a82);
+scene.environment = await new HDRLoader().loadAsync(`${RACINE}textures/ciel_couvert.hdr`); scene.environment.mapping = THREE.EquirectangularReflectionMapping; scene.environmentIntensity = 0.75;
+const soleil = new THREE.DirectionalLight(0xfff2dc, 1.6); soleil.position.set(2, 5, 4); scene.add(soleil, new THREE.HemisphereLight(0xcfd8e0, 0x5a5348, 0.4));
+scene.add(new THREE.Mesh(new THREE.PlaneGeometry(20, 20).rotateX(-Math.PI / 2), new THREE.MeshStandardNodeMaterial({ color: 0x6f6b63, roughness: 0.95 })));
+const cam = new THREE.PerspectiveCamera(28, W / H, 0.05, 50);
+const d = chargerDonnees(sources), voulus = q.get('noms')?.split(','), pose = q.get('pose') === 'assis' ? 'assis' : 'debout', buste = q.get('zoom') === 'buste';
+for (const p of d.personnages) {
+  if (!p.Modele || (voulus && !voulus.includes(p.Name))) continue;
+  const a = creerActeur(p.Modele, p.Silhouette, pose, 0.2, () => new THREE.Group(), { chapeau: p.Chapeau, tablier: p.Tablier, femme: p.Silhouette === 'femme', texte: c => d.textes[c] ?? c, accessoires: accessoiresDuJour(p.Accessoires, q.get('jour') ?? '1942') });
+  scene.add(a.groupe); await a.pret; a.maj(0.3, null);
+  for (const angle of [0.35, Math.PI + 0.6]) {
+    const y = buste ? 1.5 : 0.92, dist = buste ? 1.7 : 4.3;
+    cam.position.set(Math.sin(angle) * dist, y + 0.15, Math.cos(angle) * dist); cam.lookAt(0, y, 0);
+    await new Promise(res => setTimeout(res, 700)); await r.renderAsync(scene, cam);
+    const f = document.createElement('figure'), cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').drawImage(r.domElement, 0, 0);
+    const t = document.createElement('figcaption'); t.textContent = `${p.Name} · ${p.Modele}`; f.append(cv, t); document.getElementById('p').append(f);
+  }
+  scene.remove(a.groupe);
+}
+document.title = 'fini';
+</script>

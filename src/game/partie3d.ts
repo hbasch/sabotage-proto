@@ -12,7 +12,7 @@ import { creerHud, type Etiquette } from '../ui/hud';
 import { Audio } from '../engine/audio';
 import { creerMemoire } from '../ui/memoire';
 import { creerDebug } from '../ui/debug';
-import { creerActeur, RACINE, type Acteur } from '../world/personnages';
+import { accessoiresDuJour, creerActeur, RACINE, type Acteur } from '../world/personnages';
 import { creerTemoin, majTemoin, masque, type Temoin } from './temoins';
 
 // Écoute : rayon où l'on entend une table, secondes de prétexte données par un geste, secondes avant que la table se taise.
@@ -75,7 +75,7 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
       const surChaise = L.Type === 'table' && n < 2;
       const a = surChaise ? [0.5, 3.4][n] : n * 2.1 + 0.6; const r = surChaise ? 0.72 : L.Type === 'table' ? 1.15 : L.Type === 'poste' && n === 0 ? 0 : 1.05;
       const x = base.x + Math.cos(a) * r, z = base.z + Math.sin(a) * r;
-      const acteur = creerActeur(p.Modele, p.Silhouette, surChaise ? 'assis' : 'debout', (n * 0.37) % 1, () => mannequin(p.Silhouette, persos.children.length), { chapeau: p.Chapeau, tablier: p.Tablier });
+      const acteur = creerActeur(p.Modele, p.Silhouette, surChaise ? 'assis' : 'debout', (n * 0.37) % 1, () => mannequin(p.Silhouette, persos.children.length), { chapeau: p.Chapeau, tablier: p.Tablier, femme: p.Silhouette === 'femme', texte: c => jeu.d.textes[c] ?? c, accessoires: accessoiresDuJour(p.Accessoires, jour) });
       const g = acteur.groupe; g.position.set(x, base.y, z);
       g.rotation.y = r === 0 ? 0 : Math.atan2(base.x - x, base.z - z);   // face au centre du lieu (un poste regarde vers le sud)
       persos.add(g); acteurs.push({ nom: p.Name, acteur }); assis.push({ lieu: l, m: g, repos: g.rotation.y });

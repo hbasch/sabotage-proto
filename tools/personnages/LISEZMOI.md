@@ -11,4 +11,12 @@ Pour régénérer :
 2. Mettre dans `tex/` les textures `*_color.tga` réduites en 512 px (JPG, PNG pour `opacity`). Le soldat utilise des textures teintées `*_feldgrau.jpg`.
 3. Lancer `npx vite tools/personnages`, ouvrir `convertir.html` : quand la page a fini, `window.sortie` contient les fichiers en base64.
 
-Choix d'époque : Rocketbox habille ses personnages en vêtements actuels. On a pris les plus neutres (chemises, costumes, robes) ; le soldat est un policier repeint en gris-vert. À remplacer dans Unreal par les vrais personnages.
+Vêtements d'époque : `textures.py` retisse le corps de chaque modèle (nouvelle étoffe et couleur, plis d'origine gardés) à
+partir des TGA 2048 du dépôt : `python3 -I tools/personnages/textures.py <dépôt Rocketbox>`, puis `convertir.html`.
+Exemples : jean de la gardienne devenu jupe de lainage et gilet gris-bleu, blouse à fleurettes de la voisine, bleu de
+travail d'Eduardo, policier en drap feldgrau sans inscriptions.
+
+Coiffures, tablier et accessoires sont modelés dans `src/world/costumes.ts` (colonnes Chapeau, Tablier, Accessoires de
+personnages.csv ; `etoile@1942` : seulement ce jour-là). Planche de contrôle : `/outils/personnages.html` (`?zoom=buste`).
+Limites : les chaussures restent celles des modèles (bottes de la voisine et de la cliente) ; le soldat garde la coupe
+d'une tenue de police. À remplacer dans Unreal par les vrais personnages.

@@ -6,10 +6,10 @@ import * as THREE from 'three';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 
-const MODELES = {   // nom du modèle : [chemin du FBX, suffixe de texture particulier]
-  Business_Male_06: ['Professions', ''], Male_Adult_02: ['Adults', ''], Female_Adult_07: ['Adults', ''], Business_Female_03: ['Professions', ''],
-  Business_Male_03: ['Professions', ''], Business_Male_04: ['Professions', ''], Male_Adult_07: ['Adults', ''], Female_Adult_04: ['Adults', ''],
-  Police_Male_03: ['Professions', '_feldgrau'], Gardener_Male_01: ['Professions', ''], Business_Male_05: ['Professions', ''], Business_Female_02: ['Professions', ''],
+const MODELES = {   // nom du modèle : [dossier du dépôt, code des textures]
+  Business_Male_06: ['Professions', 'm025'], Male_Adult_02: ['Adults', 'm003'], Female_Adult_02: ['Adults', 'f002'], Business_Female_03: ['Professions', 'f016'],
+  Business_Male_03: ['Professions', 'm020'], Business_Male_04: ['Professions', 'm015'], Male_Adult_07: ['Adults', 'm013'], Female_Adult_11: ['Adults', 'f011'],
+  Police_Male_03: ['Professions', 'm172'], Gardener_Male_01: ['Professions', 'm106'], Business_Male_05: ['Professions', 'm016'], Female_Adult_15: ['Adults', 'f018'],
 };
 const ANIMS = { m: ['m_idle_neutral_01', 'm_sit_chair_idle_neutral_01', 'm_gestic_talk_neutral_01'], f: ['f_idle_neutral_01', 'f_sit_chair_idle_neutral_01', 'f_gestic_talk_neutral_01'] };
 const NOMS = ['debout', 'assis', 'parle'];
@@ -19,7 +19,7 @@ const fbx = new FBXLoader(mgr), tl = new THREE.TextureLoader();
 const enB64 = buf => { let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
 const sortie = {};
 
-for (const [nom, [dossier, suffixe]] of Object.entries(MODELES)) {
+for (const [nom, [dossier]] of Object.entries(MODELES)) {
   const o = await fbx.loadAsync(`./source/Assets/Avatars/${dossier}/${nom}/Export/${nom}.fbx`);
   o.animations = [];
   const promesses = [];
@@ -29,7 +29,7 @@ for (const [nom, [dossier, suffixe]] of Object.entries(MODELES)) {
       const [code, partie0] = m.name.split('_'); const partie = partie0 === 'equpiment' ? 'equipment' : partie0;
       const opacite = partie === 'opacity';
       // Corps : textures recolorées d'époque (_epoque), ou repeintes pour le soldat (_feldgrau, aussi l'équipement).
-      const suf = opacite || partie === 'head' ? '' : suffixe ? (partie === 'body' || partie === 'equipment' ? suffixe : '') : partie === 'body' ? '_epoque' : '';
+      const suf = partie === 'body' ? '_epoque' : '';   // corps : vêtements retissés par textures.py
       const fichier = `./tex/${code}_${partie}_color${suf}.${opacite ? 'png' : 'jpg'}`;
       const n = new THREE.MeshStandardMaterial({ name: m.name, roughness: 0.85, metalness: 0, transparent: false, alphaTest: opacite ? 0.5 : 0, side: opacite ? THREE.DoubleSide : THREE.FrontSide });
       promesses.push(tl.loadAsync(fichier).then(t => { t.colorSpace = THREE.SRGBColorSpace; n.map = t; }).catch(() => { n.color.set(0x777777); }));
