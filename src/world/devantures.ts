@@ -56,7 +56,17 @@ type Couche = 'peint' | 'pierre' | 'vitre' | 'bois' | 'laiton' | 'rideau' | 'tro
 
 export class Devantures {
   private parts: Record<string, THREE.BufferGeometry[]> = {};
-  private enseignes: THREE.Mesh[] = [];
+  private enseignes: { m: THREE.Mesh; an?: string }[] = [];
+  /** Enseigne : image peinte (devantures.csv, colonne Image : 1939 | 1941-42) sinon lettrage dessiné. */
+  private poserEnseigne(def: Devanture, geo: THREE.PlaneGeometry, mat4: THREE.Matrix4) {
+    const imgs = (def.Image ?? '').split('|').filter(Boolean);
+    const charge = (f: string) => { const t = new THREE.TextureLoader().load(`${RACINE}textures/enseignes/${f}.jpg`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+    const plan = (tex: THREE.Texture) => { const pl = new THREE.Mesh(geo, new THREE.MeshStandardNodeMaterial({ map: tex, roughness: 0.6 })); pl.applyMatrix4(mat4); return pl; };
+    if (!imgs.length) { this.enseignes.push({ m: plan(texteEnseigne([def.Enseigne], 'enseigne', 1024, 128, def.Couleur || '#2a3a30')) }); return; }
+    if (imgs.length === 1) { this.enseignes.push({ m: plan(charge(imgs[0])) }); return; }
+    this.enseignes.push({ m: plan(charge(imgs[0])), an: '1939' });
+    const t41 = charge(imgs[1]); for (const an of ['1941', '1942']) this.enseignes.push({ m: plan(t41), an });
+  }
   readonly murs: Mur[] = [];
   private couleur = new THREE.Color();
 
@@ -103,9 +113,7 @@ export class Devantures {
     // Rideau de fer baissé les années où la boutique est fermée
     for (const an of ANNEES) if (def.Fermee.split('|').includes(an)) this.boite('rideau_' + an, m, lv + 0.06, 2.2, 0.03, 0, 1.6, 0.13);
     // Enseigne peinte
-    const tex = texteEnseigne([def.Enseigne], 'enseigne', 1024, 128, def.Couleur || '#2a3a30');
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(W, 0.44), new THREE.MeshStandardNodeMaterial({ map: tex, roughness: 0.55 }));
-    pl.applyMatrix4(m.clone().multiply(new THREE.Matrix4().makeTranslation(0, 3.02, D + 0.081))); this.enseignes.push(pl);
+    this.poserEnseigne(def, new THREE.PlaneGeometry(W, 0.44), m.clone().multiply(new THREE.Matrix4().makeTranslation(0, 3.02, D + 0.081)));
     this.bloquer(x, z, ry, W + 0.2, D + 0.1);
   }
 
@@ -113,9 +121,7 @@ export class Devantures {
    *  y et avance : hauteur et saillie du panneau d'enseigne du modèle. */
   enseigneSeule(x: number, z: number, ry: number, def: Devanture, W: number, y: number, avance: number, l: number) {
     if (def.Enseigne) {
-      const tex = texteEnseigne([def.Enseigne], 'enseigne', 1024, 128, def.Couleur || '#2a3a30');
-      const pl = new THREE.Mesh(new THREE.PlaneGeometry(l, l / 8), new THREE.MeshStandardNodeMaterial({ map: tex, roughness: 0.55 }));
-      pl.applyMatrix4(this.repere(x, z, ry).multiply(new THREE.Matrix4().makeTranslation(0, y, avance))); this.enseignes.push(pl);
+      this.poserEnseigne(def, new THREE.PlaneGeometry(l, l / 8), this.repere(x, z, ry).multiply(new THREE.Matrix4().makeTranslation(0, y, avance)));
     }
     this.bloquer(x, z, ry, W + 0.2, 0.3);
   }
@@ -176,7 +182,7 @@ export class Devantures {
       const mesh = new THREE.Mesh(mergeGeometries(geos, false)!, mat); mesh.castShadow = couche !== 'trottoir' && couche !== 'bordure'; mesh.receiveShadow = true;
       groupe.add(mesh); if (an) parAnnee[an].push(mesh);
     }
-    for (const e of this.enseignes) groupe.add(e);
+    for (const e of this.enseignes) { groupe.add(e.m); if (e.an) parAnnee[e.an].push(e.m); }
     return { groupe, parAnnee };
   }
 }
