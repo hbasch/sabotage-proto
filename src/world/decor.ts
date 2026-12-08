@@ -22,6 +22,8 @@ interface Piece { k: string; m: number[] }
 const DENSITE: Record<string, number> = { 1939: 0.2, 1941: 0.45, 1942: 0.5 };
 /** Pas d'affiches de rue près de ces lieux (rayon en m) : cour privée, escalier, planque, colonne Morris. */
 const SANS_AFFICHES: Record<string, number> = { cour: 8, escalier: 5, anfractuosite: 3, affiches: 2 };
+/** Pas de boutiques du relevé dans la cour (rayon en m) : c'est une cour d'immeuble, ses panneaux du relevé y donnaient des enseignes enfouies ou à l'envers. */
+const SANS_BOUTIQUES: Record<string, number> = { cour: 10.5, escalier: 6 };
 
 export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: number, z: number) => boolean, afficheur: Afficheur, mursRue: Mur[]) {
   const mats = creerMateriauxObjets();
@@ -137,8 +139,9 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
   const boutiques = d.devantures.filter(v => v.Genre === 'boutique' && !posees.has(v.Name)), portes = d.devantures.filter(v => v.Genre === 'porte' && !posees.has(v.Name));
   let nb = 0, np = 0;
   // D'abord les devantures du relevé Unreal : de vraies boutiques à leur place, une enseigne par devanture.
+  const horsBoutiques = d.lieux.filter(l => SANS_BOUTIQUES[l.Name]).map(l => ({ x: l.Y / 100, z: -l.X / 100, r: SANS_BOUTIQUES[l.Name] }));
   for (const g of grouperDevantures(pieces)) {
-    if (couvert(d, g.c.x, g.c.z)) continue;
+    if (couvert(d, g.c.x, g.c.z) || horsBoutiques.some(l => Math.hypot(l.x - g.c.x, l.z - g.c.z) < l.r)) continue;
     let n = g.n.clone(); if (!dehors(g.c.x + n.x * 1.2, g.c.z + n.z * 1.2)) n.negate();
     const base = g.c.clone().addScaledVector(n, -g.mince / 2);
     dev.boutique(base.x, base.z, Math.atan2(n.x, n.z), boutiques[nb++ % boutiques.length], Math.max(2.2, Math.min(g.w, 6)));

@@ -166,7 +166,26 @@ export const OBJETS: Record<string, () => Partie[]> = {
   bocal: () => [{ mat: 'verre_clair', geo: tour([[0, 0], [0.08, 0], [0.08, 0.22], [0.05, 0.25], [0.05, 0.28], [0, 0.28]], 10) }, { mat: 'bonbons', geo: cyl(0.07, 0.07, 0.15, 0, 0.01, 0, 10) }],
   boite_conserve: () => [{ mat: 'fer_blanc', geo: cyl(0.045, 0.045, 0.12, 0, 0, 0, 10) }],
   pain: () => grouper([{ mat: 'osier', geo: tour([[0, 0], [0.25, 0], [0.32, 0.25], [0.3, 0.26], [0.22, 0.02], [0, 0.02]], 14) }, ...[0, 1, 2, 3].map(i => ({ mat: 'croute', geo: place(new THREE.CapsuleGeometry(0.03, 0.6, 3, 6), -0.08 + i * 0.05, 0.4, 0, 0.2 - i * 0.1, 0, 0.15) }))]),
-  linge: () => grouper([{ mat: 'fonte', geo: tige(v3(-2.5, 0, 0), v3(2.5, 0, 0), 0.004, 3) }, ...[-1.8, -0.9, 0.2, 1.3].map((x, i) => ({ mat: i % 2 ? 'drap' : 'drap_blanc', geo: boite(0.55 + (i % 3) * 0.1, 0.7 - (i % 2) * 0.25, 0.01, x, -0.35 + (i % 2) * 0.12, 0) }))]),
+  // Corde à linge tendue d'un mur à l'autre (8,7 m), qui fléchit au milieu ; draps, chemises et torchons pliés sur la corde,
+  // avec des plis qui ondulent et des pinces de bois. Crochets de fonte scellés aux deux bouts.
+  linge: () => {
+    const L = 4.35, fleche = 0.32, corde = (x: number) => -fleche * (1 - (x / L) ** 2);
+    const p: Partie[] = [{ mat: 'fonte', geo: tube(Array.from({ length: 13 }, (_, k) => { const x = -L + k * 2 * L / 12; return v3(x, corde(x), 0); }), 0.005, 36) }];
+    for (const c of [-1, 1]) p.push({ mat: 'fonte', geo: tige(v3(c * L, 0, 0), v3(c * (L - 0.12), 0, 0), 0.012) });
+    const pieces: [number, number, number, string][] = [[-3.3, 1.1, 1.3, 'drap_blanc'], [-2.0, 0.55, 0.75, 'drap'], [-1.2, 0.45, 0.45, 'drap_blanc'], [-0.2, 1.2, 1.5, 'drap_blanc'], [0.95, 0.6, 0.7, 'drap'], [1.85, 0.42, 0.4, 'drap_blanc'], [2.9, 1.0, 1.2, 'drap']];
+    pieces.forEach(([x, w, h, mat], n) => {
+      const g = new THREE.PlaneGeometry(w, h, 8, 10); const pos = g.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const u = pos.getX(i), t = 0.5 - pos.getY(i) / h;            // t : 0 en haut, 1 en bas
+        const xx = x + u, y = corde(xx) - t * h * 0.98;
+        const pli = Math.sin(u / w * Math.PI * (3 + n % 3) + n) * 0.035 * (0.3 + t), vent = Math.sin(t * 2.2 + n) * 0.06 * t;
+        pos.setXYZ(i, xx, y, pli + vent);
+      }
+      g.computeVertexNormals(); p.push({ mat, geo: g });
+      for (const c of [-0.4, 0.4]) { const px = x + c * w; p.push({ mat: 'bois_clair', geo: boite(0.018, 0.07, 0.022, px, corde(px) - 0.015, 0) }); }
+    });
+    return grouper(p);
+  },
   parasol_store: () => [],
   table_bois: () => grouper([
     { mat: 'bois', geo: boite(0.8, 0.03, 0.5, 0, 0.725, 0) },
