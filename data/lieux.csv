@@ -1,7 +1,7 @@
 Name,Type,Libelle,X,Y,Z,Etat1939,Etat1941,Etat1942
 chambre,lieu,Chambre de bonne,-2800,2400,863,Lucarne ouverte,Lucarne calfeutrée,Lucarne calfeutrée
 chambre_porte,lieu,Porte de la chambre,-2820,2930,863,,,
-escalier,lieu,Porte de l’immeuble,-2260,2900,0,,,
+escalier,lieu,Porte de l’immeuble,-2199,2786,0,,,
 cour,lieu,La cour,-1750,2550,0,,,
 anfractuosite,lieu,Le mur de la cour,-1240,2250,0,Mur intact,Pierre descellée,Pierre descellée
 place,lieu,La place,300,2600,0,"Animée, petits métiers",Contrôles renforcés,Patrouille

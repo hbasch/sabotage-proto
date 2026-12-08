@@ -252,5 +252,5 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
   renderer.setAnimationLoop(image);
   // Exposé pour les tests dans le navigateur. boucle(false) arrête la boucle d'images : le test appelle alors image() lui-même.
   const diag = (a: THREE.Vector3, b: THREE.Vector3) => { const mm = quartier.murs(jeu.etape?.Jour ?? '1939', ouverts); return { n: mm.length, masque: masque(mm, a, b), bloquants: mm.map((m, k) => masque([m], a, b) ? [k, m.y0, m.y1, m.g ?? '', JSON.stringify(m.p).slice(0, 90)] : null).filter(Boolean) }; };
-  return { pieds, controles, diag, scene, acteurs: () => acteurs, temoins: () => temoins, affiches: () => quartier.affiches, image, boucle: (active: boolean) => renderer.setAnimationLoop(active ? image : null) };
+  return { pieds, controles, diag, scene, renderer, camera, acteurs: () => acteurs, temoins: () => temoins, affiches: () => quartier.affiches, image, boucle: (active: boolean) => renderer.setAnimationLoop(active ? image : null) };
 }

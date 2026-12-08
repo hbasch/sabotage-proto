@@ -4,7 +4,7 @@ import { float, mix, mx_fractal_noise_float, normalize, positionLocal, smoothste
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import brut from './quartier.json';
 import { dansPolygone, type Mur } from './collision';
-import { construireDecor } from './decor';
+import { construireDecor, posDecor } from './decor';
 import { PROPS, declarerProps, defensePassive, piecesModele } from './modeles';
 import { Afficheur, type Affiche } from './affiches';
 import { estDevantureDuReleve } from './devantures';
@@ -230,6 +230,12 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   groupe.add(soleil, soleil.target);
   const bougnat = d.lieux.find(l => l.Name === 'bougnat_table3');
   if (bougnat) { const p = posLieu(bougnat); for (const dz of [-3.5, 3.5]) { const l = new THREE.PointLight(0xffd9a0, 14, 14, 1.6); l.position.set(p.x, 2.7, p.z + dz * 0); l.position.x += dz; groupe.add(l); } }
+  // Doublage de la chambre (decor.csv, Objet « doublage ») : cloisons tapissées devant le dos de la façade du relevé,
+  // avec l'embrasure des fenêtres. Largeur × Hauteur en m, posées depuis le bas.
+  for (const l of d.decor) if (l.Objet === 'doublage') {
+    const p = posDecor(l); const b = new THREE.Mesh(new THREE.BoxGeometry(l.Largeur, l.Hauteur, 0.05), mats.parGenre.chambre);
+    b.position.set(p.x, p.y + l.Hauteur / 2, p.z); b.rotation.y = p.ry; b.receiveShadow = true; groupe.add(b);
+  }
   const chambre = d.lieux.find(l => l.Name === 'chambre');
   if (chambre) { const p = posLieu(chambre); const l = new THREE.PointLight(0xffe2b8, 9, 10, 1.6); l.position.set(p.x, p.y + 2, p.z); groupe.add(l); }
 
