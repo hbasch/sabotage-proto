@@ -1,14 +1,21 @@
-# WEB - export GLB des devantures et objets d'epoque de SF5GASP pour le proto navigateur (Saved/ExportWeb).
+# WEB - export GLB des devantures, immeubles et objets d'epoque de SF5GASP pour le proto navigateur (Saved/ExportWeb).
+# Reprend ou il s'est arrete (GLB et textures deja exportes sautes) : on peut le relancer apres un arret.
 # Ne modifie aucun asset. A lancer dans l'editeur SF5GASP : Output Log > Python :
 #   exec(open(r"C:\Users\hadri\Documents\SF5GASP - Copie\Saved\Claude\export_devantures.py", encoding="utf-8").read())
 import unreal, os
 SORTIE = os.path.join(unreal.Paths.project_saved_dir(), 'ExportWeb', 'glb')
-DOSSIERS = ['/Game/NewBuildings', '/Game/HeroAssets/GazHatch', '/Game/Sabotage/Montmartre/Kit/Meshes', '/Game/Buildings_Import']
+DOSSIERS = [
+    '/Game/NewBuildings', '/Game/Buildings_Import',                      # devantures (huilerie, cordonnerie) et immeubles d'Eloi
+    '/Game/Sabotage/Montmartre/Kit/Meshes', '/Game/Sabotage/Montmartre/Facades', '/Game/Sabotage/Montmartre/Trottoirs',
+    '/Game/HeroAssets', '/Game/GLB', '/Game/Room_Assets', '/Game/1940Office', '/Game/StreetAssets',
+    '/Game/Megascans/3D_Assets',
+]
+EXCLURE = ('Nordic_', 'pistol', 'Gun')
 reg = unreal.AssetRegistryHelpers.get_asset_registry()
 SELECTION = []
 for d in DOSSIERS:
     for a in reg.get_assets_by_path(d, recursive=True):
-        if str(a.asset_class_path.asset_name) == 'StaticMesh':
+        if str(a.asset_class_path.asset_name) == 'StaticMesh' and not any(x in str(a.package_name) for x in EXCLURE):
             SELECTION.append(str(a.package_name))
 print(len(SELECTION), 'StaticMesh a exporter')
 
