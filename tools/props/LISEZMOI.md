@@ -62,3 +62,11 @@ Les enseignes du pack Paris (« Café Nuage », « Glacier traditionnel »…) s
   PC) sort les images en JPEG 1024 dédoublonnés et ne garde que la géométrie ; `integrer_alleges.py` les ajoute au jeu.
 - `preparer.py` complète `materiaux.json` au lieu de l'écraser.
 
+
+## Café (8 décembre 2026, soir)
+
+Exporté de Sabotage_V2 (pack Paris, dossier Restaurant) : modules de comptoir bois et marbre, barre de pied en laiton,
+lambris, applique, banquettes en rotin, bordures et dalles de trottoir. Le comptoir du Bougnat est fait de modules
+`comptoir_module` (81 cm) côte à côte ; sans le GLB, `cafe.ts` repasse au comptoir dessiné.
+Mobilier propre à SF5GASP (niveau du café, OldWest : tables en bois, lits, poêle) : `unreal/export_cafe_sf5.py`, à lancer
+dans l'éditeur SF5GASP, relève aussi les positions de chaque objet du niveau ouvert (`placements_niveau.json`).

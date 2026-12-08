@@ -5,6 +5,7 @@ import * as THREE from 'three/webgpu';
 import { abs, normalWorld, positionWorld, select, texture, vec2 } from 'three/tsl';
 import type { Donnees } from '../game/donnees';
 import type { Poseur } from './props';
+import { PROPS } from './modeles';
 import type { Mur } from './collision';
 
 const X0 = -23, X1 = -7, Z0 = 8.5, Z1 = 17, H = 3.2;
@@ -38,10 +39,18 @@ export function construireCafe(d: Donnees, mats: Record<string, THREE.Material>,
   // Comptoir : le long du mur nord, côté clients au sud. Le lieu « bougnat_comptoir » est devant.
   const c = lieu('bougnat_comptoir') ?? { x: -14.5, z: 10.7 };
   const cx0 = c.x - 3.5, cx1 = c.x + 3.4, cz = c.z - 0.95;    // face avant à c.z - 0.65
-  boite(cx1 - cx0, 1.02, 0.6, (cx0 + cx1) / 2, 0.51, cz, 'bois_fonce');
-  for (let x = cx0 + 0.35; x < cx1 - 0.2; x += 0.7) boite(0.5, 0.6, 0.02, x, 0.55, cz + 0.31, 'bois');
-  boite(cx1 - cx0 + 0.12, 0.05, 0.74, (cx0 + cx1) / 2, 1.045, cz + 0.04, 'zinc');
-  const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, cx1 - cx0, 8), mats.laiton); rail.rotation.z = Math.PI / 2; rail.position.set((cx0 + cx1) / 2, 0.16, cz + 0.42); g.add(rail);
+  // Comptoir en vrai modèle (pack Paris d'Unreal, props.csv « comptoir_module ») : modules de 81 cm bout à bout,
+  // dessus de marbre à 98 cm, barre de laiton au pied. Repli : le comptoir dessiné.
+  if (PROPS.has('comptoir_module')) {
+    const n = Math.round((cx1 - cx0) / 0.81), x0 = (cx0 + cx1) / 2 - (n - 1) * 0.81 / 2;
+    for (let i = 0; i < n; i++) poseur.ajouter('comptoir_module', x0 + i * 0.81, 0, cz, 0);
+    for (let x = cx0 + 1.75; x < cx1; x += 3.5) poseur.ajouter('barre_comptoir', x, 0, cz + 0.42, 0);
+  } else {
+    boite(cx1 - cx0, 1.02, 0.6, (cx0 + cx1) / 2, 0.51, cz, 'bois_fonce');
+    for (let x = cx0 + 0.35; x < cx1 - 0.2; x += 0.7) boite(0.5, 0.6, 0.02, x, 0.55, cz + 0.31, 'bois');
+    boite(cx1 - cx0 + 0.12, 0.05, 0.74, (cx0 + cx1) / 2, 1.045, cz + 0.04, 'zinc');
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, cx1 - cx0, 8), mats.laiton); rail.rotation.z = Math.PI / 2; rail.position.set((cx0 + cx1) / 2, 0.16, cz + 0.42); g.add(rail);
+  }
   murs.push({ p: [[cx0, cz - 0.32], [cx1, cz - 0.32], [cx1, cz + 0.35], [cx0, cz + 0.35]], y0: 0, y1: 1.1 });
   // Sur le comptoir
   poseur.ajouter('percolateur', cx1 - 0.6, 1.07, cz, 0);

@@ -77,3 +77,8 @@ persiennes_ouvertes,SM_MTM_Persiennes_F_Ouvertes,1,90,0,1,,Kit Montmartre (SF5GA
 persiennes_fermees,SM_MTM_Persiennes_F_Fermees,1,90,0,1,,Kit Montmartre (SF5GASP)
 persiennes_entrouvertes,SM_MTM_Persiennes_F_Entrouvertes,1,90,0,1,,Kit Montmartre (SF5GASP)
 soupirail,SM_MTM_Soupirail,1,90,0,1,,Kit Montmartre (SF5GASP)
+comptoir_module,sm_Counter_01_05,1,-90,0,1,,Module de comptoir bois et marbre (pack Paris, Restaurant)
+comptoir_bout,sm_Counter_01_12,1,90,0,1,,Joue de comptoir (pack Paris)
+barre_comptoir,sm_CounterRailing_01_01,1,90,0,1,,Barre de pied en laiton (pack Paris)
+lambris_panneau,sm_Beadboard_01_01,1,90,0,1,,Lambris à lames (pack Paris)
+applique,sm_LampSconce_01_01,1,90,0,1,,Applique murale en opaline (pack Paris)
