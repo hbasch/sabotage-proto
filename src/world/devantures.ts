@@ -152,7 +152,7 @@ export class Devantures {
     this.boite('bordure', m, L, 0.09, 0.2, 0, 0.045, largeur + 0.1);
   }
 
-  private bloquer(x: number, z: number, ry: number, w: number, d: number) {
+  bloquer(x: number, z: number, ry: number, w: number, d: number) {
     const c = Math.cos(ry), s = Math.sin(ry); const pt = (u: number, v: number): [number, number] => [x + u * c + v * s, z - u * s + v * c];
     this.murs.push({ p: [pt(-w / 2, 0), pt(w / 2, 0), pt(w / 2, d), pt(-w / 2, d)], y0: 0, y1: 3.3 });
   }

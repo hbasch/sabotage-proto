@@ -657,6 +657,16 @@
   "interior_plaster": {
    "rugosite": 0.9,
    "metal": 0.0
+  },
+  "MI_MTM_porte_peinte_brun": {
+   "couleur": "#3b2a1f",
+   "rugosite": 0.6,
+   "metal": 0.0
+  },
+  "MI_MTM_porte_peinte_vert": {
+   "couleur": "#27362c",
+   "rugosite": 0.55,
+   "metal": 0.0
   }
  },
  "modeles": {
@@ -1195,6 +1205,78 @@
   "SM_Door_01": {
    "chemin": "allégé (SF5GASP)",
    "taille_m": []
+  },
+  "SM_MTM_Barreaux_FR": {
+   "chemin": "/Game/Sabotage/Montmartre/Kit/Meshes/SM_MTM_Barreaux_FR",
+   "taille_m": [
+    1.04,
+    0.03,
+    1.64
+   ]
+  },
+  "SM_MTM_Fenetre_F": {
+   "chemin": "/Game/Sabotage/Montmartre/Kit/Meshes/SM_MTM_Fenetre_F",
+   "taille_m": [
+    1.1,
+    0.09,
+    1.6
+   ]
+  },
+  "SM_MTM_Fenetre_FR": {
+   "chemin": "/Game/Sabotage/Montmartre/Kit/Meshes/SM_MTM_Fenetre_FR",
+   "taille_m": [
+    1.0,
+    0.09,
+    1.6
+   ]
+  },
+  "SM_MTM_Persiennes_F_Entrouvertes": {
+   "chemin": "/Game/Sabotage/Montmartre/Kit/Meshes/SM_MTM_Persiennes_F_Entrouvertes",
+   "taille_m": [
+    1.46,
+    0.54,
+    1.6
+   ]
+  },
+  "SM_MTM_Persiennes_F_Fermees": {
+   "chemin": "/Game/Sabotage/Montmartre/Kit/Meshes/SM_MTM_Persiennes_F_Fermees",
+   "taille_m": [
+    1.12,
+    0.06,
+    1.6
+   ]
+  },
+  "SM_MTM_Persiennes_F_Ouvertes": {
+   "chemin": "/Game/Sabotage/Montmartre/Kit/Meshes/SM_MTM_Persiennes_F_Ouvertes",
+   "taille_m": [
+    2.25,
+    0.06,
+    1.6
+   ]
+  },
+  "SM_MTM_Soupirail": {
+   "chemin": "/Game/Sabotage/Montmartre/Kit/Meshes/SM_MTM_Soupirail",
+   "taille_m": [
+    1.3,
+    1.02,
+    1.05
+   ]
+  },
+  "SM_MTM_Porte_Cochere_Peinte": {
+   "chemin": "/Game/Sabotage/Montmartre/Kit/Meshes/SM_MTM_Porte_Cochere",
+   "taille_m": [
+    2.84,
+    0.58,
+    3.05
+   ]
+  },
+  "SM_MTM_Porte_Immeuble_Peinte": {
+   "chemin": "/Game/Sabotage/Montmartre/Kit/Meshes/SM_MTM_Porte_Immeuble",
+   "taille_m": [
+    1.42,
+    0.61,
+    2.87
+   ]
   }
  }
 }

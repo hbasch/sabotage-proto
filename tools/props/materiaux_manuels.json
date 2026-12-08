@@ -1,8 +1,43 @@
 {
-  "_note": "Matériaux sans paramètres de texture dans Unreal (textures dans le graphe) : textures données à la main. Clés : base, normale, rugosite, metal, ao (noms dans tex_web).",
-  "cordonnerie_mat": {"base": "cordonnerie_BaseColor", "normale": "cordonnerie_Normal", "rugosite": "cordonnerie_Roughness", "metal": "cordonnerie_Metallic"},
-  "epicerie_mat": {"base": "Epicerie_vitrine", "normale": "cordonnerie_Normal", "rugosite": "cordonnerie_Roughness", "metal": "cordonnerie_Metallic"},
-  "lantern_b_mat": {"base": "lantern_b_Base_color", "normale": "lantern_b_Normal_OpenGL", "rugosite": "lantern_b_Roughness", "metal": "lantern_b_Metallic", "ao": "lantern_b_Mixed_AO"},
-  "house_number_12": {"base": "house_number_12_Base_color", "normale": "house_number_12_Normal_OpenGL", "rugosite": "house_number_12_Roughness", "metal": "house_number_12_Metallic"},
-  "door_handle_G_silver": {"base": "door_handle_G_silver_Base_color", "normale": "door_handle_G_silver_Normal", "rugosite": "door_handle_G_silver_Roughness", "metal": "door_handle_G_silver_Metallic", "ao": "door_handle_G_silver_Mixed_AO"}
+ "_note": "Matériaux sans paramètres de texture dans Unreal (textures dans le graphe) : textures données à la main. Clés : base, normale, rugosite, metal, ao (noms dans tex_web).",
+ "cordonnerie_mat": {
+  "base": "cordonnerie_BaseColor",
+  "normale": "cordonnerie_Normal",
+  "rugosite": "cordonnerie_Roughness",
+  "metal": "cordonnerie_Metallic"
+ },
+ "epicerie_mat": {
+  "base": "Epicerie_vitrine",
+  "normale": "cordonnerie_Normal",
+  "rugosite": "cordonnerie_Roughness",
+  "metal": "cordonnerie_Metallic"
+ },
+ "lantern_b_mat": {
+  "base": "lantern_b_Base_color",
+  "normale": "lantern_b_Normal_OpenGL",
+  "rugosite": "lantern_b_Roughness",
+  "metal": "lantern_b_Metallic",
+  "ao": "lantern_b_Mixed_AO"
+ },
+ "house_number_12": {
+  "base": "house_number_12_Base_color",
+  "normale": "house_number_12_Normal_OpenGL",
+  "rugosite": "house_number_12_Roughness",
+  "metal": "house_number_12_Metallic"
+ },
+ "door_handle_G_silver": {
+  "base": "door_handle_G_silver_Base_color",
+  "normale": "door_handle_G_silver_Normal",
+  "rugosite": "door_handle_G_silver_Roughness",
+  "metal": "door_handle_G_silver_Metallic",
+  "ao": "door_handle_G_silver_Mixed_AO"
+ },
+ "MI_MTM_porte_peinte_vert": {
+  "couleur": "#27362c",
+  "rugosite": 0.55
+ },
+ "MI_MTM_porte_peinte_brun": {
+  "couleur": "#3b2a1f",
+  "rugosite": 0.6
+ }
 }

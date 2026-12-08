@@ -100,6 +100,23 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
     // Les devantures sans intérieur (cordonnerie, épicerie, huilerie) : fond sombre derrière les vitrines, contre le mur.
     if (!kit) { const f = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.3, 3.6), fondBoutique); f.position.set(x - Math.sin(ry) * 0.45, 1.9, z - Math.cos(ry) * 0.45); f.rotation.y = ry; groupe.add(f); }
   };
+  // Rez-de-chaussée aveugles habillés avec le kit Montmartre (SF5GASP) : modules d'une travée de 3 m, façade sur le plan du mur.
+  // Décalages devant le mur (m) : le mur du relevé est plein, une menuiserie en retrait y disparaîtrait.
+  const poseKit = (nom: string, x: number, z: number, ry: number, v: number, ans = ANNEES) => { const sx = x + Math.sin(ry) * v, sz = z + Math.cos(ry) * v; for (const an of ans) poseurs[an].ajouter(nom, sx, 0, sz, ry); };
+  const poserPorte = (x: number, z: number, ry: number, def: Devanture) => {
+    if (!PROPS.has('porte_immeuble_mtm')) { dev.porte(x, z, ry, def); return; }
+    poseKit(hasard(graine++) < 0.25 && PROPS.has('porte_cochere_mtm') ? 'porte_cochere_mtm' : 'porte_immeuble_mtm', x, z, ry, 0.02);
+    dev.bloquer(x, z, ry, 1.9, 0.35);
+  };
+  const poserFenetre = (x: number, z: number, ry: number) => {
+    if (hasard(graine++) < 0.45) { poseKit('fenetre_rdc', x, z, ry, 0.06); poseKit('barreaux_rdc', x, z, ry, 0.11); }
+    else {
+      poseKit('fenetre_etage', x, z, ry, 0.06);
+      // Persiennes : ouvertes en 1939 ; en 1941-42, souvent fermées ou entrouvertes (couvre-feu, défense passive)
+      for (const an of ANNEES) { const r = hasard(graine++); poseKit(an === '1939' || r < 0.35 ? 'persiennes_ouvertes' : r < 0.7 ? 'persiennes_fermees' : 'persiennes_entrouvertes', x, z, ry, an === '1939' || r < 0.35 ? 0.06 : 0.1, [an]); }
+    }
+    if (hasard(graine++) < 0.5 && PROPS.has('soupirail')) poseKit('soupirail', x, z, ry, -0.49);
+  };
   // Garniture d'une boutique (devantures.csv) : store banne (colonne Store : deux couleurs, ou « lambrequin »), étal sur le trottoir
   // (colonne Etalage). En 1939, store tiré et étal plein ; en 1941-42, moins de stores tirés et des étals maigres ou vides ;
   // rien les années où la boutique est fermée (rideau baissé).
@@ -209,7 +226,8 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
         const h = hasard(graine++);
         if (!auCafe(x, z) && !presDe(x, z, 3) && u > 1.6 && u < L - 1.6) {
           if (h < 0.3 && boutiques.length) { const def = boutiques[nb++ % boutiques.length]; poserBoutique(def, x, z, ry, 2.9); garnir(def, x + nx * 0.16, z + nz * 0.16, ry, 2.9); precedente = null; continue; }
-          if (h < 0.48 && portes.length) { dev.porte(x, z, ry, portes[np++ % portes.length]); precedente = null; continue; }
+          if (h < 0.48 && portes.length) { poserPorte(x, z, ry, portes[np++ % portes.length]); precedente = null; continue; }
+          if (h < 0.62 && PROPS.has('fenetre_rdc')) { poserFenetre(x, z, ry); precedente = null; continue; }
         }
         const v: Variantes = {}; let une = false;
         for (const an of ANNEES_AFF) {
