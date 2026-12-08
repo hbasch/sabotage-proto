@@ -1,0 +1,82 @@
+# WEB - export GLB des devantures et objets d'epoque de SF5GASP pour le proto navigateur (Saved/ExportWeb).
+# Ne modifie aucun asset. A lancer dans l'editeur SF5GASP : Output Log > Python :
+#   exec(open(r"C:\Users\hadri\Documents\SF5GASP - Copie\Saved\Claude\export_devantures.py", encoding="utf-8").read())
+import unreal, os
+SORTIE = os.path.join(unreal.Paths.project_saved_dir(), 'ExportWeb', 'glb')
+DOSSIERS = ['/Game/NewBuildings', '/Game/HeroAssets/GazHatch', '/Game/Sabotage/Montmartre/Kit/Meshes', '/Game/Buildings_Import']
+reg = unreal.AssetRegistryHelpers.get_asset_registry()
+SELECTION = []
+for d in DOSSIERS:
+    for a in reg.get_assets_by_path(d, recursive=True):
+        if str(a.asset_class_path.asset_name) == 'StaticMesh':
+            SELECTION.append(str(a.package_name))
+print(len(SELECTION), 'StaticMesh a exporter')
+
+import json
+
+def options():
+    o = unreal.GLTFExportOptions()
+    o.set_editor_property('bake_material_inputs', unreal.GLTFMaterialBakeMode.DISABLED)
+    o.set_editor_property('export_vertex_colors', False)
+    o.set_editor_property('include_copyright_notice', False)
+    o.set_editor_property('export_proxy_materials', False)
+    return o
+
+def parent_racine(mi):
+    while isinstance(mi, unreal.MaterialInstance):
+        mi = mi.get_editor_property('parent')
+    return mi.get_name() if mi else ''
+
+def params(mi):
+    t, v, s = {}, {}, {}
+    while isinstance(mi, unreal.MaterialInstance):
+        for p in mi.get_editor_property('texture_parameter_values'):
+            n = str(p.parameter_info.name)
+            if n not in t and p.parameter_value: t[n] = p.parameter_value.get_path_name().split('.')[0]
+        for p in mi.get_editor_property('vector_parameter_values'):
+            n = str(p.parameter_info.name); c = p.parameter_value
+            if n not in v: v[n] = [round(c.r, 4), round(c.g, 4), round(c.b, 4), round(c.a, 4)]
+        for p in mi.get_editor_property('scalar_parameter_values'):
+            n = str(p.parameter_info.name)
+            if n not in s: s[n] = round(p.parameter_value, 4)
+        mi = mi.get_editor_property('parent')
+    return t, v, s
+
+DOSSIER_TEX = os.path.join(SORTIE, '..', 'tex')
+os.makedirs(SORTIE, exist_ok=True); os.makedirs(DOSSIER_TEX, exist_ok=True)
+MANIFESTE = os.path.join(SORTIE, '..', 'manifeste.json')
+manif = json.load(open(MANIFESTE)) if os.path.exists(MANIFESTE) else {}
+textures, ok, rate = set(), 0, []
+for chemin in SELECTION:
+    m = unreal.load_asset(chemin)
+    if not m:
+        rate.append(chemin + ' (introuvable)'); continue
+    nom = chemin.split('/')[-1]
+    f = os.path.join(SORTIE, nom + '.glb')
+    if not os.path.exists(f):
+        unreal.GLTFExporter.export_to_gltf(m, f, options(), set())
+    if os.path.exists(f): ok += 1
+    else: rate.append(chemin)
+    slots = []
+    for s in m.static_materials:
+        mi = s.material_interface
+        t, v, sc = params(mi) if mi else ({}, {}, {})
+        textures.update(t.values())
+        slots.append({'slot': str(s.material_slot_name), 'mi': mi.get_name() if mi else '', 'parent': parent_racine(mi) if mi else '',
+                      'tex': {k: p.split('/')[-1] for k, p in t.items()}, 'vec': v, 'scal': sc})
+    b = m.get_bounding_box()
+    manif[nom] = {'chemin': chemin, 'slots': slots, 'min': [b.min.x, b.min.y, b.min.z], 'max': [b.max.x, b.max.y, b.max.z]}
+with open(MANIFESTE, 'w') as fm: json.dump(manif, fm, indent=1)
+nt = 0
+for p in sorted(textures):
+    dest = os.path.join(DOSSIER_TEX, p.split('/')[-1] + '.png')
+    if os.path.exists(dest): continue
+    tache = unreal.AssetExportTask()
+    tache.object = unreal.load_asset(p); tache.filename = dest
+    tache.automated = True; tache.prompt = False; tache.replace_identical = True
+    # exporter laisse vide : Unreal choisit celui qui accepte la texture (le PNG force plante sur les formats flottants)
+    tache.exporter = None
+    if unreal.Exporter.run_asset_export_task(tache): nt += 1
+    else: print('texture non exportee :', p)
+print('%d GLB, %d textures exportees' % (ok, nt))
+if rate: print('rates :', rate)
