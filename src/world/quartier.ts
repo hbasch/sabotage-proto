@@ -88,7 +88,9 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
       const rangs = Math.max(1, Math.round(Ht / 0.19)), prof = Math.max(1, Math.round(E / 0.34)), l = parG.get(p.g ?? '') ?? parG.set(p.g ?? '', []).get(p.g ?? '')!;
       for (let r = 0; r < rangs; r++) { const n = Math.max(1, Math.round(L / 0.62)) - (r % 2); for (let i = 0; i < n; i++) for (let k = 0; k < prof; k++) {
         const t = (i + 0.5) / n - 0.5, e = prof > 1 ? (k + 0.5) / prof - 0.5 : 0;
-        const g = sac.clone(); g.applyMatrix4(new THREE.Matrix4().compose(c.clone().setY(y0 + (r + 0.5) * Ht / rangs).addScaledVector(dir, t * (L - (r % 2) * 0.3)).addScaledVector(nrm, e * E), new THREE.Quaternion().setFromEuler(new THREE.Euler((h() - 0.5) * 0.12, ry + (h() - 0.5) * 0.25, (h() - 0.5) * 0.1)), new THREE.Vector3(0.33 + h() * 0.03, Ht / rangs * 0.62, Math.min(0.2, E / prof * 0.6))));
+        const pos = c.clone().setY(y0 + (r + 0.5) * Ht / rangs).addScaledVector(dir, t * (L - (r % 2) * 0.3)).addScaledVector(nrm, e * E);
+        if (pos.x > -23.8 && pos.x < -6.35 && pos.z > 7.7 && pos.z < 17.8) continue;   // le bloc du relevé mord sur le café : pas de sacs à l'intérieur
+        const g = sac.clone(); g.applyMatrix4(new THREE.Matrix4().compose(pos, new THREE.Quaternion().setFromEuler(new THREE.Euler((h() - 0.5) * 0.12, ry + (h() - 0.5) * 0.25, (h() - 0.5) * 0.1)), new THREE.Vector3(0.33 + h() * 0.03, Ht / rangs * 0.62, Math.min(0.2, E / prof * 0.6))));
         l.push(g);
       } }
     }

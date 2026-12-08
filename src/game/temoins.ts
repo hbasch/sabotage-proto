@@ -64,6 +64,6 @@ export function majTemoin(w: Temoin, dt: number, suzanne: THREE.Vector3, murs: M
   // Cône au sol
   w.cone.position.set(g.position.x, 0.04, g.position.z); w.cone.rotation.y = w.regard;
   const m = w.cone.material as THREE.MeshBasicNodeMaterial;
-  m.color.set(w.voit ? 0xff5a3c : 0xffe9a8); m.opacity += ((w.actif ? (w.voit ? 0.32 : 0.16) : 0) - m.opacity) * Math.min(1, dt * 6);
+  m.color.set(w.voit ? 0xd9482f : 0xffe9a8); m.opacity += ((w.actif ? (w.voit ? 0.22 : 0.12) : 0) - m.opacity) * Math.min(1, dt * 6);
   w.cone.visible = m.opacity > 0.01;
 }

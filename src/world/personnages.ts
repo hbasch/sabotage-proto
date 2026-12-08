@@ -78,7 +78,8 @@ function habiller(m: THREE.Object3D, tenue: { chapeau?: string; tablier?: string
   const local = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3()).applyMatrix4(inverse);
   if (tenue.chapeau && CHAPEAUX[tenue.chapeau] && tete) {
     const h = CHAPEAUX[tenue.chapeau](); const t = local(tete);
-    h.position.set(t.x, boite.max.y - 0.085, t.z + 0.005); h.traverse(o => { o.castShadow = true; });
+    const sommet = tete.getWorldPosition(new THREE.Vector3()).setY(boite.max.y).applyMatrix4(inverse);   // sommet du crâne, ramené dans le repère du parent
+    h.position.set(t.x, sommet.y - 0.085, t.z + 0.005); h.traverse(o => { o.castShadow = true; });
     m.parent!.add(h); h.updateMatrixWorld(true); tete.attach(h);
   }
   if (tenue.tablier && bassin) {

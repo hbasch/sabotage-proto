@@ -63,7 +63,7 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
   let temoins: Temoin[] = [];
   const balcon = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 0.7), new THREE.MeshStandardNodeMaterial({ color: 0x3c4042, roughness: 0.6 })); balcon.visible = false; scene.add(balcon);
   function peupler(jour: string) {
-    const cle = jour + JSON.stringify(jeu.flags); if (cle === clePersos) return; clePersos = cle;
+    const cle = jour + JSON.stringify({ ...jeu.flags, vu_maintenant: 0 });   /* vu_maintenant change à chaque image : hors de la clé */ if (cle === clePersos) return; clePersos = cle;
     persos.clear(); persosEtiquettes = []; assis = []; mursPersos = []; acteurs = [];
     for (const w of temoins) scene.remove(w.cone); temoins = []; balcon.visible = false;
     const parLieu = new Map<string, number>(); const col = colonneJour(jour);

@@ -203,6 +203,19 @@ export const OBJETS: Record<string, () => Partie[]> = {
     { mat: 'drap_blanc', geo: boite(0.02, 0.4, 0.3, 0.36, 0.56, 0) },
     { mat: 'bois', geo: boite(0.46, 0.6, 0.03, 0, 1.5, -0.2) }, { mat: 'miroir', geo: boite(0.38, 0.52, 0.005, 0, 1.5, -0.182) },
   ]),
+  // Pierre descellée du mur de la cour (face vers +z) : un moellon qui dépasse, le joint vidé tout autour, des gravats au pied.
+  pierre_descellee: () => grouper([
+    { mat: 'charbon', geo: boite(0.44, 0.3, 0.01, 0, 0, 0.012) },
+    { mat: 'moellon', geo: boite(0.36, 0.22, 0.09, 0.01, -0.005, 0.05, 0.06) },
+    ...[[-0.25, 0.1], [0.05, 0.16], [0.3, 0.05], [-0.1, 0.22]].map(([x, z], i) => ({ mat: 'moellon', geo: boite(0.05 + i * 0.012, 0.03, 0.04, x, -0.735, z, i) })),
+  ]),
+  // Porte de chambre à panneaux, dans son huisserie (face vers +z), bouton de porcelaine.
+  porte_chambre: () => grouper([
+    { mat: 'bois_fonce', geo: boite(0.96, 2.1, 0.06, 0, 1.05, 0.03) },
+    { mat: 'bois', geo: boite(0.82, 2.0, 0.04, 0, 1.0, 0.065) },
+    ...[0.5, 1.45].map(y => ({ mat: 'bois_fonce', geo: boite(0.6, y < 1 ? 0.7 : 0.9, 0.012, 0, y, 0.09) })),
+    { mat: 'email', geo: place(new THREE.SphereGeometry(0.028, 10, 8), 0.32, 1.0, 0.12) },
+  ]),
   tapis: () => [{ mat: 'tapis', geo: boite(1.5, 0.012, 0.8, 0, 0.006, 0) }],
   valise: () => grouper([{ mat: 'cuir', geo: boite(0.62, 0.2, 0.4, 0, 0.1, 0) }, { mat: 'laiton', geo: boite(0.05, 0.03, 0.01, -0.18, 0.12, 0.205) }, { mat: 'laiton', geo: boite(0.05, 0.03, 0.01, 0.18, 0.12, 0.205) }, { mat: 'cuir', geo: place(new THREE.TorusGeometry(0.06, 0.01, 6, 10, Math.PI), 0, 0.12, 0.21) }]),
   // Lucarne : pan de mur (allège et linteau), châssis à deux vantaux, rideaux. Face intérieure vers -z, largeur 1,9 m.
@@ -237,7 +250,7 @@ export function creerMateriauxObjets(): Record<string, THREE.Material> {
     jute: std(0x5a4a36, 1), charbon: std(0x141414, 0.95), cuir: std(0x3b2418, 0.6), papier: std(0xe9e2cf, 0.9),
     cuir_banquette: std(0x5a1f1a, 0.55),
     plante: std(0x3f5a2e, 0.9), fleur: std(0xa3302a, 0.8), bonbons: std(0xb8503a, 0.6), osier: std(0x9c7a46, 0.95), croute: std(0xc08a4a, 0.8),
-    couverture: std(0x5d6b78, 1), tapis: std(0x6b3a30, 1), email: std(0xf0efe8, 0.25), miroir: std(0xb9c4c9, 0.06, 1), platre: std(0xcfc6ac, 0.95),
+    couverture: std(0x5d6b78, 1), moellon: std(0x7d766a, 1), tapis: std(0x6b3a30, 1), email: std(0xf0efe8, 0.25), miroir: std(0xb9c4c9, 0.06, 1), platre: std(0xcfc6ac, 0.95),
     ciel_vitre: new THREE.MeshStandardNodeMaterial({ color: 0xdfe9f2, emissive: new THREE.Color(0xcfe0f2), emissiveIntensity: 1.3, roughness: 0.3 }), vitre_bleue: std(0x1f2c4a, 0.5),
     drap: std(0x5b5e66, 1, 0, { side: THREE.DoubleSide }), drap_blanc: std(0xe8e4d8, 1, 0, { side: THREE.DoubleSide }),
   };
