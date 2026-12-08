@@ -49,6 +49,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
       }
       continue;
     }
+    if (l.Objet === 'devanture') continue;                                 // posée plus bas, avec le rez-de-chaussée des rues
     const o = pivot(x, y, z, ry);
     if (l.Objet === 'enseigne' || l.Objet === 'plaque') {
       const tex = texteEnseigne(l.Texte.split(' / '), l.Objet, l.Objet === 'plaque' ? 512 : 1024, l.Objet === 'plaque' ? 136 : 160);
@@ -124,7 +125,16 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
   const interdit = (x: number, z: number) => interdits.some(l => Math.hypot(l.x - x, l.z - z) < l.r);
   // Rez-de-chaussée : boutiques et portes d'immeuble (data/devantures.csv), trottoirs, puis affiches sur ce qui reste.
   const dev = new Devantures();
-  const boutiques = d.devantures.filter(v => v.Genre === 'boutique'), portes = d.devantures.filter(v => v.Genre === 'porte');
+  // Devantures des lieux d'étape (decor.csv, Objet « devanture », Texte = Name dans devantures.csv) : posées à leur place, hors tirage.
+  const posees = new Set(d.decor.filter(l => l.Objet === 'devanture').map(l => l.Texte));
+  for (const l of d.decor) {
+    if (l.Objet !== 'devanture') continue;
+    const def = d.devantures.find(v => v.Name === l.Texte); if (!def) { console.warn('Devanture inconnue', l.Texte); continue; }
+    const { x, z, ry } = posDecor(l); const W = l.Largeur || 2.9;
+    if (def.Genre === 'boutique') { dev.boutique(x, z, ry, def, W); for (const u of [-W / 3, W / 3]) prises.push({ x: x + Math.cos(ry) * u, y: 0, z: z - Math.sin(ry) * u, ry }); }
+    else if (def.Genre === 'portillon') dev.portillon(x, z, ry, def); else dev.porte(x, z, ry, def);
+  }
+  const boutiques = d.devantures.filter(v => v.Genre === 'boutique' && !posees.has(v.Name)), portes = d.devantures.filter(v => v.Genre === 'porte' && !posees.has(v.Name));
   let nb = 0, np = 0;
   // D'abord les devantures du relevé Unreal : de vraies boutiques à leur place, une enseigne par devanture.
   for (const g of grouperDevantures(pieces)) {

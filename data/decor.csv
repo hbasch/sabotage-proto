@@ -44,15 +44,17 @@ affiche_place,affiche,203,1550,180,0,1,,ARC_A017 ;; ARC_A199 ;; ARC_A113,1.0,1.3
 charrette_place,charrette,1050,3300,0,250,1,1939,,,
 caisses_place_1,caisse,1350,2950,0,175,1,1939,,,
 caisses_place_2,caisse,1340,3020,0,190,1,1939,,,
-enseigne_librairie,enseigne,230,-1018,290,90,1,,LIBRAIRIE / LIVRES ANCIENS & MODERNES,3.4,0.55
-etal_livres,caisse,40,-930,76,90,1,,,,
-etal_livres_pied,table,40,-930,0,180,1,,,,
+devanture_librairie,devanture,190,-1021,0,90,1,,DEV_LIBRAIRIE,3.4,
+etal_livres,caisse,-40,-930,76,90,1,,,,
+etal_livres_pied,table,-40,-930,0,180,1,,,,
 plaque_mont_cenis,plaque,-120,-1018,330,90,1,,RUE DU MONT-CENIS,0.95,0.24
 linge_cour,linge,-2150,2500,440,180,1,1939|1941,,,
 tonneau_cour,tonneau,-2420,2400,0,180,1,,,,
 velo_cour,velo,-1340,2760,0,240,1,,,,
 poubelle_cour,tonneau,-2350,2860,0,180,0.8,,,,
-jardiniere_minot,jardiniere,1000,450,0,180,1,,,,
+jardiniere_minot,jardiniere,985,575,0,180,1,,,,
+porte_minot,devanture,1000,450,0,180,1,,DEV_PORTE_MINOT,,
+porte_blum,devanture,-4000,-4300,0,180,1,,DEV_PORTE_BLUM,,
 chambre_table,table_bois,-2730,2195,863,90,1,,,,
 chambre_poste,poste_tsf,-2712,2192,937,90,1,,,,
 comptoir_journal,document,-990,-1420,107,163,1,1941,ARC_JOURNAL_COMPTOIR_1941,0.36,0.49
