@@ -1,7 +1,9 @@
 Name,Objet,X,Y,Z,Lacet,Echelle,Annees,Texte,Largeur,Hauteur
 enseigne_bougnat,enseigne,-1230,-680,285,90,1,,LE BOUGNAT / VINS · CAFÉ · LIQUEURS · BOIS & CHARBONS,6.6,0.62
 vitre_bougnat,vitre,-1140,-685,175,90,1,,CAFÉ / VINS · CASSE-CROÛTE,3.6,0.8
-store_bougnat,store,-1140,-680,250,90,1,1939,#8a2b23 #e8dcc0,4.4,1.4
+bandes_bougnat,bandes,-1140,-690,165,90,1,1941|1942,,3.9,1.55
+store_bougnat_1,store_banne_rouge,-1040,-680,300,90,1.1,1939,,,
+store_bougnat_2,store_banne_rouge,-1240,-680,300,90,1.1,1939,,,
 plaque_saint_rustique,plaque,-835,-682,330,90,1,,RUE SAINT-RUSTIQUE,0.9,0.24
 terrasse_table_0,table,-1040,-540,0,180,1,1939,,,
 terrasse_chaise_0a,chaise,-978,-540,0,180,1,1939,,,
@@ -36,7 +38,7 @@ fontaine_place,fontaine_wallace,950,2050,0,180,1,,,,
 banc_place_1,banc,1290,1400,0,0,1,,,,
 banc_place_2,banc,1290,2700,0,0,1,,,,
 lampadaire_place_0,lampadaire,620,1100,0,180,1,,,,
-lampadaire_place_1,lampadaire,620,2400,0,180,1,,,,
+lampadaire_place_1,candelabre_double,620,2400,0,180,1,,,,
 lampadaire_place_2,lampadaire,620,3600,0,180,1,,,,
 lampadaire_place_3,lampadaire,1280,3100,0,180,1,,,,
 plaque_norvins,plaque,1100,1003,330,90,1,,RUE NORVINS,0.8,0.24
@@ -44,15 +46,17 @@ affiche_place,affiche,203,1550,180,0,1,,ARC_A017 ;; ARC_A199 ;; ARC_A113,1.0,1.3
 charrette_place,charrette,1050,3300,0,250,1,1939,,,
 caisses_place_1,caisse,1350,2950,0,175,1,1939,,,
 caisses_place_2,caisse,1340,3020,0,190,1,1939,,,
-enseigne_librairie,enseigne,230,-1018,290,90,1,,LIBRAIRIE / LIVRES ANCIENS & MODERNES,3.4,0.55
-etal_livres,caisse,40,-930,76,90,1,,,,
-etal_livres_pied,table,40,-930,0,180,1,,,,
+devanture_librairie,devanture,190,-1021,0,90,1,,DEV_LIBRAIRIE,3.4,
+etal_livres,caisse,-40,-930,76,90,1,,,,
+etal_livres_pied,table,-40,-930,0,180,1,,,,
 plaque_mont_cenis,plaque,-120,-1018,330,90,1,,RUE DU MONT-CENIS,0.95,0.24
-linge_cour,linge,-2150,2500,440,180,1,1939|1941,,,
+linge_cour,linge,-2150,2524,440,180,1,1939|1941,,,
 tonneau_cour,tonneau,-2420,2400,0,180,1,,,,
 velo_cour,velo,-1340,2760,0,240,1,,,,
 poubelle_cour,tonneau,-2350,2860,0,180,0.8,,,,
-jardiniere_minot,jardiniere,1000,450,0,180,1,,,,
+jardiniere_minot,jardiniere,985,575,0,180,1,,,,
+porte_minot,devanture,1000,450,0,180,1,,DEV_PORTE_MINOT,,
+porte_blum,devanture,-4000,-4300,0,180,1,,DEV_PORTE_BLUM,,
 chambre_table,table_bois,-2730,2195,863,90,1,,,,
 chambre_poste,poste_tsf,-2712,2192,937,90,1,,,,
 comptoir_journal,document,-990,-1420,107,163,1,1941,ARC_JOURNAL_COMPTOIR_1941,0.36,0.49
@@ -71,4 +75,13 @@ chambre_affiche,affiche,-2880,2162,1023,90,1,,ARC_A008,0.5,0.7
 chambre_lucarne_39,lucarne_claire,-3050,2406,863,180,1,1939,,1.9,0.3
 chambre_lucarne_41,lucarne_bleue,-3050,2406,863,180,1,1941|1942,,1.9,0.3
 chambre_porte_bois,porte_chambre,-2820,2972,863,270,1,,,,
+porte_cour,devanture,-2260,2900,0,300,1,,DEV_PORTE_COUR,,
 cour_pierre,pierre_descellee,-1278,2256,75,169.9,1,1941|1942,,,
+arbre_place_1,arbre,400,1650,0,0,1,,,,
+arbre_place_2,arbre,300,2150,0,0,1,,,,
+arbre_place_3,arbre,550,3550,0,0,1,,,,
+arbre_place_4,arbre,650,4300,0,0,1,,,,
+arbre_place_5,arbre,1130,1750,0,0,1,,,,
+arbre_place_6,arbre,1200,2380,0,0,1,,,,
+arbre_place_7,arbre,1320,3480,0,0,1,,,,
+arbre_place_8,arbre,450,850,0,0,1,,,,

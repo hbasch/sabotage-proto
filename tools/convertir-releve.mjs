@@ -1,5 +1,6 @@
 // Convertit le relevé Unreal (tools/releve/montmartre_layout.json) en volumes simples pour le proto.
-// Sortie : src/world/quartier.json  { pieces:[{k,g?,m:[16]}], murs:[{p:[[x,z]..],y0,y1,g?}], solChambre:{p,y} }
+// Sortie : src/world/quartier.json  { pieces:[{k,g?,n?,m:[16]}], murs:[{p:[[x,z]..],y0,y1,g?}], solChambre:{p,y}, modeles:[{n,m:[16]}] }
+// n : nom du mesh Unreal de la pièce ; modeles : sa transformation exacte (repère three, mètres) pour y poser le vrai modèle exporté.
 // Repère de sortie : three.js, en mètres. (x, y, z) = (Y_unreal, Z_unreal, -X_unreal) / 100.
 // Usage : node tools/convertir-releve.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -31,7 +32,7 @@ function enveloppe(pts) { // enveloppe convexe 2D (chaîne monotone)
 }
 
 const pieces = [], murs = [];
-function ajouter(k, coinsUE, { mur = true, g } = {}) {
+function ajouter(k, coinsUE, { mur = true, g, n } = {}) {
   const c = coinsUE.map(versThree);
   const centre = mul(c.reduce(add), 1 / 8);
   let ex = sub(c[4], c[0]); const ey = sub(c[2], c[0]), ez = sub(c[1], c[0]);   // arêtes complètes
@@ -39,7 +40,7 @@ function ajouter(k, coinsUE, { mur = true, g } = {}) {
   if (ex[0] * (ey[1] * ez[2] - ey[2] * ez[1]) - ex[1] * (ey[0] * ez[2] - ey[2] * ez[0]) + ex[2] * (ey[0] * ez[1] - ey[1] * ez[0]) < 0) ex = mul(ex, -1);
   if (len(ex) < 0.02 || len(ey) < 0.02 || len(ez) < 0.02) return;
   const m = [...ex, 0, ...ey, 0, ...ez, 0, ...centre, 1].map(r2);
-  pieces.push(g ? { k, g, m } : { k, m });
+  pieces.push({ k, m, ...(g ? { g } : {}), ...(n ? { n } : {}) });
   if (!mur) return;
   const ys = c.map(p => p[1]); const p = enveloppe(c.map(q => [r2(q[0]), r2(q[2])]));
   if (p.length >= 3) murs.push({ p, y0: r2(Math.min(...ys)), y1: r2(Math.max(...ys)), ...(g ? { g } : {}) });
@@ -58,8 +59,18 @@ src.brushes.forEach((b, i) => {
 
 // --- Pièces modulaires et gros immeubles
 const FOND = process.argv.includes('--sans-fond') ? false : true;
+// Transformation d'un mesh posé, du repère Unreal (cm, X avant, Y droite, Z haut) au repère three : M = C·R·S·C⁻¹, T = C·loc.
+const C = v => [v[1], v[2], -v[0]], Ci = v => [-v[2], v[0], v[1]];
+const modeles = [];
+function poser(n, xf) {
+  const col = e => C(qrot(xf.quat, Ci(e).map((v, i) => v * xf.scale[i])));
+  const [a, b, c] = [col([1, 0, 0]), col([0, 1, 0]), col([0, 0, 1])], t = C(xf.loc).map(v => v / 100);
+  modeles.push({ n, m: [...a, 0, ...b, 0, ...c, 0, ...t, 1].map(v => Math.round(v * 10000) / 10000) });
+}
 for (const b of src.boxes) {
   const chemin = b.mesh.path; const c = coins(b.mesh.origin, b.mesh.extent, b.xform);
+  const n = chemin.split('/').pop();
+  if (!/RoadSplines|TreeGrate|Tree_03|StreetLamp|AutresBatiments|Building4Mod|Sandbag/.test(chemin)) poser(n, b.xform);
   if (/RoadSplines|TreeGrate/.test(chemin)) continue;
   if (/AutresBatiments|Building4Mod/.test(chemin)) { if (FOND) ajouter('fond', c); continue; }
   if (/Tree_03/.test(chemin)) {
@@ -75,13 +86,13 @@ for (const b of src.boxes) {
     ajouter('lanterne', coins([ctr[0], ctr[1], 405], [16, 16, 25]), { mur: false });
     continue;
   }
-  if (/Door/.test(chemin)) { ajouter('porte', c, { mur: false }); continue; }
-  if (/hop[Ff]ront|RestaurantFront/.test(chemin)) { ajouter('devanture', c); continue; }
-  if (/CanalWall|BalconyBarrier/.test(chemin)) { ajouter('garde', c); continue; }
-  if (/Window/.test(chemin)) { ajouter('fenetre', c); continue; }
-  if (/Roof/.test(chemin)) { ajouter('toit', c); continue; }
-  if (/Gutter/.test(chemin)) { ajouter('gouttiere', c, { mur: false }); continue; }
-  ajouter('immeuble', c);
+  if (/Door/.test(chemin)) { ajouter('porte', c, { mur: false, n }); continue; }
+  if (/hop[Ff]ront|RestaurantFront/.test(chemin)) { ajouter('devanture', c, { n }); continue; }
+  if (/CanalWall|BalconyBarrier/.test(chemin)) { ajouter('garde', c, { n }); continue; }
+  if (/Window/.test(chemin)) { ajouter('fenetre', c, { n }); continue; }
+  if (/Roof/.test(chemin)) { ajouter('toit', c, { n }); continue; }
+  if (/Gutter/.test(chemin)) { ajouter('gouttiere', c, { mur: false, n }); continue; }
+  ajouter('immeuble', c, { n });
 }
 
 // --- Tronçons de spline : murs, devantures, garde-corps (les chaussées sont à plat : ignorées)
@@ -121,7 +132,7 @@ for (const s of src.segments) {
   bloc('carrelage', X0, X1, Y0, Y1, 0, 2, false);
 }
 
-const sortie = { unite: 'm', repere: 'three (x=Y_ue, y=Z_ue, z=-X_ue)', pieces, murs, solChambre };
+const sortie = { unite: 'm', repere: 'three (x=Y_ue, y=Z_ue, z=-X_ue)', pieces, murs, solChambre, modeles };
 writeFileSync(new URL('../src/world/quartier.json', import.meta.url), JSON.stringify(sortie));
 const parK = {}; for (const p of pieces) parK[p.k] = (parK[p.k] || 0) + 1;
 console.log(`quartier.json : ${pieces.length} pièces, ${murs.length} murs`, parK);

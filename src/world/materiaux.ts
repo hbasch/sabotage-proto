@@ -70,7 +70,8 @@ export function creerMateriaux(ySolChambre = 8.63, boiteChambre: [number, number
     immeuble: mat(mix(uni(1.0, 0.97, 0.9), mix(murCh, platre, step(0.6, normalWorld.y.abs())), dansChambre)), chambre: matChambre, cafe: mat(uni(1.0, 0.93, 0.8)),
     plafond: plat(0xd8d2c2), carrelage: mat(texture(tCarrelage, positionWorld.xz.div(0.8)).rgb, 0.6),
     toit: mat(texture(tZinc, positionWorld.xz.add(positionWorld.y).div(2)).rgb), gouttiere: plat(0x5c6164), garde: plat(0x8d887c, 0.9), lanterne: mat(mix(c(0xe8e2c8), c(0x26304a), calfeutre), 0.4),
-    fenetre: mat(mix(c(0x46525a), c(0x1c2230), calfeutre), 0.35), vitre: Object.assign(mat(mix(c(0x8fa3a8), c(0x2a3240), calfeutre), 0.1), { transparent: true, opacity: 0.32, depthWrite: false }),
+    fenetre: mat(mix(c(0x46525a), c(0x1c2230), calfeutre), 0.35), // Vitrine du café : claire en 1939, passée au bleu de la défense passive ensuite (plus opaque).
+    vitre: Object.assign(mat(mix(c(0x8fa3a8), c(0x2f4f86), calfeutre), 0.1), { transparent: true, depthWrite: false, opacityNode: mix(float(0.32), float(0.8), calfeutre) }),
     facade_cafe: plat(0x2a3d31, 0.5),
     devanture: plat(0x26382d, 0.55), porte: plat(0x3e4a44, 0.7),
     tronc: plat(0x4a4038), feuillage: plat(0x5f7a4c), reverbere: plat(0x2e3133, 0.5), sacs: plat(0x8d8268),

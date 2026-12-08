@@ -106,14 +106,6 @@ export const marbre = () => toile(256, (c, t, r) => {
   grain(c, t, r, 600, 0.04);
 }, 71);
 
-/** Toile de store à rayures, bord festonné en bas. */
-export function toileStore(c1: string, c2: string): THREE.CanvasTexture {
-  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const c = cv.getContext('2d')!;
-  for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? c2 : c1; c.fillRect(i * 16, 0, 16, 128); }
-  c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 8; i++) { c.beginPath(); c.arc(16 + i * 32, 128, 12, Math.PI, 0); c.fill(); }
-  c.globalCompositeOperation = 'source-over'; c.fillStyle = 'rgba(0,0,0,0.08)'; for (let y = 0; y < 100; y += 3) c.fillRect(0, y, 256, 1);
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; return tex;
-}
 
 /** Enseigne peinte (lettres dorées sur fond sombre) ou plaque de rue émaillée (blanc sur bleu). */
 export function texteEnseigne(lignes: string[], style: 'enseigne' | 'plaque' | 'vitre', largeur = 1024, hauteur = 160, fond = '#2a3a30'): THREE.CanvasTexture {

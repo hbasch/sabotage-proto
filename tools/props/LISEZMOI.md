@@ -33,3 +33,21 @@ caisse à outils plastique), la machine à expresso à leviers et la tireuse (ap
 (moderne), le chevalet « Happy Hour », le fût de bière inox, l'étagère type Ikea, l'escabeau alu.
 Vélo : le cadre seul est exporté, les roues et la selle sont des maillages à part ; il faut exporter le niveau
 `Li_Bike_01_01` en entier (`unreal/export_velos.py`). Pas de fontaine Wallace dans les deux inventaires.
+
+## Ajouts du 8 décembre 2026 (ambiance de la rue)
+
+Pris dans l'export déjà fait de Sabotage_V2 (`Saved/ExportWeb/web_props.zip`, sans ouvrir l'éditeur) : cagette, corbeille à
+pain sur pied, panier d'osier, lambrequin « Boulangerie », plaque d'égout, candélabre à deux lanternes. Ils garnissent les
+boutiques selon les colonnes `Store` et `Etalage` de `data/devantures.csv` (code : `garnir` dans `src/world/decor.ts`).
+Écartés : transpalette, borne à incendie américaine, caisses à outils, carton moderne, fût inox, échelle alu, porte-vélos,
+lampes modernes, chevalet « Happy Hour », desserte victorienne. Les modèles déjà livrés gardent leur export de Sabotage_VS.
+
+## Rue de la map d'Eloi (8 décembre 2026)
+
+`unreal/selection_rue.py` : les 95 meshes de la rue (`objets_slice.csv`) présents dans Sabotage_V2, exportés depuis V2.
+`tools/convertir-releve.mjs` écrit maintenant dans `src/world/quartier.json` le nom de chaque mesh (`n`) et sa
+transformation exacte (`modeles`). Tout mesh du relevé cité dans `data/props.csv` (Name = nom du mesh) est posé avec son
+vrai modèle à la place de sa boîte ; les collisions restent celles du relevé. Exclus pour l'instant : `sm_Roof_01_02_Main_02`
+et `sm_Gutter_01_04` (posés inclinés, inclinaison à vérifier), `sm_WindowUmbrella_01_01` (bras sans toile).
+Les enseignes du pack Paris (« Café Nuage », « Glacier traditionnel »…) sont modernes : non utilisées.
+

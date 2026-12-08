@@ -19,8 +19,10 @@ export interface Archive {
   /** Premier jour où le document existe (AAAA-MM-JJ), vide si toujours. */ Depuis: string;
   Texte: string; Note: string; Lien: string;
 }
-/** Rez-de-chaussée des rues : boutique (enseigne, peinture, années où le rideau est baissé) ou porte d'immeuble. */
-export interface Devanture { Name: string; Genre: string; Enseigne: string; Couleur: string; Fermee: string }
+/** Rez-de-chaussée des rues : boutique (enseigne, peinture, années où le rideau est baissé, étalage en vitrine), porte d'immeuble
+ *  ou portillon (porte de jardin dans un mur bas). Store : modèle de store du pack Paris (store_banne, store_banne_rouge) ou « lambrequin » ;
+ *  Etalage : livres (en vitrine), primeur, pain, cremerie, charbon, paniers, journaux, plantes (sur le trottoir). Une devanture citée par decor.csv (Objet « devanture ») est posée là et nulle part ailleurs. */
+export interface Devanture { Name: string; Genre: string; Enseigne: string; Couleur: string; Fermee: string; Etalage?: string; Store?: string }
 /** Immeuble héros (Blender, comme dans Unreal) : modèle GLB et dimensions en mètres. */
 export interface ModeleImmeuble { Name: string; Fichier: string; Largeur: number; Profondeur: number; Hauteur: number; Teinte: string; Triangles: number }
 /** Immeuble posé : coin gauche de la façade (vu de la rue) en cm Unreal, lacet Unreal, comme decor.csv. */

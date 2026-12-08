@@ -87,6 +87,19 @@ export class Devantures {
     for (const mx of [-lv / 6, lv / 4]) this.boite('peint', m, 0.05, 2.18, 0.07, mx, 1.6, 0.07, peint);   // montants
     this.boite('peint', m, lv, 0.05, 0.07, 0, 2.05, 0.07, peint);                       // traverse
     this.boite('laiton', m, 0.03, 0.16, 0.03, lv / 4 + 0.12, 1.1, 0.12);               // poignée de la porte vitrée
+    // Étalage de livres derrière la vitre : deux tablettes de dos serrés, de hauteurs et de teintes inégales
+    if (def.Etalage === 'livres') {
+      let g = Math.round(x * 31 + z * 17); const h = () => { const v = Math.sin(g++ * 12.9898) * 43758.5453; return v - Math.floor(v); };
+      const DOS = [0x6b2a22, 0x2f4f3a, 0x8a7a5a, 0x34405c, 0xb9a77c, 0x4a3b2a, 0x7a1f1a, 0xd8cdb0];
+      for (const [y0, u0, u1] of [[0.56, -lv / 2 + 0.06, lv / 4 + 0.02], [1.22, -lv / 2 + 0.06, lv / 4 + 0.02]] as const) {
+        this.boite('peint', m, u1 - u0, 0.03, 0.1, (u0 + u1) / 2, y0 - 0.015, 0.11, fonce);
+        for (let u = u0 + 0.02; u < u1 - 0.05;) {
+          const e = 0.025 + h() * 0.035, ht = 0.19 + h() * 0.1;
+          if (h() > 0.12) this.boite('peint', m, e, ht, 0.08, u + e / 2, y0 + ht / 2, 0.11, this.couleur.setHex(DOS[Math.floor(h() * DOS.length)]).multiplyScalar(0.75 + h() * 0.4).clone());
+          u += e + 0.004;
+        }
+      }
+    }
     // Rideau de fer baissé les années où la boutique est fermée
     for (const an of ANNEES) if (def.Fermee.split('|').includes(an)) this.boite('rideau_' + an, m, lv + 0.06, 2.2, 0.03, 0, 1.6, 0.13);
     // Enseigne peinte
@@ -106,6 +119,18 @@ export class Devantures {
     this.boite('vitre', m, 1.3, 0.45, 0.03, 0, 2.85, 0.03);
     this.boite('laiton', m, 0.04, 0.04, 0.05, -0.06, 1.15, 0.09); this.boite('laiton', m, 0.04, 0.04, 0.05, 0.06, 1.15, 0.09);
     this.bloquer(x, z, ry, 1.9, 0.16);
+  }
+
+  /** Porte de jardin dans un mur bas : deux piliers de pierre, un vantail de bois plein, un chaperon. */
+  portillon(x: number, z: number, ry: number, def: Devanture) {
+    const m = this.repere(x, z, ry); const b = this.couleur.set(def.Couleur || '#3a2a1e').clone();
+    for (const px of [-0.66, 0.66]) { this.boite('pierre', m, 0.32, 2.2, 0.2, px, 1.1, 0.06); this.boite('pierre', m, 0.4, 0.08, 0.28, px, 2.24, 0.06); }
+    this.boite('pierre', m, 1.0, 0.16, 0.16, 0, 2.08, 0.06);
+    this.boite('bois', m, 1.0, 2.0, 0.05, 0, 1.0, 0.045, b);
+    for (const py of [0.5, 1.42]) this.boite('bois', m, 0.78, py < 1 ? 0.7 : 0.9, 0.03, 0, py, 0.08, b.clone().multiplyScalar(0.8));
+    this.boite('laiton', m, 0.04, 0.12, 0.05, 0.38, 1.05, 0.09);
+    this.boite('laiton', m, 0.1, 0.14, 0.02, -0.25, 1.62, 0.1);                         // boîte aux lettres
+    this.bloquer(x, z, ry, 1.7, 0.2);
   }
 
   /** Trottoir le long d'un mur, de a à b, et bordure de granit côté rue (n : normale vers la rue). */

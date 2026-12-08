@@ -1,10 +1,10 @@
 // Décor : objets posés depuis data/decor.csv, détails de façade générés (balcons, jardinières, lanternes,
 // cheminées) et intérieur du Bougnat. Tout dépend de l'année quand la colonne Annees le dit.
 import * as THREE from 'three/webgpu';
-import type { Decor, Donnees } from '../game/donnees';
+import type { Decor, Devanture, Donnees } from '../game/donnees';
 import { OBJETS, Poseur, creerMateriauxObjets } from './props';
 import { PROPS } from './modeles';
-import { texteEnseigne, toileStore } from './textures';
+import { texteEnseigne } from './textures';
 import { textureArchive } from './archives';
 import { ANNEES as ANNEES_AFF, type Afficheur, type Variantes, variantesParAnnee } from './affiches';
 import { construireCafe } from './cafe';
@@ -17,11 +17,13 @@ export const posDecor = (d: Decor) => ({ x: d.Y / 100, y: d.Z / 100, z: -d.X / 1
 const ANNEES = ['1939', '1941', '1942'];
 const annee = (jour: string) => (jour === '1939' ? '1939' : jour.startsWith('1941') ? '1941' : '1942');
 
-interface Piece { k: string; m: number[] }
+interface Piece { k: string; n?: string; m: number[] }
 /** Part des emplacements de façade couverts d'affiches, selon l'année. */
 const DENSITE: Record<string, number> = { 1939: 0.2, 1941: 0.45, 1942: 0.5 };
 /** Pas d'affiches de rue près de ces lieux (rayon en m) : cour privée, escalier, planque, colonne Morris. */
 const SANS_AFFICHES: Record<string, number> = { cour: 8, escalier: 5, anfractuosite: 3, affiches: 2 };
+/** Pas de boutiques du relevé dans la cour (rayon en m) : c'est une cour d'immeuble, ses panneaux du relevé y donnaient des enseignes enfouies ou à l'envers. */
+const SANS_BOUTIQUES: Record<string, number> = { cour: 10.5, escalier: 6 };
 
 export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: number, z: number) => boolean, afficheur: Afficheur, mursRue: Mur[]) {
   const mats = creerMateriauxObjets();
@@ -33,7 +35,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
   const ranger = (o: THREE.Object3D, a: string) => { const l = annees(a); if (!l.length) groupe.add(o); else for (const x of ANNEES) if (l.includes(x)) { const c = l.length === 1 ? o : o.clone(); (parAnnee[x]).push(c); groupe.add(c); } };
   const pivot = (x: number, y: number, z: number, ry: number) => { const o = new THREE.Group(); o.position.set(x, y, z); o.rotation.y = ry; return o; };
   const bloque = (x: number, z: number, r: number) => murs.push({ p: [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]], y0: 0, y1: 1.2 });
-  const RAYON: Record<string, number> = { table: 0.3, fontaine_wallace: 0.65, lampadaire: 0.15, borne: 0.15, tonneau: 0.3, charrette: 0.6, banc: 0.3, sac_charbon: 0.3, caisse: 0.3 };
+  const RAYON: Record<string, number> = { table: 0.3, fontaine_wallace: 0.65, lampadaire: 0.15, candelabre_double: 0.2, borne: 0.15, tonneau: 0.3, charrette: 0.6, banc: 0.3, sac_charbon: 0.3, caisse: 0.3 };
 
   for (const l of d.decor) {
     const { x, y, z, ry } = posDecor(l); const s = l.Echelle || 1;
@@ -49,6 +51,8 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
       }
       continue;
     }
+    if (l.Objet === 'devanture') continue;                                 // posée plus bas, avec le rez-de-chaussée des rues
+    if (l.Objet === 'arbre') { bloque(x, z, 0.3); continue; }                // platane ajouté : dessiné avec ceux du relevé (quartier.ts)
     const o = pivot(x, y, z, ry);
     if (l.Objet === 'enseigne' || l.Objet === 'plaque') {
       const tex = texteEnseigne(l.Texte.split(' / '), l.Objet, l.Objet === 'plaque' ? 512 : 1024, l.Objet === 'plaque' ? 136 : 160);
@@ -57,15 +61,15 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
       const b = new THREE.Mesh(new THREE.BoxGeometry(l.Largeur, l.Hauteur, 0.06), [tranche, tranche, tranche, tranche, face, tranche]); b.position.z = 0.03; b.castShadow = true; o.add(b);
     } else if (l.Objet === 'vitre') {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(l.Largeur, l.Hauteur), new THREE.MeshBasicNodeMaterial({ map: texteEnseigne(l.Texte.split(' / '), 'vitre', 1024, 220), transparent: true, depthWrite: false }));
-      m.position.z = 0.02; o.add(m);
+      m.position.z = 0.02; m.renderOrder = 2; o.add(m);                    // après la vitre teintée (transparente aussi), sinon le bleu cache le lettrage
       const m2 = m.clone(); m2.rotation.y = Math.PI; m2.position.z = -0.02; o.add(m2);
-    } else if (l.Objet === 'store') {
-      const [c1, c2] = (l.Texte || '#7a2a22 #e6dcc4').split(' ');
-      const geo = new THREE.PlaneGeometry(l.Largeur, l.Hauteur, 1, 6); const pos = geo.attributes.position;
-      for (let i = 0; i < pos.count; i++) { const t = (pos.getY(i) / l.Hauteur) + 0.5; pos.setXYZ(i, pos.getX(i), -(1 - t) * 0.55 - Math.sin((1 - t) * Math.PI) * 0.05, (1 - t) * l.Hauteur); }
-      geo.computeVertexNormals();
-      const tex = toileStore(c1, c2); tex.repeat.set(l.Largeur / 1.0, 1);
-      const m = new THREE.Mesh(geo, new THREE.MeshStandardNodeMaterial({ map: tex, side: THREE.DoubleSide, alphaTest: 0.5, roughness: 0.95 })); m.castShadow = true; o.add(m);
+    } else if (l.Objet === 'bandes') {                                     // bandes de papier gommé en croix sur une vitre (contre les éclats)
+      const W = l.Largeur, H = l.Hauteur, e = 0.05, n = Math.max(1, Math.round(W / H)), pw = W / n;
+      const papier = new THREE.MeshStandardNodeMaterial({ color: 0xd8ccae, roughness: 0.95, side: THREE.DoubleSide });
+      const bande = (x: number, y: number, long: number, a: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(long, e), papier); m.position.set(x, y, 0); m.rotation.z = a; o.add(m); };
+      const diag = Math.hypot(pw, H), a = Math.atan2(H, pw);
+      for (let k = 0; k < n; k++) { const cx = -W / 2 + pw * (k + 0.5); bande(cx, 0, diag, a); bande(cx, 0, diag, -a); }
+      bande(0, 0, W, 0);
     } else if (l.Objet === 'affiche' || l.Objet === 'cadre') {             // archive ou texte, une variante par année ; « cadre » : sous cadre de bois
       if (l.Objet === 'cadre') { const c = new THREE.Mesh(new THREE.BoxGeometry(l.Largeur + 0.1, l.Hauteur + 0.1, 0.03), mats.bois_fonce); c.position.set(x, y, z); c.rotation.y = ry; groupe.add(c); }
       afficheur.poser(x + Math.sin(ry) * 0.02, y, z + Math.cos(ry) * 0.02, ry, variantesParAnnee(l.Texte, l.Annees), Math.max(l.Largeur, l.Hauteur), l.Largeur * 1.6);
@@ -81,6 +85,33 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
   // ---------- Détails de façade, déduits des volumes du relevé (masses bâties « bati »)
   const hasard = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
   const dehors = (x: number, z: number) => estLibre(x, z) && !(x > -23.3 && x < -6.7 && z > 8.2 && z < 17.3);   // pas dans la salle du café
+  // Garniture d'une boutique (devantures.csv) : store banne (colonne Store : deux couleurs, ou « lambrequin »), étal sur le trottoir
+  // (colonne Etalage). En 1939, store tiré et étal plein ; en 1941-42, moins de stores tirés et des étals maigres ou vides ;
+  // rien les années où la boutique est fermée (rideau baissé).
+  const garnir = (def: Devanture, x: number, z: number, ry: number, W: number) => {
+    if (!dehors(x + Math.sin(ry) * 1.6, z + Math.cos(ry) * 1.6)) return;            // pas de place devant
+    const c = Math.cos(ry), sn = Math.sin(ry); const at = (u: number, v: number) => ({ x: x + c * u + sn * v, z: z - sn * u + c * v });
+    const ouverte = ANNEES.filter(an => !def.Fermee.split('|').includes(an));
+    const tire = ouverte.filter(an => an === '1939' || hasard(graine++) < 0.4);
+    if (def.Store === 'lambrequin') for (const an of ouverte) poseurs[an].ajouter('lambrequin_boulangerie', x, 2.55, z, ry, W / 2.9, 1);
+    else if (def.Store && tire.length) for (const an of tire) poseurs[an].ajouter(def.Store, x, 2.78, z, ry, Math.min(1.25, W / 1.76), 0.75);   // store du pack Paris (props.csv)
+    const pose = (nom: string, u: number, v: number, ans: string[], y = 0, r = 0, s = 1) => { const p = at(u, v); for (const an of ans) poseurs[an].ajouter(nom, p.x, y, p.z, ry + r, s); };
+    const pleine = ouverte.filter(an => an === '1939'), maigre = ouverte.filter(an => an !== '1939');
+    const u0 = -W / 2 + 0.45;
+    switch (def.Etalage) {
+      case 'primeur': {
+        const tas = ['fruits_rouges', 'legumes', 'fruits_orange', 'pommes_de_terre'];
+        tas.forEach((t, k) => { const u = u0 + k * 0.46; pose('cagette', u, 0.62, ouverte, 0.32, 0, 1); pose('caisse', u, 0.62, k % 2 ? [] : ouverte, 0, 0, 0.75); pose(t, u, 0.62, pleine, 0.33); });
+        pose('pommes_de_terre', u0 + 0.46, 0.62, maigre, 0.27, 0, 0.6); break;
+      }
+      case 'pain': pose('corbeille_pain', u0, 0.45, pleine); pose('panier', u0 + 0.6, 0.4, ouverte, 0, 0.3, 1); break;
+      case 'cremerie': pose('bidon_lait', u0, 0.4, ouverte); pose('bidon_lait', u0 + 0.36, 0.42, pleine, 0, 1.2); pose('bidon_lait', u0 + 0.2, 0.75, pleine, 0, 2.1); break;
+      case 'charbon': pose('sac_charbon', u0, 0.45, ouverte, 0, 0.4); pose('sac_charbon', u0 + 0.5, 0.42, pleine, 0, -0.3); pose('tonneau', u0 + 1.15, 0.5, ouverte); break;
+      case 'paniers': pose('panier', u0, 0.4, ouverte, 0, 0.2); pose('panier', u0, 0.42, pleine, 0.26, 1.1, 0.9); pose('panier', u0 + 0.62, 0.4, pleine, 0, -0.4); break;
+      case 'journaux': pose('presentoir_journaux', u0 + 0.1, 0.55, ouverte); break;
+      case 'plantes': pose('jardiniere', u0 + 0.2, 0.25, ouverte); pose('jardiniere', u0 + 1.1, 0.25, pleine); break;
+    }
+  };
   let graine = 1;
   // Pioche des affiches de rue par année (colonne Rue d'archives.csv), et places déjà prises par le décor.
   const pioche = Object.fromEntries(ANNEES_AFF.map(an => [an, d.archives.filter(a => a.Rue.split('|').includes(an)).map(a => a.Name)])) as Record<string, string[]>;
@@ -124,14 +155,25 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
   const interdit = (x: number, z: number) => interdits.some(l => Math.hypot(l.x - x, l.z - z) < l.r);
   // Rez-de-chaussée : boutiques et portes d'immeuble (data/devantures.csv), trottoirs, puis affiches sur ce qui reste.
   const dev = new Devantures();
-  const boutiques = d.devantures.filter(v => v.Genre === 'boutique'), portes = d.devantures.filter(v => v.Genre === 'porte');
+  // Devantures des lieux d'étape (decor.csv, Objet « devanture », Texte = Name dans devantures.csv) : posées à leur place, hors tirage.
+  const posees = new Set(d.decor.filter(l => l.Objet === 'devanture').map(l => l.Texte));
+  for (const l of d.decor) {
+    if (l.Objet !== 'devanture') continue;
+    const def = d.devantures.find(v => v.Name === l.Texte); if (!def) { console.warn('Devanture inconnue', l.Texte); continue; }
+    const { x, z, ry } = posDecor(l); const W = l.Largeur || 2.9;
+    if (def.Genre === 'boutique') { dev.boutique(x, z, ry, def, W); garnir(def, x, z, ry, W); for (const u of [-W / 3, W / 3]) prises.push({ x: x + Math.cos(ry) * u, y: 0, z: z - Math.sin(ry) * u, ry }); }
+    else if (def.Genre === 'portillon') dev.portillon(x, z, ry, def); else dev.porte(x, z, ry, def);
+  }
+  const boutiques = d.devantures.filter(v => v.Genre === 'boutique' && !posees.has(v.Name)), portes = d.devantures.filter(v => v.Genre === 'porte' && !posees.has(v.Name));
   let nb = 0, np = 0;
   // D'abord les devantures du relevé Unreal : de vraies boutiques à leur place, une enseigne par devanture.
-  for (const g of grouperDevantures(pieces)) {
-    if (couvert(d, g.c.x, g.c.z)) continue;
+  const horsBoutiques = d.lieux.filter(l => SANS_BOUTIQUES[l.Name]).map(l => ({ x: l.Y / 100, z: -l.X / 100, r: SANS_BOUTIQUES[l.Name] }));
+  // Devantures du relevé : seulement celles dont le vrai modèle n'est pas posé (quartier.ts)
+  for (const g of grouperDevantures(pieces.filter(p => !(p.n && PROPS.has(p.n))))) {
+    if (couvert(d, g.c.x, g.c.z) || horsBoutiques.some(l => Math.hypot(l.x - g.c.x, l.z - g.c.z) < l.r)) continue;
     let n = g.n.clone(); if (!dehors(g.c.x + n.x * 1.2, g.c.z + n.z * 1.2)) n.negate();
     const base = g.c.clone().addScaledVector(n, -g.mince / 2);
-    dev.boutique(base.x, base.z, Math.atan2(n.x, n.z), boutiques[nb++ % boutiques.length], Math.max(2.2, Math.min(g.w, 6)));
+    { const def = boutiques[nb++ % boutiques.length], W = Math.max(2.2, Math.min(g.w, 6)), ry = Math.atan2(n.x, n.z); dev.boutique(base.x, base.z, ry, def, W); garnir(def, base.x + n.x * 0.16, base.z + n.z * 0.16, ry, W); }
     prises.push({ x: base.x, y: 0, z: base.z, ry: 0 });
   }
   const auCafe = (x: number, z: number) => x > -23.8 && x < -6.2 && z > 7.7 && z < 17.8;
@@ -151,7 +193,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
         if (!presDuJeu(x, z) || interdit(x, z) || !dehors(x + nx * 1.2, z + nz * 1.2) || !dehors(x + nx * 0.3, z + nz * 0.3) || pres(x, z) || couvert(d, x, z)) { precedente = null; continue; }
         const h = hasard(graine++);
         if (!auCafe(x, z) && !presDe(x, z, 3) && u > 1.6 && u < L - 1.6) {
-          if (h < 0.3 && boutiques.length) { dev.boutique(x, z, ry, boutiques[nb++ % boutiques.length]); precedente = null; continue; }
+          if (h < 0.3 && boutiques.length) { const def = boutiques[nb++ % boutiques.length]; dev.boutique(x, z, ry, def); garnir(def, x + nx * 0.16, z + nz * 0.16, ry, 2.9); precedente = null; continue; }
           if (h < 0.48 && portes.length) { dev.porte(x, z, ry, portes[np++ % portes.length]); precedente = null; continue; }
         }
         const v: Variantes = {}; let une = false;
@@ -165,6 +207,13 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
         if (une) afficheur.poser(x + nx * 0.03, 1.65 + (hasard(graine++) - 0.5) * 0.15, z + nz * 0.03, ry, v, 1.15, 1.3, (hasard(graine++) - 0.5) * 0.03);
       }
     }
+  }
+  // Plaques d'égout au milieu des rues (pack Paris) : une maille de 9 m, gardée là où la chaussée est libre sur 2,5 m alentour.
+  for (let gx = -60; gx <= 60; gx += 9) for (let gz = -60; gz <= 60; gz += 9) {
+    const x = gx + (hasard(graine++) - 0.5) * 4, z = gz + (hasard(graine++) - 0.5) * 4;
+    if (!presDuJeu(x, z) || interdit(x, z) || hasard(graine++) > 0.55) continue;
+    if (![0, 1, 2, 3, 4, 5, 6, 7].every(k => dehors(x + Math.cos(k * 0.785) * 2.5, z + Math.sin(k * 0.785) * 2.5)) || !dehors(x, z)) continue;
+    poseurs.tous.ajouter('plaque_egout', x, 0, z, Math.floor(hasard(graine++) * 4) * Math.PI / 2, 0.75);
   }
   const rdc = dev.construire(); groupe.add(rdc.groupe); murs.push(...dev.murs);
   for (const an of ANNEES) parAnnee[an].push(...rdc.parAnnee[an]);
