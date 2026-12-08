@@ -2,7 +2,8 @@ Name,Objet,X,Y,Z,Lacet,Echelle,Annees,Texte,Largeur,Hauteur
 enseigne_bougnat,enseigne,-1230,-680,285,90,1,,LE BOUGNAT / VINS · CAFÉ · LIQUEURS · BOIS & CHARBONS,6.6,0.62
 vitre_bougnat,vitre,-1140,-685,175,90,1,,CAFÉ / VINS · CASSE-CROÛTE,3.6,0.8
 bandes_bougnat,bandes,-1140,-690,165,90,1,1941|1942,,3.9,1.55
-store_bougnat,store,-1140,-680,250,90,1,1939,#8a2b23 #e8dcc0,4.4,1.4
+store_bougnat_1,store_banne_rouge,-1040,-680,300,90,1.1,1939,,,
+store_bougnat_2,store_banne_rouge,-1240,-680,300,90,1.1,1939,,,
 plaque_saint_rustique,plaque,-835,-682,330,90,1,,RUE SAINT-RUSTIQUE,0.9,0.24
 terrasse_table_0,table,-1040,-540,0,180,1,1939,,,
 terrasse_chaise_0a,chaise,-978,-540,0,180,1,1939,,,

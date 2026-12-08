@@ -4,7 +4,7 @@ import * as THREE from 'three/webgpu';
 import type { Decor, Devanture, Donnees } from '../game/donnees';
 import { OBJETS, Poseur, creerMateriauxObjets } from './props';
 import { PROPS } from './modeles';
-import { texteEnseigne, toileStore } from './textures';
+import { texteEnseigne } from './textures';
 import { textureArchive } from './archives';
 import { ANNEES as ANNEES_AFF, type Afficheur, type Variantes, variantesParAnnee } from './affiches';
 import { construireCafe } from './cafe';
@@ -17,34 +17,13 @@ export const posDecor = (d: Decor) => ({ x: d.Y / 100, y: d.Z / 100, z: -d.X / 1
 const ANNEES = ['1939', '1941', '1942'];
 const annee = (jour: string) => (jour === '1939' ? '1939' : jour.startsWith('1941') ? '1941' : '1942');
 
-interface Piece { k: string; m: number[] }
+interface Piece { k: string; n?: string; m: number[] }
 /** Part des emplacements de façade couverts d'affiches, selon l'année. */
 const DENSITE: Record<string, number> = { 1939: 0.2, 1941: 0.45, 1942: 0.5 };
 /** Pas d'affiches de rue près de ces lieux (rayon en m) : cour privée, escalier, planque, colonne Morris. */
 const SANS_AFFICHES: Record<string, number> = { cour: 8, escalier: 5, anfractuosite: 3, affiches: 2 };
 /** Pas de boutiques du relevé dans la cour (rayon en m) : c'est une cour d'immeuble, ses panneaux du relevé y donnaient des enseignes enfouies ou à l'envers. */
 const SANS_BOUTIQUES: Record<string, number> = { cour: 10.5, escalier: 6 };
-
-/** Store banne à rayures : toile tendue du mur vers l'avant (prof. m, pente de 0,55 m), lambrequin festonné qui pend
- *  au bord, deux bras de fonte. Origine au point d'attache sur le mur, avant vers +z. */
-function faireStore(W: number, prof: number, couleurs: string): THREE.Group {
-  const [c1, c2] = couleurs.split(' '); const o = new THREE.Group();
-  const geo = new THREE.PlaneGeometry(W, prof, 1, 6); const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i++) { const t = (pos.getY(i) / prof) + 0.5; pos.setXYZ(i, pos.getX(i), -(1 - t) * 0.55 - Math.sin((1 - t) * Math.PI) * 0.05, (1 - t) * prof); }
-  geo.computeVertexNormals();
-  const tex = toileStore(c1, c2); tex.repeat.set(W / 1.0, 1);
-  const toile = new THREE.MeshStandardNodeMaterial({ map: tex, side: THREE.DoubleSide, alphaTest: 0.5, roughness: 0.95 });
-  const m = new THREE.Mesh(geo, toile); m.castShadow = true; o.add(m);
-  const lambrequin = new THREE.Mesh(new THREE.PlaneGeometry(W, 0.24), toile); lambrequin.position.set(0, -0.55 - 0.12, prof); lambrequin.castShadow = true; o.add(lambrequin);
-  const fonte = new THREE.MeshStandardNodeMaterial({ color: 0x22241f, roughness: 0.55, metalness: 0.4 });
-  for (const c of [-1, 1]) {
-    const a = new THREE.Vector3(c * (W / 2 - 0.08), -1.05, 0.04), b = new THREE.Vector3(c * (W / 2 - 0.08), -0.53, prof - 0.04);
-    const bras = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, a.distanceTo(b), 6), fonte);
-    bras.position.copy(a).add(b).multiplyScalar(0.5); bras.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); o.add(bras);
-  }
-  const barre = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, W, 10), fonte); barre.rotation.z = Math.PI / 2; barre.position.set(0, 0.02, 0.06); o.add(barre);
-  return o;
-}
 
 export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: number, z: number) => boolean, afficheur: Afficheur, mursRue: Mur[]) {
   const mats = creerMateriauxObjets();
@@ -91,8 +70,6 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
       const diag = Math.hypot(pw, H), a = Math.atan2(H, pw);
       for (let k = 0; k < n; k++) { const cx = -W / 2 + pw * (k + 0.5); bande(cx, 0, diag, a); bande(cx, 0, diag, -a); }
       bande(0, 0, W, 0);
-    } else if (l.Objet === 'store') {
-      o.add(faireStore(l.Largeur, l.Hauteur, l.Texte || '#7a2a22 #e6dcc4'));
     } else if (l.Objet === 'affiche' || l.Objet === 'cadre') {             // archive ou texte, une variante par année ; « cadre » : sous cadre de bois
       if (l.Objet === 'cadre') { const c = new THREE.Mesh(new THREE.BoxGeometry(l.Largeur + 0.1, l.Hauteur + 0.1, 0.03), mats.bois_fonce); c.position.set(x, y, z); c.rotation.y = ry; groupe.add(c); }
       afficheur.poser(x + Math.sin(ry) * 0.02, y, z + Math.cos(ry) * 0.02, ry, variantesParAnnee(l.Texte, l.Annees), Math.max(l.Largeur, l.Hauteur), l.Largeur * 1.6);
@@ -117,7 +94,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
     const ouverte = ANNEES.filter(an => !def.Fermee.split('|').includes(an));
     const tire = ouverte.filter(an => an === '1939' || hasard(graine++) < 0.4);
     if (def.Store === 'lambrequin') for (const an of ouverte) poseurs[an].ajouter('lambrequin_boulangerie', x, 2.55, z, ry, W / 2.9, 1);
-    else if (def.Store && tire.length) { const o = pivot(x, 2.72, z, ry); o.add(faireStore(W - 0.1, 1.25, def.Store)); ranger(o, tire.join('|')); }
+    else if (def.Store && tire.length) for (const an of tire) poseurs[an].ajouter(def.Store, x, 2.78, z, ry, Math.min(1.25, W / 1.76), 0.75);   // store du pack Paris (props.csv)
     const pose = (nom: string, u: number, v: number, ans: string[], y = 0, r = 0, s = 1) => { const p = at(u, v); for (const an of ans) poseurs[an].ajouter(nom, p.x, y, p.z, ry + r, s); };
     const pleine = ouverte.filter(an => an === '1939'), maigre = ouverte.filter(an => an !== '1939');
     const u0 = -W / 2 + 0.45;
@@ -191,7 +168,8 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
   let nb = 0, np = 0;
   // D'abord les devantures du relevé Unreal : de vraies boutiques à leur place, une enseigne par devanture.
   const horsBoutiques = d.lieux.filter(l => SANS_BOUTIQUES[l.Name]).map(l => ({ x: l.Y / 100, z: -l.X / 100, r: SANS_BOUTIQUES[l.Name] }));
-  for (const g of grouperDevantures(pieces)) {
+  // Devantures du relevé : seulement celles dont le vrai modèle n'est pas posé (quartier.ts)
+  for (const g of grouperDevantures(pieces.filter(p => !(p.n && PROPS.has(p.n))))) {
     if (couvert(d, g.c.x, g.c.z) || horsBoutiques.some(l => Math.hypot(l.x - g.c.x, l.z - g.c.z) < l.r)) continue;
     let n = g.n.clone(); if (!dehors(g.c.x + n.x * 1.2, g.c.z + n.z * 1.2)) n.negate();
     const base = g.c.clone().addScaledVector(n, -g.mince / 2);

@@ -13,8 +13,10 @@ import type { Donnees, Lieu } from '../game/donnees';
 import { creerMateriaux } from './materiaux';
 import { ecorce, feuillage, panneau, toileJute } from './textures';
 
-interface Piece { k: string; g?: string; m: number[] }
-const q = brut as unknown as { pieces: Piece[]; murs: Mur[]; solChambre: { p: [number, number][]; y: number } };
+interface Piece { k: string; g?: string; n?: string; m: number[] }
+const q = brut as unknown as { pieces: Piece[]; murs: Mur[]; solChambre: { p: [number, number][]; y: number }; modeles: { n: string; m: number[] }[] };
+/** Pièce du relevé dont le vrai modèle Unreal est exporté (data/props.csv, Name = nom du mesh) : on pose le modèle, pas la boîte. */
+export const remplacee = (p: { n?: string }) => !!p.n && PROPS.has(p.n);
 
 /** Position three.js (mètres) d'un lieu donné en cm Unreal. */
 export const posLieu = (l: Lieu) => new THREE.Vector3(l.Y / 100, l.Z / 100, -l.X / 100);
@@ -65,8 +67,15 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   const mats = creerMateriaux(q.solChambre.y, [Math.min(...xs) + 1.5, Math.min(...zs), Math.max(...xs) - 1, 31]);
   const boite = new THREE.BoxGeometry(1, 1, 1);
   const parCle = new Map<string, Piece[]>();
-  for (const p of q.pieces) { if (p.k === 'feuillage' || p.k === 'tronc' || p.k === 'sacs' || estDevantureDuReleve(p)) continue; if (meubleDuReleve(p)) continue; const c = `${p.k}|${p.g ?? ''}`; (parCle.get(c) ?? parCle.set(c, []).get(c)!).push(p); }
+  for (const p of q.pieces) { if (p.k === 'feuillage' || p.k === 'tronc' || p.k === 'sacs' || estDevantureDuReleve(p) || remplacee(p)) continue; if (meubleDuReleve(p)) continue; const c = `${p.k}|${p.g ?? ''}`; (parCle.get(c) ?? parCle.set(c, []).get(c)!).push(p); }
   const parGroupe = new Map<string, THREE.Object3D[]>();
+  // Vrais modèles de la map d'Eloi (pack Paris exporté), à la transformation exacte du relevé ; collisions inchangées (murs du relevé).
+  { const parNom = new Map<string, THREE.Matrix4[]>();
+    for (const o of q.modeles) if (PROPS.has(o.n)) (parNom.get(o.n) ?? parNom.set(o.n, []).get(o.n)!).push(new THREE.Matrix4().fromArray(o.m));
+    for (const [n, liste] of parNom) piecesModele(PROPS.get(n)!).then(pcs => { for (const pc of pcs ?? []) {
+      const im = new THREE.InstancedMesh(pc.geo, pc.mat, liste.length); liste.forEach((m, i) => im.setMatrixAt(i, m));
+      im.instanceMatrix.needsUpdate = true; im.castShadow = pc.role !== 'verre'; im.receiveShadow = true; im.frustumCulled = false; groupe.add(im);
+    } }); }
   const m4 = new THREE.Matrix4();
   for (const [cle, pieces] of parCle) {
     const [k, g] = cle.split('|');

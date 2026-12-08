@@ -42,3 +42,12 @@ boutiques selon les colonnes `Store` et `Etalage` de `data/devantures.csv` (code
 Écartés : transpalette, borne à incendie américaine, caisses à outils, carton moderne, fût inox, échelle alu, porte-vélos,
 lampes modernes, chevalet « Happy Hour », desserte victorienne. Les modèles déjà livrés gardent leur export de Sabotage_VS.
 
+## Rue de la map d'Eloi (8 décembre 2026)
+
+`unreal/selection_rue.py` : les 95 meshes de la rue (`objets_slice.csv`) présents dans Sabotage_V2, exportés depuis V2.
+`tools/convertir-releve.mjs` écrit maintenant dans `src/world/quartier.json` le nom de chaque mesh (`n`) et sa
+transformation exacte (`modeles`). Tout mesh du relevé cité dans `data/props.csv` (Name = nom du mesh) est posé avec son
+vrai modèle à la place de sa boîte ; les collisions restent celles du relevé. Exclus pour l'instant : `sm_Roof_01_02_Main_02`
+et `sm_Gutter_01_04` (posés inclinés, inclinaison à vérifier), `sm_WindowUmbrella_01_01` (bras sans toile).
+Les enseignes du pack Paris (« Café Nuage », « Glacier traditionnel »…) sont modernes : non utilisées.
+
