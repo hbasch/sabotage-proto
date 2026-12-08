@@ -60,8 +60,15 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
       const b = new THREE.Mesh(new THREE.BoxGeometry(l.Largeur, l.Hauteur, 0.06), [tranche, tranche, tranche, tranche, face, tranche]); b.position.z = 0.03; b.castShadow = true; o.add(b);
     } else if (l.Objet === 'vitre') {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(l.Largeur, l.Hauteur), new THREE.MeshBasicNodeMaterial({ map: texteEnseigne(l.Texte.split(' / '), 'vitre', 1024, 220), transparent: true, depthWrite: false }));
-      m.position.z = 0.02; o.add(m);
+      m.position.z = 0.02; m.renderOrder = 2; o.add(m);                    // après la vitre teintée (transparente aussi), sinon le bleu cache le lettrage
       const m2 = m.clone(); m2.rotation.y = Math.PI; m2.position.z = -0.02; o.add(m2);
+    } else if (l.Objet === 'bandes') {                                     // bandes de papier gommé en croix sur une vitre (contre les éclats)
+      const W = l.Largeur, H = l.Hauteur, e = 0.05, n = Math.max(1, Math.round(W / H)), pw = W / n;
+      const papier = new THREE.MeshStandardNodeMaterial({ color: 0xd8ccae, roughness: 0.95, side: THREE.DoubleSide });
+      const bande = (x: number, y: number, long: number, a: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(long, e), papier); m.position.set(x, y, 0); m.rotation.z = a; o.add(m); };
+      const diag = Math.hypot(pw, H), a = Math.atan2(H, pw);
+      for (let k = 0; k < n; k++) { const cx = -W / 2 + pw * (k + 0.5); bande(cx, 0, diag, a); bande(cx, 0, diag, -a); }
+      bande(0, 0, W, 0);
     } else if (l.Objet === 'store') {
       const [c1, c2] = (l.Texte || '#7a2a22 #e6dcc4').split(' ');
       const geo = new THREE.PlaneGeometry(l.Largeur, l.Hauteur, 1, 6); const pos = geo.attributes.position;
