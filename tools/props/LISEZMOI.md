@@ -51,3 +51,14 @@ vrai modèle à la place de sa boîte ; les collisions restent celles du relevé
 et `sm_Gutter_01_04` (posés inclinés, inclinaison à vérifier), `sm_WindowUmbrella_01_01` (bras sans toile).
 Les enseignes du pack Paris (« Café Nuage », « Glacier traditionnel »…) sont modernes : non utilisées.
 
+## SF5GASP (8 décembre 2026)
+
+- `unreal/export_devantures_sf5.py` puis `unreal/export_textures_sf5.py` dans l'éditeur SF5GASP : GLB + textures dans
+  `SF5GASP - Copie/Saved/ExportWeb`. Les textures Megascans (virtuelles) ne s'exportent pas.
+- Kit Montmartre (`SM_MTM_*`) : matériaux `M_MTM_Simple` / `M_MTM_Mur` traduits en teinte unie par `preparer.py`.
+- Cordonnerie, épicerie, huilerie : textures branchées dans le graphe Unreal, données à la main dans `materiaux_manuels.json`.
+  L'épicerie est le maillage de la cordonnerie avec un matériau renommé (`epicerie_mat`).
+- Immeubles de `Buildings_Import` (pbh_*, Combined) : textures 4k intégrées à chaque GLB. `alleger_glb.py` (à lancer sur le
+  PC) sort les images en JPEG 1024 dédoublonnés et ne garde que la géométrie ; `integrer_alleges.py` les ajoute au jeu.
+- `preparer.py` complète `materiaux.json` au lieu de l'écraser.
+
