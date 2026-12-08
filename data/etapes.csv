@@ -23,11 +23,11 @@ J41_090,1941,journee,21,aller,minot,,"Livrer le panier chez Madame Minot, au nor
 J41_100,1941,journee,22,parler,minot,MINOT_41,Entrer chez Madame Minot,,,60
 J41_110,1941,journee,23,aller,librairie,,Passer à la librairie d’Eduardo,,,20
 J41_120,1941,journee,24,parler,librairie,EMILE_41,Rejoindre Émile dans l’arrière-boutique,,,60
-J41_125,1941,journee,25,voixoff,librairie,VO_41,,,,10
-J41_130,1941,retour,26,aller,cour,,"Rentrer par la place jusqu’à la cour, l’arme dans le panier",arme_acceptee=1,,30
-J41_140,1941,retour,27,cacher,anfractuosite,CACHER_41,Glisser l’arme dans le trou du mur,arme_acceptee=1,,30
-J41_145,1941,retour,28,aller,cour,,Rentrer avant le couvre-feu,arme_acceptee=0,,20
-J41_150,1941,retour,29,parler,cour,GARD_41_SOIR,Bonsoir à la gardienne,,,10
+J41_130,1941,retour,25,aller,cour,,"Rentrer par la place jusqu’à la cour, l’arme dans le panier",arme_acceptee=1,,30
+J41_140,1941,retour,26,cacher,anfractuosite,CACHER_41,Glisser l’arme dans le trou du mur,arme_acceptee=1,,30
+J41_145,1941,retour,27,aller,cour,,Rentrer avant le couvre-feu,arme_acceptee=0,,20
+J41_150,1941,retour,28,parler,cour,GARD_41_SOIR,Bonsoir à la gardienne,,,10
+J41_155,1941,retour,29,voixoff,cour,VO_41,,,,10
 J41_160,1941,retour,30,aller,chambre,,Monter à la chambre,,,10
 J41B_000,1941b,journee,31,fondu,bougnat_comptoir,,22 août 1941,,,5
 J41B_010,1941b,journee,32,lire,bougnat_comptoir,JOURNAL_COMPTOIR_41,Regarder le journal posé sur le comptoir,,,30
