@@ -113,7 +113,8 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
     else {
       poseKit('fenetre_etage', x, z, ry, 0.06);
       // Persiennes : ouvertes en 1939 ; en 1941-42, souvent fermées ou entrouvertes (couvre-feu, défense passive)
-      for (const an of ANNEES) { const r = hasard(graine++); poseKit(an === '1939' || r < 0.35 ? 'persiennes_ouvertes' : r < 0.7 ? 'persiennes_fermees' : 'persiennes_entrouvertes', x, z, ry, an === '1939' || r < 0.35 ? 0.06 : 0.1, [an]); }
+      // Persiennes ouvertes du kit : battants à angle droit, ils dépassent dans la rue ; on laisse la fenêtre nue à la place.
+      for (const an of ANNEES) { const r = hasard(graine++); if (an === '1939' || r < 0.35) continue; poseKit(r < 0.7 ? 'persiennes_fermees' : 'persiennes_entrouvertes', x, z, ry, 0.1, [an]); }
     }
     if (hasard(graine++) < 0.5 && PROPS.has('soupirail')) poseKit('soupirail', x, z, ry, -0.49);
   };
