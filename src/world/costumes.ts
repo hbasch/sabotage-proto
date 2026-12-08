@@ -39,7 +39,9 @@ export const CHAPEAUX: Record<string, () => THREE.Object3D> = {
     g.add(piece(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2 + 0.3), m, v3(0, 0.03, 0.012), [-0.1, 0, 0], [0.127, 0.064, 0.15]));   // calotte prolongée sous l’équateur : elle rejoint le bandeau, même relevée devant
     g.add(piece(tour([[0.108, -0.004], [0.118, 0.012], [0.124, 0.032]], 28), m, v3(0, 0, 0.006), undefined, [1, 1, 1.12]));
     g.add(piece(new THREE.CylinderGeometry(0.105, 0.105, 0.007, 24, 1, false, -Math.PI / 2, Math.PI), m, v3(0, 0.006, 0.075), [0.3, 0, 0], [0.96, 1, 0.66]));
-    g.add(piece(new THREE.SphereGeometry(0.009, 8, 6), m, v3(0, 0.093, 0.008))); return g; },
+    g.add(piece(new THREE.SphereGeometry(0.009, 8, 6), m, v3(0, 0.093, 0.008)));
+    // Enfoncée sur le crâne (le sommet mesuré inclut le volume des cheveux) et un peu basculée vers l'avant, comme on la portait.
+    const porte = new THREE.Group(); porte.add(...g.children); porte.position.set(0, -0.014, -0.004); porte.rotation.x = 0.05; porte.scale.set(0.95, 1.18, 0.96); g.add(porte); return g; },
   // Feutre mou : calotte pincée, bord relevé derrière, ruban de gros-grain.
   feutre: () => { const g = new THREE.Group(), m = etoffe(0x3a3531, { grain: 0.12 });
     const cal = tour([[0.099, 0], [0.101, 0.05], [0.094, 0.09], [0.07, 0.108], [0.03, 0.1], [0, 0.092]]); { const p = cal.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (y > 0.07 && z > 0.02) p.setX(i, x * (1 - Math.min(0.35, (z - 0.02) * 5))); } cal.computeVertexNormals(); }
