@@ -35,8 +35,8 @@ function barre(a: THREE.Vector3, b: THREE.Vector3, r: number, m: THREE.Material,
 
 export const CHAPEAUX: Record<string, () => THREE.Object3D> = {
   // Casquette plate d'ouvrier : calotte ample tirée vers l'avant, bandeau, visière courte.
-  casquette: () => { const g = new THREE.Group(), m = etoffe(0x55504a, { grain: 0.22 });
-    g.add(piece(new THREE.SphereGeometry(1, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), m, v3(0, 0.03, 0.012), [-0.1, 0, 0], [0.127, 0.064, 0.15]));
+  casquette: () => { const g = new THREE.Group(), m = etoffe(0x55504a, { grain: 0.22, double: true });   // double face : le dessous de la calotte ne laisse plus voir le vide
+    g.add(piece(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2 + 0.3), m, v3(0, 0.03, 0.012), [-0.1, 0, 0], [0.127, 0.064, 0.15]));   // calotte prolongée sous l’équateur : elle rejoint le bandeau, même relevée devant
     g.add(piece(tour([[0.108, -0.004], [0.118, 0.012], [0.124, 0.032]], 28), m, v3(0, 0, 0.006), undefined, [1, 1, 1.12]));
     g.add(piece(new THREE.CylinderGeometry(0.105, 0.105, 0.007, 24, 1, false, -Math.PI / 2, Math.PI), m, v3(0, 0.006, 0.075), [0.3, 0, 0], [0.96, 1, 0.66]));
     g.add(piece(new THREE.SphereGeometry(0.009, 8, 6), m, v3(0, 0.093, 0.008))); return g; },

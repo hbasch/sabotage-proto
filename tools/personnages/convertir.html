@@ -65,7 +65,10 @@ for (const [nom, [dossier]] of Object.entries(MODELES)) {
       const suf = partie === 'body' ? '_epoque' : '';   // corps : vêtements retissés par textures.py
       const fichier = `./tex/${code}_${partie}_color${suf}.${opacite ? 'png' : 'jpg'}`;
       const n = new THREE.MeshStandardMaterial({ name: m.name, roughness: 0.85, metalness: 0, transparent: false, alphaTest: opacite ? 0.5 : 0, side: opacite ? THREE.DoubleSide : THREE.FrontSide });
-      promesses.push(tl.loadAsync(fichier).then(t => { t.colorSpace = THREE.SRGBColorSpace; n.map = t; }).catch(() => { n.color.set(0x777777); }));
+      // JPEG dans le GLB pour tout sauf la découpe (opacity) : fichiers deux à trois fois plus légers.
+      promesses.push(tl.loadAsync(fichier).then(t => { t.colorSpace = THREE.SRGBColorSpace; if (!opacite) t.userData.mimeType = 'image/jpeg'; n.map = t; }).catch(() => { n.color.set(0x777777); }));
+      // Relief des étoffes scannées (textures.py, tissus pris dans Unreal), s'il existe pour ce corps.
+      if (partie === 'body') promesses.push(tl.loadAsync(`./tex/${code}_body_normal.jpg`).then(t => { t.userData.mimeType = 'image/jpeg'; n.normalMap = t; }).catch(() => {}));
       return n;
     });
     c.material = Array.isArray(c.material) ? mats : mats[0];

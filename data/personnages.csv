@@ -9,7 +9,7 @@ m_minot,Monsieur Minot,bougnat_table1,,,0,0,0,,homme,Business_Male_03,,,feutre,,
 blum,Monsieur Blum,bougnat_comptoir,bougnat_table3,bougnat_table3,0,0,0,,homme,Business_Male_04,,,feutre,,etoile@1942
 eduardo,Eduardo,bougnat_table2,librairie,bougnat,0,0,0,,homme,Male_Adult_07,,,beret,,
 voisine,La voisine,,fenetre_voisine,fenetre_voisine,1,60,2000,,femme,Female_Adult_11,intermittent,anfractuosite,fichu,,
-soldat,Soldat,,controle41,barrage,1,90,1500,,soldat,Police_Male_03,fixe,place,casque,,ceinturon|fusil
+soldat,Soldat,,controle41,barrage,1,90,1500,,soldat,Police_Male_03,balaye,librairie,casque,,ceinturon|fusil
 patrouille,Patrouille,,,place,1,90,1800,,soldat,Police_Male_03,ronde,patrouille_b,casque,,ceinturon|fusil
 habitue_1,Un habitué,bougnat_table2,bougnat_table1,,0,0,0,,homme,Gardener_Male_01,,,casquette,,
 habitue_2,Un habitué,bougnat_table2,bougnat_table2,bougnat_table2,0,0,0,,homme,Business_Male_05,,,feutre,,
