@@ -9,7 +9,7 @@ export interface Rumeur { Name: string; Declencheur: string; Jour: string; Texte
 export interface Souvenir { Name: string; Categorie: string; Texte: string; Condition: string }
 export interface Flag { Name: string; Type: string; Defaut: number; Description: string }
 export interface Lieu { Name: string; Type: string; Libelle: string; X: number; Y: number; Z: number; Etat1939: string; Etat1941: string; Etat1942: string }
-export interface Personnage { Name: string; Libelle: string; Lieu1939: string; Lieu1941: string; Lieu1942: string; Temoin: number; ConeAngle: number; ConePortee: number; Condition: string; Silhouette: string; Modele: string; Regard: string; RegardCible: string; Chapeau: string; Tablier: string; Accessoires: string }
+export interface Personnage { Name: string; Libelle: string; Lieu1939: string; Lieu1941: string; Lieu1942: string; Temoin: number; ConeAngle: number; ConePortee: number; Condition: string; Silhouette: string; Modele: string; Regard: string; RegardCible: string; Chapeau: string; Tablier: string; Accessoires: string; Salut: string }
 export interface Decor { Name: string; Objet: string; X: number; Y: number; Z: number; Lacet: number; Echelle: number; Annees: string; Texte: string; Largeur: number; Hauteur: number }
 /** Document d'époque : affiche, avis, journal, photo, son de radio, ou page du carnet. Fichiers dans assets-jeu/archives/. */
 export interface Archive {

@@ -57,3 +57,7 @@ verbe_lire_affiche,lire l’affiche
 lecteur_provisoire,fac-similé provisoire
 lecteur_fermer,refermer
 etoile_inscription,Juif
+son_couper,Couper le son (touche M)
+son_remettre,Remettre le son (touche M)
+pas_encore,D’abord :
+verbe_saluer,saluer

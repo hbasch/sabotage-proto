@@ -27,6 +27,7 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
   for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => audio.reveiller());
   const quartier = construireQuartier(jeu.d, rendu.saturation); scene.add(quartier.groupe);
   const hud = creerHud(cadre, jeu, moteur);
+  hud.son(audio.coupe); hud.onSon = () => hud.son(audio.basculer());
   // Mémoire : s'ouvre quand on libère la souris (Échap) ou avec Tab ; le jeu est en pause tant qu'elle est ouverte.
   const memoire = creerMemoire(cadre, jeu); let avaitSouris = false;
   document.addEventListener('pointerlockchange', () => { const prise = document.pointerLockElement === canvas; if (!prise && avaitSouris && !debug.ouvert) memoire.montrer(true); if (prise) memoire.montrer(false); avaitSouris = prise; });
@@ -89,6 +90,7 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
 
   // --- Boucle
   const ecoute = { ligne: '', t: 0, pretexte: 0, regard: 0, clarte: 0 };
+  let salut = '', salutT = 0;
   let tension = 0; let parleurVise = '', viseLacet = 0, viseT = 0;
   let selection = 0; const ouverts = new Set<string>(); const v3 = new THREE.Vector3(); let avant = performance.now();
   hud.onChoix = i => { jeu.agir(i); selection = 0; };
@@ -111,6 +113,7 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
   function image(maintenant: number) {
     const dt = Math.max(0, Math.min(0.1, (maintenant - avant) / 1000)); avant = maintenant;
     const frappes = controles.lireFrappes();
+    if (frappes.includes('KeyM')) hud.son(audio.basculer());
     // Une affiche lue dans la rue : le jeu attend, E la referme.
     if (hud.lecture && !memoire.ouverte && !debug.ouvert) {
       if (frappes.includes('KeyE') || frappes.includes('Enter')) hud.lire(null);
@@ -185,7 +188,8 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
       tension += (Math.min(1, tCible) - tension) * Math.min(1, dt * (tCible > tension ? 1.5 : 0.6));
       hud.tension(tension); audio.coeur(tension); rendu.saturation.value = quartier.saturationJour() * (1 - tension * 0.45);
       const prochePlanque = discret && dist < 6;
-      hud.ambiance(enEcoute ? ecoute.clarte : 1, regardee && ecoute.regard > 0.6 ? jeu.d.textes.on_te_regarde : enEcoute && e.Jour === '1939' ? jeu.d.textes.aide_ecoute : prochePlanque ? (vue ? jeu.d.textes.on_te_voit : jeu.d.textes.personne) : '');
+      salutT -= dt; if (salutT <= 0 || v.genre !== 'etape') salut = '';
+      hud.ambiance(enEcoute ? ecoute.clarte : 1, salut || regardee && ecoute.regard > 0.6 ? jeu.d.textes.on_te_regarde : enEcoute && e.Jour === '1939' ? jeu.d.textes.aide_ecoute : prochePlanque ? (vue ? jeu.d.textes.on_te_voit : jeu.d.textes.personne) : '');
 
       if (v.genre === 'etape') {
         if (e.Type === 'fondu') { if (E) jeu.agir(); }
@@ -194,10 +198,20 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
         if (!invite && e.Type !== 'fondu') {                                // portes (changement de niveau)
           const passages = jeu.d.portes.flatMap(p => [[p.LieuA, p.LieuB, p.LibelleAversB], [p.LieuB, p.LieuA, p.LibelleBversA]]);
           const passage = passages.find(([de]) => { const pd = posLieu(lieu(de)); return Math.abs(pieds.y - pd.y) < 2 && Math.hypot(pieds.x - pd.x, pieds.z - pd.z) < PORTEE_PORTE; });
-          if (passage) {
+          // Tant que l'étape se joue à cet étage (la radio dans la chambre, la gardienne dans la cour), la porte attend.
+          const attendre = !!passage && e.Type !== 'aller' && Math.abs(posLieu(lieu(passage[0])).y - pc.y) < 2;
+          if (passage && attendre) { invite = `${jeu.d.textes.pas_encore} ${e.Objectif.charAt(0).toLowerCase()}${e.Objectif.slice(1)}`; }
+          else if (passage) {
             invite = passage[2];
             if (E) { placer(lieu(passage[1])); if (Math.abs(pieds.y - pc.y) < 2) controles.lacet = Math.atan2(pieds.x - pc.x, pieds.z - pc.z); }
           }
+        }
+        if (!invite && e.Type !== 'fondu') {                                // saluer quelqu'un qu'on regarde de près (personnages.csv, colonne Salut)
+          camera.getWorldDirection(v3); let qui: { nom: string; acteur: Acteur } | null = null, dMin = 2.2;
+          for (const a of acteurs) { const gp = a.acteur.groupe.position; const dx = gp.x - pieds.x, dz = gp.z - pieds.z, d = Math.hypot(dx, dz);
+            if (d < dMin && Math.abs(gp.y - pieds.y) < 1 && (dx * v3.x + dz * v3.z) / (d * (Math.hypot(v3.x, v3.z) || 1)) > 0.8) { dMin = d; qui = a; } }
+          const p = qui && jeu.d.personnages.find(x => x.Name === qui!.nom);
+          if (p?.Salut) { invite = jeu.d.textes.verbe_saluer; if (E) { salut = p.Salut; salutT = 4; } }
         }
         if (!invite && e.Type !== 'fondu') {                                // affiches qu'on peut lire de près
           const a = afficheVisee();

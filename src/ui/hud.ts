@@ -14,13 +14,18 @@ export function creerHud(parent: HTMLElement, jeu: Jeu, moteur: string) {
   const haut = el('haut'), date = el('date'), objectif = el('objectif'), porte = el('porte'); haut.append(date, objectif, porte);
   const alerte = el('alerte'); const vignette = el('vignette'); const invite = el('invite'), bas = el('bas'), fondu = el('fondu'), viseur = el('viseur'), etiquettes = el('etiquettes');
   const lien = document.createElement('a'); lien.className = 'lien'; lien.href = '#texte'; lien.textContent = t('mode_texte');
-  hud.append(vignette, etiquettes, viseur, haut, el('moteur', moteur), invite, alerte, bas, fondu, lien); parent.append(hud);
+  // Bouton pour couper le son (aussi touche M)
+  const son = document.createElement('button'); son.className = 'son'; son.type = 'button';
+  hud.append(vignette, etiquettes, viseur, haut, el('moteur', moteur), invite, alerte, bas, fondu, lien, son); parent.append(hud);
   const lecteur = creerLecteur(hud, t); let afficheLue: Archive | null = null;
   const archive = (n: string) => jeu.d.archives.find(a => a.Name === n);
   let cle = '';
   const pool: HTMLElement[] = [];
 
-  return {
+  const api = {
+    onSon: () => {},
+    /** Affiche l'état du son sur le bouton. */
+    son(coupe: boolean) { son.textContent = coupe ? '🔇' : '🔊'; son.title = son.ariaLabel = t(coupe ? 'son_remettre' : 'son_couper'); },
     onChoix: (_i: number) => {},
     /** Met à jour le texte. `inviteTexte` : verbe à afficher près du viseur, ou '' ; `selection` : choix surligné. */
     rendre(v: Vue, inviteTexte: string, selection: number, souris: boolean) {
@@ -75,4 +80,6 @@ export function creerHud(parent: HTMLElement, jeu: Jeu, moteur: string) {
       });
     },
   };
+  son.addEventListener('click', e => { e.stopPropagation(); api.onSon(); son.blur(); });
+  return api;
 }

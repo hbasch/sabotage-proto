@@ -46,3 +46,6 @@
 .hud .lecteur .legende{font:18px/1.45 Georgia,serif;color:#efe8d8;max-width:min(680px,90vw);text-align:center}
 .hud .lecteur .legende:empty{display:none}
 .hud .lecteur .aide{font-size:12px;opacity:.6;color:#efe8d8}
+
+.hud .son{position:absolute;right:12px;bottom:34px;pointer-events:auto;background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:6px;font-size:16px;line-height:1;padding:6px 8px;cursor:pointer}
+.hud .son:hover{background:rgba(0,0,0,.6)}

@@ -230,7 +230,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
         if (!auCafe(x, z) && !presDe(x, z, 3) && u > 1.6 && u < L - 1.6) {
           if (h < 0.3 && boutiques.length) { const def = boutiques[nb++ % boutiques.length]; poserBoutique(def, x, z, ry, 2.9); garnir(def, x + nx * 0.16, z + nz * 0.16, ry, 2.9); precedente = null; continue; }
           if (h < 0.48 && portes.length) { poserPorte(x, z, ry, portes[np++ % portes.length]); precedente = null; continue; }
-          if (h < 0.62 && PROPS.has('fenetre_rdc')) { poserFenetre(x, z, ry); precedente = null; continue; }
+          if (h < 0.74 && PROPS.has('fenetre_rdc')) { poserFenetre(x, z, ry); precedente = null; continue; }
         }
         const v: Variantes = {}; let une = false;
         for (const an of ANNEES_AFF) {

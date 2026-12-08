@@ -152,7 +152,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
       // Feuillage : des cartes (petits plans texturés de feuilles) autour de quelques touffes. Les normales pointent
       // depuis le cœur de la couronne : la lumière modèle l'arbre entier, pas chaque carte.
       const coeur = new THREE.Vector3(x, 5.3, z);
-      { const noyau = new THREE.IcosahedronGeometry(1.25, 1); noyau.scale(1, 0.8, 1); noyau.translate(x, 5.4, z); const n = noyau.attributes.position.count; const cols = new Float32Array(n * 3); for (let i = 0; i < n; i++) cols.set([teinte.r * 0.3, teinte.g * 0.3, teinte.b * 0.3], i * 3); noyau.setAttribute('color', new THREE.BufferAttribute(cols, 3)); noyau.computeVertexNormals(); feuilles.push(noyau); }
+      { const noyau = new THREE.IcosahedronGeometry(0.95, 2); noyau.scale(1.1, 0.75, 1.1); noyau.translate(x, 5.4, z); const n = noyau.attributes.position.count; const cols = new Float32Array(n * 3); for (let i = 0; i < n; i++) cols.set([teinte.r * 0.11, teinte.g * 0.16, teinte.b * 0.07], i * 3); noyau.setAttribute('color', new THREE.BufferAttribute(cols, 3)); noyau.computeVertexNormals(); feuilles.push(noyau); }
       for (let k = 0; k < 15; k++) {
         const a = h() * Math.PI * 2, r = Math.sqrt(h()) * 2.0, y = 4.5 + h() * 2.0 - r * 0.3, R = 0.7 + h() * 0.6;
         const cx = x + Math.cos(a) * r, cz = z + Math.sin(a) * r;
