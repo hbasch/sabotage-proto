@@ -33,11 +33,18 @@
   "ao": "door_handle_G_silver_Mixed_AO"
  },
  "MI_MTM_porte_peinte_vert": {
-  "couleur": "#27362c",
-  "rugosite": 0.55
+  "couleur": "#3a5242",
+  "rugosite": 0.55,
+  "metal": 0.0
  },
  "MI_MTM_porte_peinte_brun": {
-  "couleur": "#3b2a1f",
-  "rugosite": 0.6
+  "couleur": "#5a3f2c",
+  "rugosite": 0.6,
+  "metal": 0.0
+ },
+ "MI_MTM_Vitre": {
+  "couleur": "#56626c",
+  "rugosite": 0.1,
+  "metal": 0.0
  }
 }

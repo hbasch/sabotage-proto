@@ -350,9 +350,9 @@
    "metal": 0.0
   },
   "MI_MTM_Vitre": {
-   "couleur": "#2a3036",
-   "rugosite": 0.12,
-   "metal": 0.3
+   "couleur": "#56626c",
+   "rugosite": 0.1,
+   "metal": 0.0
   },
   "MI_MTM_Moellon": {
    "couleur": "#ede7dc",
@@ -659,12 +659,12 @@
    "metal": 0.0
   },
   "MI_MTM_porte_peinte_brun": {
-   "couleur": "#3b2a1f",
+   "couleur": "#5a3f2c",
    "rugosite": 0.6,
    "metal": 0.0
   },
   "MI_MTM_porte_peinte_vert": {
-   "couleur": "#27362c",
+   "couleur": "#3a5242",
    "rugosite": 0.55,
    "metal": 0.0
   }
