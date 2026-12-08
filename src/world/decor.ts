@@ -151,7 +151,10 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
   const pres = (x: number, z: number) => prises.some(p => Math.hypot(p.x - x, p.z - z) < 1.6);
   for (const p of pieces) {
     if (p.k !== 'bati') continue;
-    const m = new THREE.Matrix4().fromArray(p.m); const ex = new THREE.Vector3().setFromMatrixColumn(m, 0), ey = new THREE.Vector3().setFromMatrixColumn(m, 1), ez = new THREE.Vector3().setFromMatrixColumn(m, 2), c = new THREE.Vector3().setFromMatrixPosition(m);
+    // Axes du bloc : la verticale n'est pas toujours la 2e colonne (les brushes du relevé ont Z Unreal en 3e) ; on la cherche.
+    const m = new THREE.Matrix4().fromArray(p.m); const cols = [0, 1, 2].map(i => new THREE.Vector3().setFromMatrixColumn(m, i)), c = new THREE.Vector3().setFromMatrixPosition(m);
+    const iv = cols.reduce((b, v, i) => (Math.abs(v.y) / v.length() > Math.abs(cols[b].y) / cols[b].length() ? i : b), 0);
+    const [ex, ez] = cols.filter((_, i) => i !== iv), ey = cols[iv];
     const W = ex.length(), Hh = ey.length(), D = ez.length(); const haut = c.y + Hh / 2; if (Hh < 4 || haut < 6) continue;
     const epais = Math.min(W, D) >= 5;
     const etages = Math.floor((haut - 3.4) / 3.1);
