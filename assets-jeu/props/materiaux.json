@@ -1,5 +1,27 @@
 {
  "materiaux": {
+  "MI_Sweets": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "T_Cake_A.jpg",
+   "normale": "T_Cake_N.jpg",
+   "orm": "T_Cake_ARM.jpg"
+  },
+  "MI_TendaPasticceria02": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "decoupe": true,
+   "base": "T_Pasticceria_B.png",
+   "normale": "T_TendaBoulangerie_N.jpg",
+   "orm": "T_TendaBoulangerie_ARM.jpg"
+  },
+  "mi_BakeryBasket_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_BakeryBasket_01_01_bc.jpg",
+   "normale": "t_BakeryBasket_01_01_n.jpg",
+   "orm": "t_BakeryBasket_01_01_m_orm.jpg"
+  },
   "mi_Bollard_01_01": {
    "rugosite": 0.63,
    "metal": 0.0,
@@ -39,6 +61,12 @@
    "metal": 1.0,
    "base": "t_LampHanging_01_01_bc.jpg",
    "orm": "t_LampHanging_01_01_m_orm.jpg"
+  },
+  "mi_Manhole_01_01": {
+   "rugosite": 1.0,
+   "metal": 0.0,
+   "base": "t_Manhole_01_01_bc.jpg",
+   "normale": "t_Manhole_01_01_n.jpg"
   },
   "mi_TrafficLights_01_01": {
    "rugosite": 0.96,
@@ -99,9 +127,40 @@
    "base": "t_WickerChair_01_01_bc_t.jpg",
    "normale": "t_WickerChair_01_01_n.jpg",
    "orm": "t_WickerChair_01_01_m_orm.jpg"
+  },
+  "mi_WoodenBox_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_WoodenBox_01_01_bc.jpg",
+   "normale": "t_WoodenBox_01_01_n.jpg",
+   "orm": "t_WoodenBox_01_01_m_orm.jpg"
   }
  },
  "modeles": {
+  "SM_Basket": {
+   "chemin": "/Game/ParisStreet/Meshes/SM_Basket",
+   "taille_m": [
+    1.19,
+    2.26,
+    0.87
+   ]
+  },
+  "SM_TendaBoulangerie": {
+   "chemin": "/Game/ParisStreet/Meshes/SM_TendaBoulangerie",
+   "taille_m": [
+    0.82,
+    2.89,
+    1.12
+   ]
+  },
+  "sm_BakeryBasket_01_01": {
+   "chemin": "/Game/Paris/Environment/BakeryBasket_01/sm_BakeryBasket_01_01",
+   "taille_m": [
+    0.36,
+    0.36,
+    0.85
+   ]
+  },
   "sm_Bollard_01_01": {
    "chemin": "/Game/Paris/Environment/Bollard_01/sm_Bollard_01_01",
    "taille_m": [
@@ -134,12 +193,28 @@
     0.53
    ]
   },
+  "sm_Manhole_01_01": {
+   "chemin": "/Game/Paris/Environment/Manhole_01/sm_Manhole_01_01",
+   "taille_m": [
+    1.27,
+    1.29,
+    0.03
+   ]
+  },
   "sm_StreetLamp_02_01": {
    "chemin": "/Game/Paris/Environment/StreetLamp_02/sm_StreetLamp_02_01",
    "taille_m": [
     0.61,
     0.61,
     5.74
+   ]
+  },
+  "sm_StreetLamp_02_02": {
+   "chemin": "/Game/Paris/Environment/StreetLamp_02/sm_StreetLamp_02_02",
+   "taille_m": [
+    1.75,
+    0.61,
+    5.34
    ]
   },
   "sm_StreetLamp_03_01": {
@@ -172,6 +247,14 @@
     0.46,
     0.48,
     0.9
+   ]
+  },
+  "sm_WoodenBox_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/WoodenBox_01/sm_WoodenBox_01_01",
+   "taille_m": [
+    0.34,
+    0.2,
+    0.13
    ]
   }
  }

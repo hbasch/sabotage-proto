@@ -33,3 +33,12 @@ caisse à outils plastique), la machine à expresso à leviers et la tireuse (ap
 (moderne), le chevalet « Happy Hour », le fût de bière inox, l'étagère type Ikea, l'escabeau alu.
 Vélo : le cadre seul est exporté, les roues et la selle sont des maillages à part ; il faut exporter le niveau
 `Li_Bike_01_01` en entier (`unreal/export_velos.py`). Pas de fontaine Wallace dans les deux inventaires.
+
+## Ajouts du 8 décembre 2026 (ambiance de la rue)
+
+Pris dans l'export déjà fait de Sabotage_V2 (`Saved/ExportWeb/web_props.zip`, sans ouvrir l'éditeur) : cagette, corbeille à
+pain sur pied, panier d'osier, lambrequin « Boulangerie », plaque d'égout, candélabre à deux lanternes. Ils garnissent les
+boutiques selon les colonnes `Store` et `Etalage` de `data/devantures.csv` (code : `garnir` dans `src/world/decor.ts`).
+Écartés : transpalette, borne à incendie américaine, caisses à outils, carton moderne, fût inox, échelle alu, porte-vélos,
+lampes modernes, chevalet « Happy Hour », desserte victorienne. Les modèles déjà livrés gardent leur export de Sabotage_VS.
+

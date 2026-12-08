@@ -34,6 +34,16 @@ function grouper(parties: Partie[]): Partie[] {
   return [...par].map(([mat, gs]) => ({ mat, geo: mergeGeometries(gs, false)! }));
 }
 
+/** Tas de petites sphères tassées en dôme sur 0,36 × 0,6 m (fruits, légumes), graine fixe. */
+function tas(mat: string, r: number): Partie[] {
+  const gs: THREE.BufferGeometry[] = []; let g = 7; const h = () => { const v = Math.sin(g++ * 12.9898) * 43758.5453; return v - Math.floor(v); };
+  for (let x = -0.15; x <= 0.15; x += r * 1.7) for (let z = -0.27; z <= 0.27; z += r * 1.7) {
+    const dome = 0.06 + 0.07 * (1 - Math.hypot(x / 0.18, z / 0.3));
+    gs.push(place(new THREE.IcosahedronGeometry(r * (0.85 + h() * 0.3), 1), x + (h() - 0.5) * r * 0.5, Math.max(r, dome), z + (h() - 0.5) * r * 0.5, h(), h(), 0, [1, 0.9, 1]));
+  }
+  return [{ mat, geo: mergeGeometries(gs.map(x => x.toNonIndexed()), false)! }];
+}
+
 // ---------- Les objets. Origine au sol, face avant vers +z.
 function lucarne(vitre: string, rideaux: boolean): Partie[] {
   const p: Partie[] = [
@@ -193,6 +203,22 @@ export const OBJETS: Record<string, () => Partie[]> = {
     { mat: 'bois_fonce', geo: boite(0.7, 0.08, 0.02, 0, 0.66, 0.22) },
   ]),
   // ---------- Chambre de bonne
+  // Étal de primeur : tas de fruits ou de légumes (sphères tassées), à poser dans une cagette (0,36 × 0,6 m, 0,2 m de haut).
+  fruits_rouges: () => tas('fruit_rouge', 0.045), fruits_orange: () => tas('fruit_orange', 0.04), legumes: () => tas('legume_vert', 0.07), pommes_de_terre: () => tas('terre', 0.04),
+  // Bidon à lait en fer-blanc (crémerie, laiterie) : corps, épaulement, col, couvercle et deux poignées.
+  bidon_lait: () => grouper([
+    { mat: 'fer_blanc', geo: tour([[0, 0], [0.16, 0], [0.165, 0.02], [0.165, 0.42], [0.15, 0.48], [0.08, 0.55], [0.075, 0.62], [0.09, 0.63], [0.09, 0.66], [0, 0.68]], 18) },
+    ...[-1, 1].map(c => ({ mat: 'fer_blanc', geo: tige(v3(c * 0.165, 0.38, 0), v3(c * 0.2, 0.44, 0), 0.008) })),
+  ]),
+  // Présentoir à journaux de papeterie : chevalet de bois, deux pinces de journaux de chaque côté.
+  presentoir_journaux: () => {
+    const p: Partie[] = [];
+    for (const c of [-1, 1]) {
+      p.push({ mat: 'bois_fonce', geo: place(new THREE.BoxGeometry(0.62, 1.05, 0.03), 0, 0.52, c * 0.13, c * -0.25) });
+      for (const [x, y] of [[-0.15, 0.78], [0.15, 0.78], [-0.15, 0.36], [0.15, 0.36]]) p.push({ mat: 'papier', geo: place(new THREE.BoxGeometry(0.26, 0.34, 0.006), x, y, c * (0.15 - 0.247 * (y - 0.52)), c * -0.25) });
+    }
+    return grouper(p);
+  },
   // Lit en fer : tête vers -z, pieds vers +z ; sommier, matelas, drap rabattu, couverture de laine, oreiller.
   lit_fer: () => grouper([
     ...[-0.43, 0.43].flatMap(x => [{ mat: 'fonte', geo: tige(v3(x, 0, -0.95), v3(x, 1.15, -0.95), 0.018) }, { mat: 'fonte', geo: tige(v3(x, 0, 0.95), v3(x, 0.8, 0.95), 0.018) }, { mat: 'laiton', geo: place(new THREE.SphereGeometry(0.03, 8, 6), x, 1.17, -0.95) }, { mat: 'laiton', geo: place(new THREE.SphereGeometry(0.03, 8, 6), x, 0.82, 0.95) }]),
@@ -271,6 +297,7 @@ export function creerMateriauxObjets(): Record<string, THREE.Material> {
     plante: std(0x3f5a2e, 0.9), fleur: std(0xa3302a, 0.8), bonbons: std(0xb8503a, 0.6), osier: std(0x9c7a46, 0.95), croute: std(0xc08a4a, 0.8),
     couverture: std(0x5d6b78, 1), moellon: std(0x7d766a, 1), tapis: std(0x6b3a30, 1), email: std(0xf0efe8, 0.25), miroir: std(0xb9c4c9, 0.06, 1), platre: std(0xcfc6ac, 0.95),
     ciel_vitre: new THREE.MeshStandardNodeMaterial({ color: 0xdfe9f2, emissive: new THREE.Color(0xcfe0f2), emissiveIntensity: 1.3, roughness: 0.3 }), vitre_bleue: std(0x1f2c4a, 0.5),
+    fruit_rouge: std(0x9a2a1e, 0.45), fruit_orange: std(0xc9781e, 0.5), legume_vert: std(0x4f6b2c, 0.8), terre: std(0x7a6040, 0.95),
     drap: std(0x5b5e66, 1, 0, { side: THREE.DoubleSide }), drap_blanc: std(0xe8e4d8, 1, 0, { side: THREE.DoubleSide }),
   };
 }

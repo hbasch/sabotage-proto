@@ -8,3 +8,9 @@ lampe_suspendue,sm_LampHanging_01_01,1,0,1.2,,,Suspension en opaline (pack Paris
 caisse,sm_Chest_01_01,0.6,0,0,1,,Caisse en bois (pack Paris)
 colonne_morris,sm_ColumnAdvertising_01_01,1.3,0,0,,mi_ColumnAdvertising_01_03,Colonne Morris ; les affiches du jeu se collent sur le fût (pack Paris)
 grille_arbre,sm_TreeGrate_01_01,0.6,0,0,1,mi_Sidewalk_01_01,Grille d'arbre en fonte (pack Paris)
+cagette,sm_WoodenBox_01_01,2.1,90,0,1,,Cagette de bois (pack Paris), en long vers la rue
+corbeille_pain,sm_BakeryBasket_01_01,1,0,0,1,,Corbeille à pain en osier sur pied (pack Paris)
+panier,SM_Basket,0.26,0,0,1,,Panier d'osier à deux anses (pack ParisStreet, réduit)
+lambrequin_boulangerie,SM_TendaBoulangerie,1,180,0,1,,Lambrequin « Boulangerie » au-dessus de la vitrine
+plaque_egout,sm_Manhole_01_01,1,0,0.005,1,,Plaque d'égout dans son cadre de pavés (pack Paris)
+candelabre_double,sm_StreetLamp_02_02,0.85,0,0,,,Candélabre parisien à deux lanternes (pack Paris)

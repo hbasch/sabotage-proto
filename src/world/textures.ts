@@ -115,6 +115,32 @@ export function toileStore(c1: string, c2: string): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; return tex;
 }
 
+/** Réclame peinte à même le mur, passée par les années : aplat de fond, lettres en capitales sur plusieurs lignes (la première
+ *  plus grande), filet d'encadrement ; la peinture s'écaille par plaques (canal alpha) et se délave vers le bas. */
+export function reclamePeinte(lignes: string[], fond: string, encre: string, L: number, H: number): THREE.CanvasTexture {
+  const px = 128, cv = document.createElement('canvas'); cv.width = Math.round(L * px); cv.height = Math.round(H * px); const c = cv.getContext('2d')!;
+  const w = cv.width, h = cv.height;
+  c.fillStyle = fond; c.fillRect(0, 0, w, h);
+  c.strokeStyle = encre; c.lineWidth = h * 0.025; c.strokeRect(h * 0.05, h * 0.05, w - h * 0.1, h - h * 0.1);
+  c.fillStyle = encre; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const poids = lignes.map((_, i) => (i === 0 ? 1.7 : 1)), total = poids.reduce((a, b) => a + b, 0); let y = h * 0.12;
+  lignes.forEach((t, i) => {
+    const hl = (h * 0.76) * poids[i] / total; let taille = hl * 0.78;
+    c.font = `${i === 0 ? 'bold ' : ''}${taille}px Georgia, 'Times New Roman', serif`;
+    while (c.measureText(t).width > w * 0.88 && taille > 8) { taille *= 0.95; c.font = `${i === 0 ? 'bold ' : ''}${taille}px Georgia, 'Times New Roman', serif`; }
+    c.fillText(t, w / 2, y + hl / 2); y += hl;
+  });
+  // Usure : plaques écaillées (trous dans l'alpha), voile délavé, coulures verticales
+  let g = lignes.join('').length * 7 + w; const r = () => { const v = Math.sin(g++ * 12.9898) * 43758.5453; return v - Math.floor(v); };
+  c.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < (w * h) / 1400; i++) { c.globalAlpha = 0.2 + r() * 0.7; c.beginPath(); c.ellipse(r() * w, r() * h, 2 + r() * h * 0.05, 2 + r() * h * 0.03, r() * 3, 0, 7); c.fill(); }
+  for (let i = 0; i < w / 6; i++) { c.globalAlpha = 0.12 + r() * 0.2; c.fillRect(r() * w, r() * h * 0.6, 1 + r() * 3, h * (0.2 + r() * 0.6)); }
+  const voile = c.createLinearGradient(0, 0, 0, h); voile.addColorStop(0, 'rgba(0,0,0,0.08)'); voile.addColorStop(1, 'rgba(0,0,0,0.3)');
+  c.globalAlpha = 1; c.fillStyle = voile; c.fillRect(0, 0, w, h);
+  c.globalCompositeOperation = 'source-over';
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; return tex;
+}
+
 /** Enseigne peinte (lettres dorées sur fond sombre) ou plaque de rue émaillée (blanc sur bleu). */
 export function texteEnseigne(lignes: string[], style: 'enseigne' | 'plaque' | 'vitre', largeur = 1024, hauteur = 160, fond = '#2a3a30'): THREE.CanvasTexture {
   const cv = document.createElement('canvas'); cv.width = largeur; cv.height = hauteur; const c = cv.getContext('2d')!;
