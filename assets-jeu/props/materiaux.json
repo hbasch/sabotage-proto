@@ -529,22 +529,45 @@
    "metal": 0.0
   },
   "cordonnerie_mat": {
-   "garder": true
+   "base": "cordonnerie_BaseColor.jpg",
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "normale": "cordonnerie_Normal.jpg",
+   "orm": "cordonnerie_mat_orm.jpg"
   },
   "door_handle_G_silver": {
-   "garder": true
+   "base": "door_handle_G_silver_Base_color.jpg",
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "normale": "door_handle_G_silver_Normal.jpg",
+   "orm": "door_handle_G_silver_orm.jpg"
   },
   "house_number_12": {
-   "garder": true
+   "base": "house_number_12_Base_color.jpg",
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "normale": "house_number_12_Normal_OpenGL.jpg",
+   "orm": "house_number_12_orm.jpg"
   },
   "lantern_b_mat": {
-   "garder": true
+   "base": "lantern_b_Base_color.jpg",
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "normale": "lantern_b_Normal_OpenGL.jpg",
+   "orm": "lantern_b_mat_orm.jpg"
   },
   "shop": {
    "garder": true
   },
   "gaz_hatch": {
    "garder": true
+  },
+  "epicerie_mat": {
+   "base": "Epicerie_vitrine.jpg",
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "normale": "cordonnerie_Normal.jpg",
+   "orm": "epicerie_mat_orm.jpg"
   }
  },
  "modeles": {
@@ -1050,6 +1073,22 @@
     2.27,
     0.45,
     2.7
+   ]
+  },
+  "cordonnerie_shopfront_cordonnerie_shopfront": {
+   "chemin": "/Game/NewBuildings/cordonnerie_shopfront_textures/cordonnerie_shopfront_cordonnerie_shopfront",
+   "taille_m": [
+    6.39,
+    1.39,
+    4.26
+   ]
+  },
+  "cordonnerie_shopfront_epicerie": {
+   "chemin": "/Game/NewBuildings/cordonnerie_shopfront_textures/cordonnerie_shopfront_cordonnerie_shopfront",
+   "taille_m": [
+    6.39,
+    1.39,
+    4.26
    ]
   }
  }

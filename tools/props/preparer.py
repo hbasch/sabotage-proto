@@ -134,6 +134,17 @@ def main():
             mats[s['mi']] = materiau(src, s, cote)
         shutil.copy(os.path.join(src, 'glb', nom + '.glb'), os.path.join(SORTIE, nom + '.glb'))
         modeles[nom] = {'chemin': info['chemin'], 'taille_m': [round(x, 2) for x in b]}
+    # Matériaux donnés à la main (textures dans le graphe Unreal, pas en paramètres) : tools/props/materiaux_manuels.json
+    manuels = json.load(open(os.path.join(ICI, 'materiaux_manuels.json'), encoding='utf-8'))
+    for mi, t in manuels.items():
+        if mi.startswith('_') or lire(src, t['base']) is None:
+            continue
+        m = {'base': ecrire(lire(src, t['base']).convert('RGB'), t['base'], 1024), 'rugosite': 1.0, 'metal': 1.0}
+        if t.get('normale') and lire(src, t['normale']) is not None:
+            m['normale'] = ecrire(lire(src, t['normale']).convert('RGB'), t['normale'], 1024)
+        g = lambda k, d: lire(src, t[k]).convert('L').resize((512, 512)) if t.get(k) and lire(src, t[k]) is not None else Image.new('L', (512, 512), d)
+        m['orm'] = ecrire(Image.merge('RGB', (g('ao', 255), g('rugosite', 200), g('metal', 0))), mi + '_orm', 512)
+        mats[mi] = m
     json.dump({'materiaux': mats, 'modeles': modeles}, open(os.path.join(SORTIE, 'materiaux.json'), 'w'), indent=1, ensure_ascii=False)
     print(len(modeles), 'modèles,', len(mats), 'matériaux')
 

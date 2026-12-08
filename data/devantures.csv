@@ -4,7 +4,7 @@ DEV_CREMERIE,boutique,CRÈMERIE · BEURRE · ŒUFS · FROMAGES,#2f4f3a,,cremerie
 DEV_MERCERIE,boutique,MERCERIE · BONNETERIE,#34405c,,,store_banne_rouge,devanture_mtm,devanture_mtm_rideau
 DEV_QUINCAILLERIE,boutique,QUINCAILLERIE · COULEURS,#4a3b2a,1942,paniers,store_banne_rouge,devanture_mtm,devanture_mtm_rideau
 DEV_COIFFEUR,boutique,COIFFEUR · DAMES ET MESSIEURS,#1f3b4a,,,,devanture_mtm,devanture_mtm_rideau
-DEV_CORDONNERIE,boutique,CORDONNERIE · RESSEMELAGE,#5a3a20,,,,devanture_mtm,devanture_mtm_rideau
+DEV_CORDONNERIE,boutique,CORDONNERIE · RESSEMELAGE,#5a3a20,,,,cordonnerie,
 DEV_HERBORISTERIE,boutique,HERBORISTERIE,#33503a,,plantes,store_banne_rouge,devanture_mtm,devanture_mtm_rideau
 DEV_TEINTURERIE,boutique,TEINTURERIE · NETTOYAGE,#5c2f3f,1941|1942,,,devanture_mtm,devanture_mtm_rideau
 DEV_BOUCHERIE,boutique,BOUCHERIE,#7a1f1a,1942,,store_banne_rouge,devanture_mtm,devanture_mtm_rideau
@@ -28,3 +28,4 @@ DEV_PORTE_MINOT,porte,,#a87850,,,,,
 DEV_PORTE_BLUM,portillon,,#7fa890,,,,,
 DEV_PORTE_COUR,porte,,#4f6a55,,,,,
 DEV_HUILERIE,boutique,HUILERIE SAINT-MICHEL,#2f4a3e,,,,huilerie_saint_michel,
+DEV_EPICERIE,boutique,ÉPICERIE GÉNÉRALE,#2c3442,,primeur,,epicerie,

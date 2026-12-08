@@ -62,3 +62,5 @@ store_banne_rouge,sm_WindowUmbrella_02_01,1,-90,0,1,,Store banne rouge (pack Par
 devanture_mtm,SM_MTM_Devanture,1,90,0,1,,Devanture du kit Montmartre (SF5GASP), ouverte
 devanture_mtm_rideau,SM_MTM_Devanture_Rideau,1,90,0,1,,Devanture du kit Montmartre, rideau de fer baissé
 huilerie_saint_michel,huilerie_st_michael_storefront_shopfront,1,-90,0,1,,Devanture de l'Huilerie Saint-Michel (SF5GASP)
+cordonnerie,cordonnerie_shopfront_cordonnerie_shopfront,1,-90,0,1,,Devanture de cordonnerie (SF5GASP)
+epicerie,cordonnerie_shopfront_epicerie,1,-90,0,1,,Même devanture, texture « Épicerie générale » (SF5GASP)

@@ -87,6 +87,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
   const dehors = (x: number, z: number) => estLibre(x, z) && !(x > -23.3 && x < -6.7 && z > 8.2 && z < 17.3);   // pas dans la salle du café
   // Boutique : vrai modèle (devantures.csv, colonnes Modele et ModeleFerme = noms de props.csv) ou devanture dessinée.
   // Le kit Montmartre fait 3,06 m de large : étiré à la largeur de la devanture ; enseigne peinte sur son panneau.
+  const fondBoutique = new THREE.MeshStandardNodeMaterial({ color: 0x15171a, roughness: 0.9 });
   const poserBoutique = (def: Devanture, x: number, z: number, ry: number, W: number) => {
     if (!def.Modele || !PROPS.has(def.Modele)) { dev.boutique(x, z, ry, def, W); return; }
     const fermee = def.Fermee.split('|').filter(Boolean), kit = def.Modele.startsWith('devanture_mtm');
@@ -96,6 +97,8 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
       poseurs[an].ajouter(m, x, 0, z, ry, s, 1);
     }
     if (kit) dev.enseigneSeule(x, z, ry, def, W, 2.92, 0.2, Math.min(W - 0.4, 2.9)); else dev.enseigneSeule(x, z, ry, { ...def, Enseigne: '' }, W, 0, 0, 0);
+    // Les devantures sans intérieur (cordonnerie, épicerie, huilerie) : fond sombre derrière les vitrines, contre le mur.
+    if (!kit) { const f = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.3, 3.6), fondBoutique); f.position.set(x - Math.sin(ry) * 0.45, 1.9, z - Math.cos(ry) * 0.45); f.rotation.y = ry; groupe.add(f); }
   };
   // Garniture d'une boutique (devantures.csv) : store banne (colonne Store : deux couleurs, ou « lambrequin »), étal sur le trottoir
   // (colonne Etalage). En 1939, store tiré et étal plein ; en 1941-42, moins de stores tirés et des étals maigres ou vides ;
