@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><base href="/"><title>mesure</title>
+<script type="module">
+// Outil hors jeu : profil de la tête d'un modèle (rayons horizontaux depuis l'axe de l'os de la tête), pour ajuster les coiffures.
+import * as THREE from 'three/webgpu';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RACINE } from '../../src/engine/racine';
+const nom = new URLSearchParams(location.search).get('m') ?? 'Police_Male_03';
+const g = await new GLTFLoader().loadAsync(`${RACINE}personnages/${nom}.glb`); const m = g.scene; m.updateMatrixWorld(true);
+let tete = null; m.traverse(o => { if (!tete && /Head$/.test(o.name)) tete = o; });
+const corps = []; m.traverse(o => { if (o.isMesh) corps.push(o); });
+const tissu = h => { const mt = Array.isArray(h.object.material) ? h.object.material[h.face.materialIndex] : h.object.material; return !/equ|pistol|opacity/.test(mt.name); };
+const premier = () => rc.intersectObjects(corps, false).find(tissu);
+// Sommet : rayon vertical
+const t = tete.getWorldPosition(new THREE.Vector3()); const rc = new THREE.Raycaster();
+rc.set(new THREE.Vector3(t.x, 3, t.z), new THREE.Vector3(0, -1, 0)); const sommet = premier().point.y;
+const lignes = [`os tete ${t.x.toFixed(3)} ${t.y.toFixed(3)} ${t.z.toFixed(3)} sommet ${sommet.toFixed(3)}`];
+for (let dy = 0.01; dy <= 0.24; dy += 0.015) {
+  const y = sommet - dy, r = [];
+  for (const a of [0, 45, 90, 135, 180, 225, 270, 315]) {
+    const d = new THREE.Vector3(Math.sin(a * Math.PI / 180), 0, Math.cos(a * Math.PI / 180));
+    rc.set(new THREE.Vector3(t.x, y, t.z).addScaledVector(d, 0.5), d.clone().negate()); const h = premier();
+    r.push(h ? (0.5 - h.distance).toFixed(3) : '  -  ');
+  }
+  lignes.push(`-${dy.toFixed(3)} : ` + r.join(' '));
+}
+document.body.innerText = lignes.join('\n'); document.title = 'fini';
+</script>

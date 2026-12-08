@@ -23,7 +23,7 @@ for (const p of d.personnages) {
   if (!p.Modele || (voulus && !voulus.includes(p.Name))) continue;
   const a = creerActeur(p.Modele, p.Silhouette, pose, 0.2, () => new THREE.Group(), { chapeau: p.Chapeau, tablier: p.Tablier, femme: p.Silhouette === 'femme', texte: c => d.textes[c] ?? c, accessoires: accessoiresDuJour(p.Accessoires, q.get('jour') ?? '1942') });
   scene.add(a.groupe); await a.pret; a.maj(0.3, null);
-  for (const angle of [0.35, Math.PI + 0.6]) {
+  for (const angle of (q.get('angles')?.split(',').map(Number) ?? [0.35, Math.PI + 0.6])) {
     const y = buste ? 1.5 : 0.92, dist = buste ? 1.7 : 4.3;
     cam.position.set(Math.sin(angle) * dist, y + 0.15, Math.cos(angle) * dist); cam.lookAt(0, y, 0);
     await new Promise(res => setTimeout(res, 700)); await r.renderAsync(scene, cam);

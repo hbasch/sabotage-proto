@@ -74,19 +74,61 @@ export const CHAPEAUX: Record<string, () => THREE.Object3D> = {
     for (const c of [-1, 1]) { g.add(barre(v3(c * 0.078, -0.12, 0.05), noeud, 0.016, m, 6, 0.01)); g.add(barre(noeud, v3(c * 0.035, -0.225, 0.085), 0.012, m, 6, 0.004)); }
     g.add(piece(new THREE.SphereGeometry(0.017, 10, 8), m, noeud));
     g.add(piece(new THREE.ConeGeometry(0.07, 0.12, 12, 1, true), m, v3(0, -0.2, -0.085), [Math.PI + 0.35, 0, 0], [1, 1, 0.3])); return g; },
-  // Casque d'acier allemand modèle 35 : bombe, visière courte, couvre-nuque évasé qui descend sur les oreilles, jugulaire.
-  casque: () => { const g = new THREE.Group(), m = etoffe(0x414a3f, { grain: 0.06, rugosite: 0.55, metal: 0.25, double: true });
-    const c = tour([[0.158, -0.075], [0.15, -0.066], [0.132, -0.04], [0.126, -0.012], [0.125, 0.03], [0.116, 0.075], [0.09, 0.112], [0.05, 0.132], [0, 0.138]], 36), p = c.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (y > -0.012) continue;
-      const a = Math.atan2(x, z), devant = Math.max(0, Math.cos(a)), k = (-0.012 - y) / 0.063;      // k : 0 en haut de la jupe, 1 au bord
-      const y2 = -0.012 - k * (0.063 - devant * devant * 0.05), ev = 1 - devant * 0.1 * k; p.setXYZ(i, x * ev, y2, z * ev + devant * k * 0.012);
-    }
-    c.computeVertexNormals(); g.add(piece(c, m, v3(0, 0.004, -0.004), undefined, [1, 1, 1.14]));
-    const cuir = etoffe(0x1c1814, { grain: 0.05, rugosite: 0.6 });
-    for (const s of [-1, 1]) g.add(barre(v3(s * 0.118, -0.03, 0.01), v3(s * 0.06, -0.165, 0.06), 0.006, cuir, 5));
-    g.add(barre(v3(-0.06, -0.165, 0.06), v3(0.06, -0.165, 0.06), 0.006, cuir, 5)); return g; },
+  // Casque d'acier allemand modèle 35, ajusté sur la tête mesurée (17 × 19 cm, front 8 cm sous le sommet) :
+  // bombe, visière courte qui ombre les yeux, jupe évasée qui descend sur les oreilles et la nuque, bord roulé,
+  // rivets d'aération, coiffe de cuir dedans, jugulaire plate sous le menton.
+  casque: () => casque35(),
 };
+
+const lisse = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function casque35(): THREE.Object3D {
+  const g = new THREE.Group();
+  const peinture = etoffe(0x474d45, { grain: 0.09, rugosite: 0.66, metal: 0.2, double: true });
+  const Rx = 0.108, Rz = 0.124, H = 0.113, ye = -0.005, cz = 0.0045;        // demi-largeur, demi-longueur, hauteur de la bombe, équateur
+  const NA = 96, ND = 22, NJ = 12;                                         // pas en azimut, rangs de la bombe, rangs de la jupe
+  // Jupe selon l'azimut a (0 devant) : profondeur sous l'équateur, évasement au bord, courbure.
+  const jupe = (a: number) => {
+    const f = lisse(0.42, 1.2, Math.abs(a)), d = lisse(1.7, 3.0, Math.abs(a));
+    return { prof: 0.016 + 0.05 * f + 0.014 * d, eva: 0.027 * (1 - f) + 0.021 * f * (1 - d) + 0.04 * d, k: 1.15 + 1.05 * f };
+  };
+  const point = (a: number, rang: number, v = new THREE.Vector3()) => {
+    const sa = Math.sin(a), ca = Math.cos(a), n = new THREE.Vector2(sa / Rx, ca / Rz).normalize();
+    if (rang <= ND) { const e = (Math.PI / 2) * (1 - rang / ND), h = Math.pow(Math.cos(e), 0.85); return v.set(Rx * sa * h, ye + H * Math.sin(e), cz + Rz * ca * h); }
+    const j = jupe(a), t = (rang - ND) / NJ, o = j.eva * Math.pow(t, j.k);
+    return v.set(Rx * sa + n.x * o, ye - j.prof * t, cz + Rz * ca + n.y * o);
+  };
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [], R = ND + NJ;
+  for (let r = 0; r <= R; r++) for (let i = 0; i <= NA; i++) { const p = point((i / NA) * Math.PI * 2 - Math.PI, r); pos.push(p.x, p.y, p.z); uv.push(i / NA * 4, r / R * 2); }
+  for (let r = 0; r < R; r++) for (let i = 0; i < NA; i++) { const a0 = r * (NA + 1) + i, b0 = a0 + NA + 1; idx.push(a0, b0, a0 + 1, a0 + 1, b0, b0 + 1); }
+  const coque = new THREE.BufferGeometry(); coque.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); coque.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); coque.setIndex(idx); coque.computeVertexNormals();
+  g.add(piece(coque, peinture));
+  // Bord roulé : un tube qui suit le bord de la jupe.
+  const bord: THREE.Vector3[] = []; for (let i = 0; i < NA; i++) bord.push(point((i / NA) * Math.PI * 2 - Math.PI, R));
+  g.add(piece(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bord, true), NA, 0.0035, 6, true), peinture));
+  // Rivets d'aération, un de chaque côté au-dessus de la tempe.
+  for (const c of [-1, 1]) {
+    const a = c * 1.38, p = point(a, Math.round(ND * 0.72)), n = p.clone().sub(new THREE.Vector3(0, ye, cz)).normalize();
+    const r = piece(new THREE.CylinderGeometry(0.0065, 0.0072, 0.006, 14), peinture, p.clone().addScaledVector(n, 0.0015)); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n); g.add(r);
+    const t = piece(new THREE.CircleGeometry(0.0028, 10), etoffe(0x141513), p.clone().addScaledVector(n, 0.0047)); t.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n); g.add(t);
+  }
+  // Coiffe de cuir : bandeau à l'intérieur, sous la visière.
+  const cuir = etoffe(0x4a3222, { grain: 0.12, rugosite: 0.7, double: true });
+  g.add(piece(new THREE.CylinderGeometry(1, 1, 0.03, 48, 1, true), cuir, v3(0, ye - 0.012, cz), undefined, [Rx - 0.011, 1, Rz - 0.011]));
+  // Jugulaire : ruban de cuir de 15 mm, d'une attache à l'autre en passant sous le menton.
+  const cote = [v3(0.095, -0.03, 0.012), v3(0.08, -0.085, 0.036), v3(0.064, -0.128, 0.064), v3(0.036, -0.156, 0.084), v3(0, -0.162, 0.09)];
+  const trace = [...cote, ...cote.slice(0, -1).reverse().map(p => v3(-p.x, p.y, p.z))];
+  const courbe = new THREE.CatmullRomCurve3(trace), M = 40, rp: number[] = [], ri: number[] = [];
+  for (let k = 0; k <= M; k++) {
+    const t = k / M, p = courbe.getPointAt(t), tg = courbe.getTangentAt(t), n = v3(p.x, 0, p.z - 0.01).normalize(), l = tg.clone().cross(n).normalize().multiplyScalar(0.0075);
+    p.addScaledVector(n, 0.002); rp.push(p.x - l.x, p.y - l.y, p.z - l.z, p.x + l.x, p.y + l.y, p.z + l.z);
+    if (k) { const q = (k - 1) * 2; ri.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+  }
+  const ruban = new THREE.BufferGeometry(); ruban.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); ruban.setIndex(ri); ruban.computeVertexNormals();
+  g.add(piece(ruban, cuir));
+  g.add(piece(new THREE.BoxGeometry(0.004, 0.018, 0.012), etoffe(0x8d8f88, { rugosite: 0.35, metal: 0.9 }), v3(0.082, -0.078, 0.033)));
+  g.rotation.x = 0.03; g.position.y = -0.011;                              // porté bas, un peu sur le front : la visière arrive aux sourcils
+  const porte = new THREE.Group(); porte.add(g); return porte;
+}
 
 /** Tablier noué à la taille : il enveloppe le devant et les hanches.
  *  Origine à la taille, devant vers +z. */
@@ -112,6 +154,8 @@ export interface Reperes {
   mainD: THREE.Vector3; mainG: THREE.Vector3; avantBrasD: THREE.Vector3; avantBrasG: THREE.Vector3;
   /** Point de la surface du corps visé depuis l'avant (ou l'arrière) à la hauteur y et au décalage x. */
   surface(x: number, y: number, devant?: boolean): THREE.Vector3;
+  /** Premier point du corps touché par un rayon (repère du personnage), ou null. */
+  rayon(origine: THREE.Vector3, direction: THREE.Vector3): THREE.Vector3 | null;
 }
 type Os = 'bassin' | 'buste' | 'mainD' | 'mainG' | 'epauleG';
 export const ACCESSOIRES: Record<string, (r: Reperes, texte: (cle: string) => string) => { objet: THREE.Object3D; os: Os }> = {
@@ -139,14 +183,19 @@ export const ACCESSOIRES: Record<string, (r: Reperes, texte: (cle: string) => st
     return { objet: g, os: 'bassin' }; },
   // Fusil Mauser 98k porté à la bretelle sur l'épaule droite, canon vers le haut.
   fusil: r => { const g = new THREE.Group(), bois = etoffe(0x4a3020, { grain: 0.12, rugosite: 0.6 }), acier = etoffe(0x24262a, { rugosite: 0.4, metal: 0.8 }), cuir = etoffe(0x3a2a1c, { rugosite: 0.6 });
-    const e = r.epauleD, dos = r.surface(e.x + 0.05, e.y - 0.25, false), x = e.x + 0.03, z = dos.z - 0.05;
-    const crosse = v3(x + 0.02, e.y - 0.74, z + 0.01), bouche = v3(x - 0.03, e.y + 0.34, z - 0.02), d = bouche.clone().sub(crosse).normalize();
+    const e = r.epauleD, dos = r.surface(e.x + 0.05, e.y - 0.25, false), x = e.x - 0.01, z = dos.z - 0.05;
+    const crosse = v3(x + 0.03, e.y - 0.76, z + 0.01), bouche = v3(x - 0.05, e.y + 0.3, z - 0.03), d = bouche.clone().sub(crosse).normalize();
     g.add(barre(crosse, crosse.clone().addScaledVector(d, 0.3), 0.03, bois, 8, 0.022));
     g.add(barre(crosse.clone().addScaledVector(d, 0.3), crosse.clone().addScaledVector(d, 0.88), 0.022, bois, 8, 0.017));
     g.add(barre(crosse.clone().addScaledVector(d, 0.5), bouche, 0.0085, acier, 8));
     g.add(barre(crosse.clone().addScaledVector(d, 0.36).add(v3(0.03, 0, 0)), crosse.clone().addScaledVector(d, 0.42).add(v3(0.055, -0.02, 0)), 0.006, acier, 6));
-    const haut = crosse.clone().addScaledVector(d, 0.8), bas = crosse.clone().addScaledVector(d, 0.14), ep = e.clone().add(v3(-0.02, 0.05, 0.02)), av = r.surface(e.x - 0.02, e.y - 0.3, true).add(v3(0, 0, 0.012));
-    g.add(barre(haut, ep, 0.009, cuir, 5), barre(ep, av, 0.009, cuir, 5), barre(av, bas, 0.009, cuir, 5)); return { objet: g, os: 'buste' }; },
+    // Bretelle : du battant haut, elle passe sur l'épaule, redescend devant et file sous le bras vers la crosse.
+    const haut = crosse.clone().addScaledVector(d, 0.8).add(v3(0, 0, 0.02)), bas = crosse.clone().addScaledVector(d, 0.1).add(v3(0, 0, 0.025)), xs = e.x * 0.72;
+    const dessus = (r.rayon(v3(xs, e.y + 0.5, 0), v3(0, -1, 0)) ?? v3(xs, e.y + 0.08, 0)).add(v3(0, 0.008, 0));
+    const devant = r.surface(xs, e.y - 0.12, true).add(v3(0, 0, 0.012)), aisselle = r.surface(e.x * 0.86, e.y - 0.22, true).add(v3(0, 0, 0.008));
+    const trace = new THREE.CatmullRomCurve3([haut, dessus.clone().add(v3(0, 0, -0.06)), dessus, dessus.clone().add(v3(0, -0.05, 0.065)), devant, aisselle, bas]);
+    g.add(piece(new THREE.TubeGeometry(trace, 60, 0.0065, 5, false), cuir, undefined, undefined));
+    return { objet: g, os: 'buste' }; },
   // Étoile jaune cousue sur le côté gauche de la poitrine (ordonnance du 29 mai 1942). L'inscription vient de textes.csv.
   etoile: (r, texte) => { const cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d')!;
     const tri = (rot: number) => { c.beginPath(); for (let k = 0; k < 3; k++) { const a = rot + k * 2.0944; c.lineTo(128 + Math.sin(a) * 118, 128 - Math.cos(a) * 118); } c.closePath(); };

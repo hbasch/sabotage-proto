@@ -11,6 +11,37 @@ const MODELES = {   // nom du modèle : [dossier du dépôt, code des textures]
   Business_Male_03: ['Professions', 'm020'], Business_Male_04: ['Professions', 'm015'], Male_Adult_07: ['Adults', 'm013'], Female_Adult_11: ['Adults', 'f011'],
   Police_Male_03: ['Professions', 'm172'], Gardener_Male_01: ['Professions', 'm106'], Business_Male_05: ['Professions', 'm016'], Female_Adult_15: ['Adults', 'f018'],
 };
+// Le policier a sa casquette modelée dans la tête : on retire ces triangles (zones sombres et grises sous le visage,
+// dans l'atlas de la tête) pour lui poser un casque.
+const SANS_CASQUETTE = { Police_Male_03: 'm172_head' };
+async function retirerCasquette(o, nomMat) {
+  const img = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = `./tex/${nomMat}_color.jpg`; });
+  const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const c = cv.getContext('2d'); c.drawImage(img, 0, 0);
+  const px = c.getImageData(0, 0, img.width, img.height).data; let retires = 0;
+  o.traverse(m => {
+    if (!m.isSkinnedMesh) return;
+    const mats = Array.isArray(m.material) ? m.material : [m.material];
+    const g = m.geometry, uv = g.attributes.uv, n = g.index ? g.index.count : g.attributes.position.count;
+    const idx = g.index ? Array.from(g.index.array) : [...Array(n).keys()];
+    const groupes = g.groups.length ? g.groups : [{ start: 0, count: n, materialIndex: 0 }];
+    const garde = [], ng = [];
+    for (const gr of groupes) {
+      const debut = garde.length, cible = mats[gr.materialIndex]?.name === nomMat;
+      for (let t = gr.start; t < gr.start + gr.count; t += 3) {
+        if (cible) {
+          let u = 0, v = 0; for (let k = 0; k < 3; k++) { u += uv.getX(idx[t + k]) / 3; v += uv.getY(idx[t + k]) / 3; }
+          const x = Math.min(img.width - 1, Math.floor(((u % 1) + 1) % 1 * img.width)), y = Math.min(img.height - 1, Math.floor((1 - (((v % 1) + 1) % 1)) * img.height));
+          const p = (y * img.width + x) * 4, mx = Math.max(px[p], px[p + 1], px[p + 2]) / 255, mn = Math.min(px[p], px[p + 1], px[p + 2]) / 255;
+          if (y > img.height * 0.51 && mx < 0.34 && mx - mn < 0.1) { retires++; continue; }
+        }
+        garde.push(idx[t], idx[t + 1], idx[t + 2]);
+      }
+      ng.push({ start: debut, count: garde.length - debut, materialIndex: gr.materialIndex });
+    }
+    g.setIndex(garde); g.clearGroups(); for (const x of ng) g.addGroup(x.start, x.count, x.materialIndex);
+  });
+  console.log('casquette retirée :', retires, 'triangles');
+}
 const ANIMS = { m: ['m_idle_neutral_01', 'm_sit_chair_idle_neutral_01', 'm_gestic_talk_neutral_01'], f: ['f_idle_neutral_01', 'f_sit_chair_idle_neutral_01', 'f_gestic_talk_neutral_01'] };
 const NOMS = ['debout', 'assis', 'parle'];
 
@@ -19,7 +50,9 @@ const fbx = new FBXLoader(mgr), tl = new THREE.TextureLoader();
 const enB64 = buf => { let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
 const sortie = {};
 
+const seul = new URLSearchParams(location.search).get('seul');
 for (const [nom, [dossier]] of Object.entries(MODELES)) {
+  if (seul && nom !== seul) continue;
   const o = await fbx.loadAsync(`./source/Assets/Avatars/${dossier}/${nom}/Export/${nom}.fbx`);
   o.animations = [];
   const promesses = [];
@@ -38,6 +71,7 @@ for (const [nom, [dossier]] of Object.entries(MODELES)) {
     c.material = Array.isArray(c.material) ? mats : mats[0];
   });
   await Promise.all(promesses);
+  if (SANS_CASQUETTE[nom]) await retirerCasquette(o, SANS_CASQUETTE[nom]);
   o.scale.setScalar(0.01); o.name = nom;
   const glb = await new GLTFExporter().parseAsync(o, { binary: true, onlyVisible: false });
   sortie[`${nom}.glb`] = enB64(glb);

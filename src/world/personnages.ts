@@ -94,6 +94,10 @@ function habiller(m: THREE.Object3D, tenue: Tenue) {
   const reperes: Reperes = {
     taille: local(bassin).add(new THREE.Vector3(0, 0.1, 0)), poitrine: local(buste), epauleG: local(epG), epauleD: local(epD),
     mainD: local(mainD), mainG: local(mainG), avantBrasD: local(os(/R_Forearm$/)), avantBrasG: local(os(/L_Forearm$/)),
+    rayon(o, d) {
+      rayon.set(o.clone().applyMatrix4(monde), d.clone().transformDirection(monde)); const t = rayon.intersectObjects(corps, false).find(h => { const ms = (h.object as THREE.Mesh).material; const mt = Array.isArray(ms) ? ms[h.face!.materialIndex] : ms; return mt.visible !== false && h.object.visible; });
+      return t ? t.point.clone().applyMatrix4(inverse) : null;
+    },
     surface(x, y, devant = true) {
       const o = new THREE.Vector3(x, y, devant ? 1.5 : -1.5).applyMatrix4(monde), d = new THREE.Vector3(0, 0, devant ? -1 : 1).transformDirection(monde);
       rayon.set(o, d); const t = rayon.intersectObjects(corps, false)[0];
