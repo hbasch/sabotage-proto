@@ -23,6 +23,7 @@ La version compilée est enregistrée dans `jeu/` : après une modification, lan
 - `test/` : tests sans écran.
 - `tools/` : scripts hors jeu. `node tools/convertir-releve.mjs` régénère le quartier depuis `tools/releve/montmartre_layout.json`.
 - `PARKING.md` : les idées hors périmètre.
+- `references/paris/` : photos d'époque, base de tout travail visuel. `captures/` : planches photo / avant / après. La méthode est dans `CLAUDE.md`.
 
 ## Format des CSV
 
