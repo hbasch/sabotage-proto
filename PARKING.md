@@ -20,3 +20,11 @@ Idées hors périmètre du proto. Rien ici n'est dans le code.
 - Stores rouge magenta trop saturés : toiles rayées ou écrues délavées.
 - Montmartre : pente, escaliers, toits de zinc, ateliers vitrés, Sacré-Cœur au loin, figurants, plaques de rue émaillées (texture d'époque à trouver).
 - Étalonnage par année plus marqué (1941 froid et terne, 1942 pâle).
+
+## Critique 2 (9 décembre, après les immeubles Hero), reste à faire
+- Immeuble du Bougnat : bloc plat à fenêtres peintes et toit-terrasse au milieu des Hero ; lui donner un Hero (J ou PS) ou au moins un toit mansardé à lucarnes, en gardant la devanture.
+- Chambre : trop longue (7-8 m), plafond plat, plafonnier énorme ; garde-corps du Hero visible dans l'embrasure.
+- Chez les Blum (J42_130) : bloc brut (murs gris, planches bleutées) ; papier peint, parquet, porte.
+- Toits Hero presque blancs vus d'en haut ; enduit et soubassement trop propres (coulures sous les appuis).
+- Bord de carte : grand plan beige visible au-delà des toits depuis la hauteur.
+- « CAFÉ CASSE-CROÛTE » de la vitrine peut-être à l'envers vu de la rue.
