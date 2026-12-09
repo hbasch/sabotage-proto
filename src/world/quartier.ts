@@ -215,7 +215,18 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   const carre = (x: number, z: number, dx: number, dz: number): [number, number][] => [[x - dx, z - dz], [x + dx, z - dz], [x + dx, z + dz], [x - dx, z + dz]];
   const pose = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; groupe.add(o); return o; };
   const bois = new THREE.MeshStandardNodeMaterial({ color: 0x4a3626, roughness: 0.6 });
-  const mursSol = q.murs.filter(m => m.y0 < 1.2 && m.y1 > 0.4);
+  // Murs du relevé dont un immeuble Hero a pris la place (plus de la moitié de leur emprise dessous) : leurs pièces ne sont
+  // plus dessinées, donc ni collision ni boutique ou trottoir posés le long (sinon un mur invisible au milieu de la rue).
+  const dedans = (p: [number, number][], x: number, z: number) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < p[j][0] + (p[i][0] - p[j][0]) * (z - p[j][1]) / (p[i][1] - p[j][1])) c = !c; return c; };   // quel que soit le sens du polygone
+  const dansHero = (x: number, z: number) => emprises.some(e => dedans(e.p, x, z));
+  const remplaceParHero = (m: Mur) => {
+    if (m.g || m.y1 < 2.8) return false;
+    const xs = m.p.map(v => v[0]), zs = m.p.map(v => v[1]); let n = 0, dessous = 0;
+    for (let x = Math.min(...xs) + 0.25; x < Math.max(...xs); x += 0.5) for (let z = Math.min(...zs) + 0.25; z < Math.max(...zs); z += 0.5) if (dedans(m.p, x, z)) { n++; if (dansHero(x, z)) dessous++; }
+    return n > 0 && dessous / n > 0.5;
+  };
+  const mursReleve = q.murs.filter(m => !remplaceParHero(m));
+  const mursSol = mursReleve.filter(m => m.y0 < 1.2 && m.y1 > 0.4);
   const estLibre = (x: number, z: number) => !mursSol.some(m => { const xs = m.p.map(v => v[0]), zs = m.p.map(v => v[1]); return x >= Math.min(...xs) && x <= Math.max(...xs) && z >= Math.min(...zs) && z <= Math.max(...zs) && dansPolygone(m.p, x, z); });
   const afficheur = new Afficheur(d); groupe.add(afficheur.groupe);
   const decor = construireDecor(d, q.pieces, estLibre, afficheur, mursSol, (x, z) => sousHero(x, z, 1.2)); groupe.add(decor.groupe); mursMeubles.push(...decor.murs);
@@ -280,7 +291,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   const brume = new THREE.Fog(0xdfe6e8, 40, 520);
 
   const dirSoleil = new THREE.Vector3(0.3, 0.8, 0.3); let moment = ''; let satJour = 1; let teinteJ: [number, number, number] = [1, 1, 1];
-  const tous = [...q.murs, ...mursMeubles];
+  const tous = [...mursReleve, ...mursMeubles];
   return {
     groupe, affiches: afficheur.liste,
     murs: (jour, ouverts) => tous.filter(m => present(m.g, jour) && !(m.g && ouverts.has(m.g))),
