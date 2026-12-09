@@ -199,7 +199,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   }
 
   // Décor : café, objets de decor.csv, détails de façade
-  const mursMeubles: Mur[] = [];
+  const mursMeubles: Mur[] = emprises.map(e => ({ p: e.p, y0: -1, y1: e.y1 }));   // immeubles Hero : leur volume bloque le passage
   const carre = (x: number, z: number, dx: number, dz: number): [number, number][] => [[x - dx, z - dz], [x + dx, z - dz], [x + dx, z + dz], [x - dx, z + dz]];
   const pose = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; groupe.add(o); return o; };
   const bois = new THREE.MeshStandardNodeMaterial({ color: 0x4a3626, roughness: 0.6 });
