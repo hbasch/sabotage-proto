@@ -3,6 +3,7 @@ import * as THREE from 'three/webgpu';
 import { float, mix, mx_fractal_noise_float, normalize, positionLocal, smoothstep, time, uniform, vec3 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import brut from './quartier.json';
+import mobilier from './mobilier.json';   // café de SF5GASP (tools/convertir-mobilier.mjs)
 import { dansPolygone, type Mur } from './collision';
 import { construireDecor, posDecor } from './decor';
 import { PROPS, declarerProps, defensePassive, piecesModele } from './modeles';
@@ -71,7 +72,10 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   const parGroupe = new Map<string, THREE.Object3D[]>();
   // Vrais modèles de la map d'Eloi (pack Paris exporté), à la transformation exacte du relevé ; collisions inchangées (murs du relevé).
   { const parNom = new Map<string, THREE.Matrix4[]>();
-    for (const o of q.modeles) if (PROPS.has(o.n)) (parNom.get(o.n) ?? parNom.set(o.n, []).get(o.n)!).push(new THREE.Matrix4().fromArray(o.m));
+    // Tables et chaises de SF5GASP qui tomberaient sur une table de jeu (lieux.csv, Type table) : on garde celles du jeu, où l'on s'assoit.
+    const tablesJeu = d.lieux.filter(l => l.Type === 'table').map(l => [l.Y / 100, -l.X / 100]);
+    const cafeSf5 = (mobilier as { cafe: { n: string; m: number[] }[] }).cafe.filter(o => !(/Table_01|WickerChair|Wooden_Chair/.test(o.n) && tablesJeu.some(([x, z]) => Math.hypot(o.m[12] - x, o.m[14] - z) < 1.5)));
+    for (const o of [...q.modeles, ...cafeSf5]) if (PROPS.has(o.n)) (parNom.get(o.n) ?? parNom.set(o.n, []).get(o.n)!).push(new THREE.Matrix4().fromArray(o.m));
     for (const [n, liste] of parNom) piecesModele(PROPS.get(n)!).then(pcs => { for (const pc of pcs ?? []) {
       const im = new THREE.InstancedMesh(pc.geo, pc.mat, liste.length); liste.forEach((m, i) => im.setMatrixAt(i, m));
       im.instanceMatrix.needsUpdate = true; im.castShadow = pc.role !== 'verre'; im.receiveShadow = true; im.frustumCulled = false; groupe.add(im);

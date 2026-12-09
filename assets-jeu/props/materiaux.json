@@ -237,11 +237,9 @@
    "masque_emissif": "t_StreetLamp_03_02_m_e.jpg"
   },
   "mi_Table_01_01": {
-   "rugosite": 1.0,
-   "metal": 1.0,
-   "base": "t_Table_01_01_bc_t.jpg",
-   "normale": "t_Table_01_01_n.jpg",
-   "orm": "t_Table_01_01_m_orm.jpg"
+   "rugosite": 0.72,
+   "metal": 0.0,
+   "base": "t_Table_01_01_bc_t.jpg"
   },
   "mi_TreeGrate_01_01": {
    "rugosite": 0.65,
@@ -809,6 +807,229 @@
    "base": "t_WickerChair_01_06_bc.jpg",
    "normale": "t_WickerChair_01_06_n.jpg",
    "orm": "t_WickerChair_01_06_m_orm.jpg"
+  },
+  "MI_Bed_NN_02b": {
+   "rugosite": 0.72,
+   "metal": 0.0,
+   "normale": "TX_Bed_NN_02b_NRM.jpg"
+  },
+  "MI_Stove_NN_01a": {
+   "rugosite": 0.72,
+   "metal": 0.0,
+   "normale": "TX_Stove_NN_01a_NRM.jpg"
+  },
+  "MI_Small_Table_NN_01a": {
+   "rugosite": 0.72,
+   "metal": 0.0,
+   "normale": "TX_TableSmall_NN_01a_NRM.jpg"
+  },
+  "MI_Table_NN_01a": {
+   "rugosite": 0.72,
+   "metal": 0.0,
+   "normale": "TX_Table_NN_01a_NRM.jpg"
+  },
+  "defaultMat": {
+   "rugosite": 0.72,
+   "metal": 0.0
+  },
+  "mi_Books_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_Books_01_01_bc_t.jpg",
+   "normale": "t_Books_01_01_n.jpg",
+   "orm": "t_Books_01_01_m_orm.jpg"
+  },
+  "mi_CeilingPanel_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_CeilingPanel_01_01_bc.jpg",
+   "normale": "t_CeilingPanel_01_01_n.jpg",
+   "orm": "t_CeilingPanel_01_01_m_orm.jpg"
+  },
+  "mi_Chrome_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_Chrome_01_01_bc.jpg",
+   "orm": "t_Chrome_01_01_m_orm.jpg"
+  },
+  "mi_Glass_01_01": {
+   "rugosite": 0.08,
+   "metal": 0.0,
+   "transparent": true,
+   "opacite": 0.35,
+   "role": "verre",
+   "couleur": "#9aa3a0"
+  },
+  "mi_CeramicWhite_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_CeramicWhite_01_01_bc_t.jpg",
+   "orm": "t_CeramicWhite_01_01_m_orm.jpg"
+  },
+  "mi_CeramicBeige_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_CeramicBeige_01_01_bc.jpg",
+   "normale": "t_baseNormalMap_01_01.jpg",
+   "orm": "t_CeramicBeige_01_01_m_orm.jpg"
+  },
+  "mi_Door_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_Door_01_01_bc.jpg",
+   "normale": "t_Door_01_01_n.jpg",
+   "orm": "t_Door_01_01_m_orm.jpg"
+  },
+  "mi_FloorTiles_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_FloorTiles_01_01_bc.jpg",
+   "normale": "t_FloorTiles_01_01_n.jpg",
+   "orm": "t_FloorTiles_01_01_m_orm.jpg"
+  },
+  "mi_FloorWoodPlanks_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_FloorWood_Planks_01_01_bc.jpg",
+   "normale": "t_FloorWood_Planks_01_01_n.jpg",
+   "orm": "t_FloorWood_Planks_01_01_m_orm.jpg"
+  },
+  "mi_Flower_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_Flower_01_01_bc_t.jpg",
+   "normale": "t_Flower_01_01_n.jpg",
+   "orm": "t_Flower_01_01_m_orm.jpg"
+  },
+  "mi_JarCookies_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_JarCookies_01_01_bc_t.jpg",
+   "normale": "t_JarCookies_01_01_n.jpg",
+   "orm": "t_JarCookies_01_01_m_orm.jpg"
+  },
+  "mi_Lounge_01_02": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_Lounge_01_02_bc.jpg",
+   "normale": "t_Lounge_01_02_n.jpg",
+   "orm": "t_Lounge_01_02_m_orm.jpg"
+  },
+  "mi_Lounge_01_03": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_Lounge_01_03_bc.jpg",
+   "normale": "t_Lounge_01_03_n.jpg",
+   "orm": "t_Lounge_01_03_m_orm.jpg"
+  },
+  "mi_Lounge_01_04": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_Lounge_01_04_bc.jpg",
+   "normale": "t_Lounge_01_04_n.jpg",
+   "orm": "t_Lounge_01_04_m_orm.jpg"
+  },
+  "mi_Menu_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_Menu_01_01_bc.jpg",
+   "normale": "t_Menu_01_01_n.jpg",
+   "orm": "t_Menu_01_01_m_orm.jpg"
+  },
+  "mi_NapkinBeige_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_Napkin_Beige_01_01_bc.jpg",
+   "normale": "t_Napkin_Beige_01_01_n.jpg",
+   "orm": "t_Napkin_Beige_01_01_m_orm.jpg"
+  },
+  "mi_NapkinBlack_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_Napkin_Black_01_01_bc.jpg",
+   "normale": "t_Napkin_Black_01_01_n.jpg",
+   "orm": "t_Napkin_Black_01_01_m_orm.jpg"
+  },
+  "mi_PictureFrameMenu_01_01": {
+   "rugosite": 0.25,
+   "metal": 0.0,
+   "base": "t_PictureFrameMenu_01_01_bc_t.jpg"
+  },
+  "mi_PictureFrameMenu_01_02": {
+   "rugosite": 0.25,
+   "metal": 0.0,
+   "base": "t_PictureFrameMenu_01_02_bc_t.jpg"
+  },
+  "mi_Pillar_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_Pillar_01_01_bc.jpg",
+   "normale": "t_Pillar_01_01_n.jpg",
+   "orm": "t_Pillar_01_01_m_orm.jpg"
+  },
+  "mi_Pillar_01_02": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_Pillar_01_02_bc.jpg",
+   "normale": "t_Pillar_01_02_n.jpg",
+   "orm": "t_Pillar_01_02_m_orm.jpg"
+  },
+  "mi_Plant_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_Plant_01_01_bc_t.jpg",
+   "normale": "t_Plant_01_01_n.jpg",
+   "orm": "t_Plant_01_01_m_orm.jpg"
+  },
+  "mi_WallPlasterColored_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_WallPlaster_01_02_bc.jpg",
+   "normale": "t_WallPlaster_01_02_n.jpg",
+   "orm": "t_WallPlaster_01_02_m_orm.jpg"
+  },
+  "mi_Tray_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_Tray_01_01_bc.jpg",
+   "normale": "t_Tray_01_01_n.jpg",
+   "orm": "t_Tray_01_01_m_orm.jpg"
+  },
+  "mi_Trolley_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_Trolley_01_01_bc_t.jpg",
+   "normale": "t_Trolley_01_01_n.jpg",
+   "orm": "t_Trolley_01_01_m_orm.jpg"
+  },
+  "mi_WickerHanger_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_WickerHanger_01_01_bc.jpg",
+   "normale": "t_WickerHanger_01_01_n.jpg",
+   "orm": "t_WickerHanger_01_01_m_orm.jpg"
+  },
+  "mi_Wicker_Planter_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_WickerPlanter_01_01_bc.jpg",
+   "normale": "t_WickerPlanter_01_01_n.jpg",
+   "orm": "t_WickerPlanter_01_01_m_orm.jpg"
+  },
+  "mi_WickerSofa_01_01": {
+   "rugosite": 1.0,
+   "metal": 1.0,
+   "base": "t_WickerSofa_01_01_bc.jpg",
+   "normale": "t_WickerSofa_01_01_n.jpg",
+   "orm": "t_WickerSofa_01_01_m_orm.jpg"
+  },
+  "mi_Glass_01_01_Transparent": {
+   "rugosite": 0.08,
+   "metal": 0.0,
+   "transparent": true,
+   "opacite": 0.35,
+   "role": "verre",
+   "couleur": "#9aa3a0"
   }
  },
  "modeles": {
@@ -1458,6 +1679,934 @@
     0.44,
     0.22,
     0.29
+   ]
+  },
+  "Newspaper": {
+   "chemin": "/Game/StreetAssets/Newspaper/Newspaper",
+   "taille_m": [
+    0.68,
+    0.49,
+    0.03
+   ]
+  },
+  "SM_Bed_NN_02b": {
+   "chemin": "/Game/OldWest/VOL1/Meshes/SM_Bed_NN_02b",
+   "taille_m": [
+    1.55,
+    2.04,
+    0.28
+   ]
+  },
+  "SM_Stove_NN_01a": {
+   "chemin": "/Game/OldWest/VOL5/Meshes/SM_Stove_NN_01a",
+   "taille_m": [
+    0.96,
+    0.7,
+    0.84
+   ]
+  },
+  "SM_TableSmall_NN_01a": {
+   "chemin": "/Game/OldWest/VOL11/Meshes/SM_TableSmall_NN_01a",
+   "taille_m": [
+    0.86,
+    0.56,
+    0.78
+   ]
+  },
+  "SM_Table_NN_01a": {
+   "chemin": "/Game/OldWest/VOL1/Meshes/SM_Table_NN_01a",
+   "taille_m": [
+    1.24,
+    0.83,
+    0.77
+   ]
+  },
+  "S_Wooden_Chair_uknkaffaw_lod3_Var1": {
+   "chemin": "/Game/Megascans/3D_Assets/Wooden_Chair_uknkaffaw/S_Wooden_Chair_uknkaffaw_lod3_Var1",
+   "taille_m": [
+    0.49,
+    0.43,
+    0.85
+   ]
+  },
+  "coffee_pot": {
+   "chemin": "/Game/Sabotage/Cafe/Props/coffee_pot/StaticMeshes/coffee_pot",
+   "taille_m": [
+    5.01,
+    5.52,
+    8.8
+   ]
+  },
+  "sm_Beadboard_01_02": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Beadboard_01/sm_Beadboard_01_02",
+   "taille_m": [
+    2.0,
+    0.1,
+    1.3
+   ]
+  },
+  "sm_Beadboard_01_03": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Beadboard_01/sm_Beadboard_01_03",
+   "taille_m": [
+    1.0,
+    0.1,
+    1.3
+   ]
+  },
+  "sm_Beadboard_01_04": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Beadboard_01/sm_Beadboard_01_04",
+   "taille_m": [
+    0.5,
+    0.1,
+    1.3
+   ]
+  },
+  "sm_Beadboard_01_05": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Beadboard_01/sm_Beadboard_01_05",
+   "taille_m": [
+    0.3,
+    0.1,
+    1.3
+   ]
+  },
+  "sm_Beadboard_01_06": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Beadboard_01/sm_Beadboard_01_06",
+   "taille_m": [
+    0.24,
+    0.17,
+    1.3
+   ]
+  },
+  "sm_Beadboard_01_07": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Beadboard_01/sm_Beadboard_01_07",
+   "taille_m": [
+    0.2,
+    0.2,
+    1.3
+   ]
+  },
+  "sm_Beadboard_01_08": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Beadboard_01/sm_Beadboard_01_08",
+   "taille_m": [
+    0.2,
+    0.1,
+    1.3
+   ]
+  },
+  "sm_Beadboard_01_09": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Beadboard_01/sm_Beadboard_01_09",
+   "taille_m": [
+    0.1,
+    0.1,
+    1.3
+   ]
+  },
+  "sm_Beadboard_01_10": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Beadboard_01/sm_Beadboard_01_10",
+   "taille_m": [
+    2.0,
+    0.1,
+    0.5
+   ]
+  },
+  "sm_Beadboard_01_11": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Beadboard_01/sm_Beadboard_01_11",
+   "taille_m": [
+    0.2,
+    0.1,
+    0.5
+   ]
+  },
+  "sm_Beadboard_01_12": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Beadboard_01/sm_Beadboard_01_12",
+   "taille_m": [
+    0.1,
+    0.1,
+    0.5
+   ]
+  },
+  "sm_Books_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Books_01/sm_Books_01_01",
+   "taille_m": [
+    0.62,
+    0.2,
+    0.34
+   ]
+  },
+  "sm_Books_01_02": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Books_01/sm_Books_01_02",
+   "taille_m": [
+    0.53,
+    0.22,
+    0.31
+   ]
+  },
+  "sm_Bottle_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Bottle_01/sm_Bottle_01_01",
+   "taille_m": [
+    0.08,
+    0.08,
+    0.32
+   ]
+  },
+  "sm_Bottle_01_02": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Bottle_01/sm_Bottle_01_02",
+   "taille_m": [
+    0.09,
+    0.09,
+    0.33
+   ]
+  },
+  "sm_Bottle_01_03": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Bottle_01/sm_Bottle_01_03",
+   "taille_m": [
+    0.08,
+    0.08,
+    0.31
+   ]
+  },
+  "sm_Bottle_01_04": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Bottle_01/sm_Bottle_01_04",
+   "taille_m": [
+    0.08,
+    0.08,
+    0.35
+   ]
+  },
+  "sm_CeilingPanel_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/CeilingPanel_01/sm_CeilingPanel_01_01",
+   "taille_m": [
+    1.4,
+    1.4,
+    0.07
+   ]
+  },
+  "sm_CounterRailing_01_02": {
+   "chemin": "/Game/Paris/Environment/Restaurant/CounterRailing_01/sm_CounterRailing_01_02",
+   "taille_m": [
+    1.0,
+    0.17,
+    0.19
+   ]
+  },
+  "sm_CounterRailing_01_03": {
+   "chemin": "/Game/Paris/Environment/Restaurant/CounterRailing_01/sm_CounterRailing_01_03",
+   "taille_m": [
+    0.75,
+    0.17,
+    0.19
+   ]
+  },
+  "sm_CounterRailing_01_04": {
+   "chemin": "/Game/Paris/Environment/Restaurant/CounterRailing_01/sm_CounterRailing_01_04",
+   "taille_m": [
+    3.5,
+    0.13,
+    0.06
+   ]
+  },
+  "sm_CounterRailing_01_05": {
+   "chemin": "/Game/Paris/Environment/Restaurant/CounterRailing_01/sm_CounterRailing_01_05",
+   "taille_m": [
+    1.0,
+    0.13,
+    0.06
+   ]
+  },
+  "sm_CounterRailing_01_06": {
+   "chemin": "/Game/Paris/Environment/Restaurant/CounterRailing_01/sm_CounterRailing_01_06",
+   "taille_m": [
+    0.75,
+    0.13,
+    0.06
+   ]
+  },
+  "sm_Counter_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Counter_01/sm_Counter_01_01",
+   "taille_m": [
+    1.11,
+    1.11,
+    1.2
+   ]
+  },
+  "sm_Counter_01_02": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Counter_01/sm_Counter_01_02",
+   "taille_m": [
+    0.8,
+    0.7,
+    1.2
+   ]
+  },
+  "sm_Counter_01_06": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Counter_01/sm_Counter_01_06",
+   "taille_m": [
+    0.8,
+    0.5,
+    0.93
+   ]
+  },
+  "sm_Counter_01_07": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Counter_01/sm_Counter_01_07",
+   "taille_m": [
+    0.8,
+    0.5,
+    0.93
+   ]
+  },
+  "sm_Counter_01_10": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Counter_01/sm_Counter_01_10",
+   "taille_m": [
+    0.8,
+    0.35,
+    1.32
+   ]
+  },
+  "sm_Counter_01_11": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Counter_01/sm_Counter_01_11",
+   "taille_m": [
+    0.05,
+    0.33,
+    1.32
+   ]
+  },
+  "sm_Counter_01_13": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Counter_01/sm_Counter_01_13",
+   "taille_m": [
+    0.1,
+    0.07,
+    1.03
+   ]
+  },
+  "sm_Counter_01_14": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Counter_01/sm_Counter_01_14",
+   "taille_m": [
+    0.1,
+    0.07,
+    0.93
+   ]
+  },
+  "sm_Cutlery_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Cutlery_01/sm_Cutlery_01_01",
+   "taille_m": [
+    0.21,
+    0.05,
+    0.02
+   ]
+  },
+  "sm_Cutlery_01_02": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Cutlery_01/sm_Cutlery_01_02",
+   "taille_m": [
+    0.21,
+    0.02,
+    0.01
+   ]
+  },
+  "sm_Cutlery_01_03": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Cutlery_01/sm_Cutlery_01_03",
+   "taille_m": [
+    0.19,
+    0.03,
+    0.02
+   ]
+  },
+  "sm_Cutlery_01_04": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Cutlery_01/sm_Cutlery_01_04",
+   "taille_m": [
+    0.16,
+    0.02,
+    0.02
+   ]
+  },
+  "sm_Cutlery_01_05": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Cutlery_01/sm_Cutlery_01_05",
+   "taille_m": [
+    0.14,
+    0.03,
+    0.01
+   ]
+  },
+  "sm_DishGlass_01_03": {
+   "chemin": "/Game/Paris/Environment/Restaurant/DishGlass_01/sm_DishGlass_01_03",
+   "taille_m": [
+    0.08,
+    0.08,
+    0.2
+   ]
+  },
+  "sm_Dish_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Dish_01/sm_Dish_01_01",
+   "taille_m": [
+    0.15,
+    0.12,
+    0.07
+   ]
+  },
+  "sm_Dish_01_03": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Dish_01/sm_Dish_01_03",
+   "taille_m": [
+    0.25,
+    0.25,
+    0.02
+   ]
+  },
+  "sm_Dish_01_04": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Dish_01/sm_Dish_01_04",
+   "taille_m": [
+    0.18,
+    0.18,
+    0.03
+   ]
+  },
+  "sm_DoorFrame_01_02": {
+   "chemin": "/Game/Paris/Environment/Restaurant/DoorFrame_01/sm_DoorFrame_01_02",
+   "taille_m": [
+    2.0,
+    0.55,
+    2.4
+   ]
+  },
+  "sm_DoorFrame_01_03": {
+   "chemin": "/Game/Paris/Environment/Restaurant/DoorFrame_01/sm_DoorFrame_01_03",
+   "taille_m": [
+    1.3,
+    0.55,
+    2.4
+   ]
+  },
+  "sm_Door_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Door_01/sm_Door_01_01",
+   "taille_m": [
+    1.0,
+    0.13,
+    2.25
+   ]
+  },
+  "sm_FloorTiles_01_02": {
+   "chemin": "/Game/Paris/Environment/Restaurant/FloorTiles_01/sm_FloorTiles_01_02",
+   "taille_m": [
+    2.1,
+    2.1,
+    0.1
+   ]
+  },
+  "sm_FloorTiles_01_04": {
+   "chemin": "/Game/Paris/Environment/Restaurant/FloorTiles_01/sm_FloorTiles_01_04",
+   "taille_m": [
+    1.48,
+    2.1,
+    0.1
+   ]
+  },
+  "sm_FloorTiles_01_07": {
+   "chemin": "/Game/Paris/Environment/Restaurant/FloorTiles_01/sm_FloorTiles_01_07",
+   "taille_m": [
+    1.2,
+    1.2,
+    0.1
+   ]
+  },
+  "sm_FloorTiles_01_10": {
+   "chemin": "/Game/Paris/Environment/Restaurant/FloorTiles_01/sm_FloorTiles_01_10",
+   "taille_m": [
+    0.3,
+    1.2,
+    0.1
+   ]
+  },
+  "sm_FloorTiles_01_13": {
+   "chemin": "/Game/Paris/Environment/Restaurant/FloorTiles_01/sm_FloorTiles_01_13",
+   "taille_m": [
+    1.5,
+    0.6,
+    0.1
+   ]
+  },
+  "sm_FloorTiles_01_15": {
+   "chemin": "/Game/Paris/Environment/Restaurant/FloorTiles_01/sm_FloorTiles_01_15",
+   "taille_m": [
+    0.6,
+    0.6,
+    0.1
+   ]
+  },
+  "sm_FloorTiles_01_17": {
+   "chemin": "/Game/Paris/Environment/Restaurant/FloorTiles_01/sm_FloorTiles_01_17",
+   "taille_m": [
+    1.5,
+    0.3,
+    0.1
+   ]
+  },
+  "sm_FloorTiles_01_21": {
+   "chemin": "/Game/Paris/Environment/Restaurant/FloorTiles_01/sm_FloorTiles_01_21",
+   "taille_m": [
+    2.4,
+    0.3,
+    0.1
+   ]
+  },
+  "sm_FloorTiles_01_23": {
+   "chemin": "/Game/Paris/Environment/Restaurant/FloorTiles_01/sm_FloorTiles_01_23",
+   "taille_m": [
+    0.6,
+    0.3,
+    0.1
+   ]
+  },
+  "sm_FloorWoodPlanks_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/FloorWoodPlanks_01/sm_FloorWoodPlanks_01_01",
+   "taille_m": [
+    7.25,
+    7.4,
+    0.1
+   ]
+  },
+  "sm_Flower_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Flower_01/sm_Flower_01_01",
+   "taille_m": [
+    0.12,
+    0.16,
+    0.4
+   ]
+  },
+  "sm_Flower_01_03": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Flower_01/sm_Flower_01_03",
+   "taille_m": [
+    0.09,
+    0.09,
+    0.38
+   ]
+  },
+  "sm_JarCookies_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/JarCookies_01/sm_JarCookies_01_01",
+   "taille_m": [
+    0.17,
+    0.15,
+    0.18
+   ]
+  },
+  "sm_Lounge_01_02": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Lounge_01/sm_Lounge_01_02",
+   "taille_m": [
+    0.8,
+    0.73,
+    1.18
+   ]
+  },
+  "sm_Lounge_01_03": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Lounge_01/sm_Lounge_01_03",
+   "taille_m": [
+    0.4,
+    0.73,
+    1.18
+   ]
+  },
+  "sm_Lounge_01_04": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Lounge_01/sm_Lounge_01_04",
+   "taille_m": [
+    0.89,
+    0.88,
+    1.18
+   ]
+  },
+  "sm_Menu_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Menu_01/sm_Menu_01_01",
+   "taille_m": [
+    0.3,
+    0.1,
+    0.37
+   ]
+  },
+  "sm_MouldingCrown_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/MouldingCrown_01/sm_MouldingCrown_01_01",
+   "taille_m": [
+    2.0,
+    0.15,
+    0.25
+   ]
+  },
+  "sm_MouldingCrown_01_02": {
+   "chemin": "/Game/Paris/Environment/Restaurant/MouldingCrown_01/sm_MouldingCrown_01_02",
+   "taille_m": [
+    1.0,
+    0.15,
+    0.25
+   ]
+  },
+  "sm_MouldingCrown_01_03": {
+   "chemin": "/Game/Paris/Environment/Restaurant/MouldingCrown_01/sm_MouldingCrown_01_03",
+   "taille_m": [
+    0.5,
+    0.15,
+    0.25
+   ]
+  },
+  "sm_MouldingCrown_01_04": {
+   "chemin": "/Game/Paris/Environment/Restaurant/MouldingCrown_01/sm_MouldingCrown_01_04",
+   "taille_m": [
+    0.3,
+    0.15,
+    0.25
+   ]
+  },
+  "sm_MouldingCrown_01_06": {
+   "chemin": "/Game/Paris/Environment/Restaurant/MouldingCrown_01/sm_MouldingCrown_01_06",
+   "taille_m": [
+    0.2,
+    0.2,
+    0.25
+   ]
+  },
+  "sm_Napkin_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Napkin_01/sm_Napkin_01_01",
+   "taille_m": [
+    0.26,
+    0.12,
+    0.03
+   ]
+  },
+  "sm_Napkin_01_02": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Napkin_01/sm_Napkin_01_02",
+   "taille_m": [
+    0.26,
+    0.27,
+    0.18
+   ]
+  },
+  "sm_PictureFrameMenu_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/PictureFrameMenu_01/sm_PictureFrameMenu_01_01",
+   "taille_m": [
+    0.6,
+    0.03,
+    1.0
+   ]
+  },
+  "sm_PictureFrameMenu_01_04": {
+   "chemin": "/Game/Paris/Environment/Restaurant/PictureFrameMenu_01/sm_PictureFrameMenu_01_04",
+   "taille_m": [
+    1.0,
+    0.03,
+    0.6
+   ]
+  },
+  "sm_Pillar_02_03": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Pillar_01/sm_Pillar_02_03",
+   "taille_m": [
+    0.27,
+    0.27,
+    3.9
+   ]
+  },
+  "sm_Pillar_03_02": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Pillar_01/sm_Pillar_03_02",
+   "taille_m": [
+    0.42,
+    0.42,
+    3.9
+   ]
+  },
+  "sm_Plant_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Plant_01/sm_Plant_01_01",
+   "taille_m": [
+    1.0,
+    0.27,
+    0.22
+   ]
+  },
+  "sm_Plant_01_02": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Plant_01/sm_Plant_01_02",
+   "taille_m": [
+    0.42,
+    0.3,
+    0.54
+   ]
+  },
+  "sm_Slab_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Slab_01/sm_Slab_01_01",
+   "taille_m": [
+    1.2,
+    0.6,
+    0.1
+   ]
+  },
+  "sm_Slab_01_02": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Slab_01/sm_Slab_01_02",
+   "taille_m": [
+    2.0,
+    0.6,
+    0.03
+   ]
+  },
+  "sm_Slab_01_03": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Slab_01/sm_Slab_01_03",
+   "taille_m": [
+    1.9,
+    0.6,
+    0.03
+   ]
+  },
+  "sm_Slab_01_04": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Slab_01/sm_Slab_01_04",
+   "taille_m": [
+    0.9,
+    0.6,
+    0.03
+   ]
+  },
+  "sm_Slab_01_05": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Slab_01/sm_Slab_01_05",
+   "taille_m": [
+    1.0,
+    0.1,
+    0.03
+   ]
+  },
+  "sm_Slab_01_06": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Slab_01/sm_Slab_01_06",
+   "taille_m": [
+    0.2,
+    0.1,
+    0.03
+   ]
+  },
+  "sm_Spice_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Spice_01/sm_Spice_01_01",
+   "taille_m": [
+    0.05,
+    0.05,
+    0.14
+   ]
+  },
+  "sm_Table_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Table_01/sm_Table_01_01",
+   "taille_m": [
+    0.6,
+    0.6,
+    0.85
+   ]
+  },
+  "sm_Tray_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Tray_01/sm_Tray_01_01",
+   "taille_m": [
+    0.5,
+    0.5,
+    0.02
+   ]
+  },
+  "sm_Trolley_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Trolley_01/sm_Trolley_01_01",
+   "taille_m": [
+    1.18,
+    0.69,
+    1.19
+   ]
+  },
+  "sm_WallFrame_01_02": {
+   "chemin": "/Game/Paris/Environment/Restaurant/WallFrame_01/sm_WallFrame_01_02",
+   "taille_m": [
+    0.9,
+    0.02,
+    2.25
+   ]
+  },
+  "sm_WallFrame_01_06": {
+   "chemin": "/Game/Paris/Environment/Restaurant/WallFrame_01/sm_WallFrame_01_06",
+   "taille_m": [
+    1.1,
+    0.02,
+    0.86
+   ]
+  },
+  "sm_WallFrame_01_07": {
+   "chemin": "/Game/Paris/Environment/Restaurant/WallFrame_01/sm_WallFrame_01_07",
+   "taille_m": [
+    1.8,
+    0.02,
+    0.55
+   ]
+  },
+  "sm_WallFrame_01_08": {
+   "chemin": "/Game/Paris/Environment/Restaurant/WallFrame_01/sm_WallFrame_01_08",
+   "taille_m": [
+    0.9,
+    0.02,
+    0.55
+   ]
+  },
+  "sm_WallOrnament_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/WallOrnament_01/sm_WallOrnament_01_01",
+   "taille_m": [
+    0.85,
+    0.03,
+    0.19
+   ]
+  },
+  "sm_Wall_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Wall_01/sm_Wall_01_01",
+   "taille_m": [
+    4.0,
+    0.5,
+    4.0
+   ]
+  },
+  "sm_Wall_01_02": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Wall_01/sm_Wall_01_02",
+   "taille_m": [
+    3.0,
+    0.5,
+    4.0
+   ]
+  },
+  "sm_Wall_01_04": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Wall_01/sm_Wall_01_04",
+   "taille_m": [
+    2.0,
+    0.5,
+    4.0
+   ]
+  },
+  "sm_Wall_01_05": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Wall_01/sm_Wall_01_05",
+   "taille_m": [
+    2.0,
+    0.5,
+    4.0
+   ]
+  },
+  "sm_Wall_01_06": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Wall_01/sm_Wall_01_06",
+   "taille_m": [
+    1.1,
+    0.5,
+    4.0
+   ]
+  },
+  "sm_Wall_01_07": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Wall_01/sm_Wall_01_07",
+   "taille_m": [
+    1.3,
+    0.5,
+    4.0
+   ]
+  },
+  "sm_Wall_01_08": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Wall_01/sm_Wall_01_08",
+   "taille_m": [
+    1.0,
+    0.5,
+    4.0
+   ]
+  },
+  "sm_Wall_01_09": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Wall_01/sm_Wall_01_09",
+   "taille_m": [
+    0.8,
+    0.5,
+    4.0
+   ]
+  },
+  "sm_Wall_01_11": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Wall_01/sm_Wall_01_11",
+   "taille_m": [
+    0.4,
+    0.5,
+    3.0
+   ]
+  },
+  "sm_Wall_01_12": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Wall_01/sm_Wall_01_12",
+   "taille_m": [
+    0.3,
+    0.5,
+    4.0
+   ]
+  },
+  "sm_Wall_01_14": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Wall_01/sm_Wall_01_14",
+   "taille_m": [
+    0.1,
+    0.5,
+    4.0
+   ]
+  },
+  "sm_Wall_01_19": {
+   "chemin": "/Game/Paris/Environment/Restaurant/Wall_01/sm_Wall_01_19",
+   "taille_m": [
+    2.0,
+    0.5,
+    0.5
+   ]
+  },
+  "sm_WickerChair_01_04": {
+   "chemin": "/Game/Paris/Environment/Restaurant/WickerChair_01/sm_WickerChair_01_04",
+   "taille_m": [
+    0.57,
+    0.55,
+    1.26
+   ]
+  },
+  "sm_WickerChair_01_05": {
+   "chemin": "/Game/Paris/Environment/Restaurant/WickerChair_01/sm_WickerChair_01_05",
+   "taille_m": [
+    0.47,
+    0.47,
+    0.89
+   ]
+  },
+  "sm_WickerHanger_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/WickerHanger_01/sm_WickerHanger_01_01",
+   "taille_m": [
+    0.6,
+    0.6,
+    1.75
+   ]
+  },
+  "sm_WickerPlanter_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/WickerPlanter_01/sm_WickerPlanter_01_01",
+   "taille_m": [
+    1.08,
+    0.45,
+    0.95
+   ]
+  },
+  "sm_WickerSofa_01_01": {
+   "chemin": "/Game/Paris/Environment/Restaurant/WickerSofa_01/sm_WickerSofa_01_01",
+   "taille_m": [
+    2.46,
+    0.66,
+    0.85
+   ]
+  },
+  "sm_WindowFrame_01_03": {
+   "chemin": "/Game/Paris/Environment/Restaurant/WindowFrame_01/sm_WindowFrame_01_03",
+   "taille_m": [
+    2.0,
+    0.55,
+    1.77
+   ]
+  },
+  "sm_WindowFrame_01_04": {
+   "chemin": "/Game/Paris/Environment/Restaurant/WindowFrame_01/sm_WindowFrame_01_04",
+   "taille_m": [
+    1.1,
+    0.55,
+    1.77
+   ]
+  },
+  "sm_WoodenBox_01_02": {
+   "chemin": "/Game/Paris/Environment/Restaurant/WoodenBox_01/sm_WoodenBox_01_02",
+   "taille_m": [
+    0.34,
+    0.2,
+    0.13
+   ]
+  },
+  "sm_WoodenBox_01_03": {
+   "chemin": "/Game/Paris/Environment/Restaurant/WoodenBox_01/sm_WoodenBox_01_03",
+   "taille_m": [
+    0.34,
+    0.2,
+    0.13
    ]
   }
  }

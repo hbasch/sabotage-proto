@@ -6,6 +6,7 @@ import { abs, normalWorld, positionWorld, select, texture, vec2 } from 'three/ts
 import type { Donnees } from '../game/donnees';
 import type { Poseur } from './props';
 import { PROPS } from './modeles';
+import mobilier from './mobilier.json';
 import type { Mur } from './collision';
 
 const X0 = -23, X1 = -7, Z0 = 8.5, Z1 = 17, H = 3.2;
@@ -13,6 +14,8 @@ const carre = (x: number, z: number, dx: number, dz: number): [number, number][]
 
 export function construireCafe(d: Donnees, mats: Record<string, THREE.Material>, poseur: Poseur) {
   const g = new THREE.Group(); g.name = 'cafe'; const murs: Mur[] = [];
+  // Le café de SF5GASP (mobilier.json) apporte comptoir, lambris, banquettes et vaisselle : on ne les dessine plus ici.
+  const sf5 = PROPS.has('sm_Counter_01_06');
   // Bois et marbre des boîtes du café projetés dans le monde : un panneau de 16 m n'étire plus le grain d'une seule image.
   const uvMonde = select(abs(normalWorld.y).greaterThan(0.6), positionWorld.xz,
     select(abs(normalWorld.x).greaterThan(abs(normalWorld.z)), vec2(positionWorld.z, positionWorld.y), vec2(positionWorld.x, positionWorld.y))).div(0.7);
@@ -28,6 +31,7 @@ export function construireCafe(d: Donnees, mats: Record<string, THREE.Material>,
   // Lambris : panneaux de bois jusqu'à 1,1 m, avec une cimaise ; sauf la porte et la vitrine (façade est).
   const lambris = (x0: number, z0: number, x1: number, z1: number) => {
     const long = Math.hypot(x1 - x0, z1 - z0), ry = Math.atan2(z1 - z0, x1 - x0) * -1; const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    if (sf5) return;
     if (PROPS.has('lambris_panneau')) {           // lambris à lames du pack Paris (3,01 m × 1,30 m), étiré juste ce qu'il faut
       const n = Math.max(1, Math.round(long / 3.01)), s = long / (n * 3.01);
       const versSalle = Math.sin(ry) * ((X0 + X1) / 2 - cx) + Math.cos(ry) * ((Z0 + Z1) / 2 - cz) > 0 ? ry + Math.PI : ry;   // la face à lames du modèle regarde son -z
@@ -48,7 +52,8 @@ export function construireCafe(d: Donnees, mats: Record<string, THREE.Material>,
   const cx0 = c.x - 3.5, cx1 = c.x + 3.4, cz = c.z - 0.95;    // face avant à c.z - 0.65
   // Comptoir en vrai modèle (pack Paris d'Unreal, props.csv « comptoir_module ») : modules de 81 cm bout à bout,
   // dessus de marbre à 98 cm, barre de laiton au pied. Repli : le comptoir dessiné.
-  if (PROPS.has('comptoir_module')) {
+  if (sf5) { /* comptoir en L de SF5GASP */ }
+  else if (PROPS.has('comptoir_module')) {
     const n = Math.round((cx1 - cx0) / 0.81), x0 = (cx0 + cx1) / 2 - (n - 1) * 0.81 / 2;
     for (let i = 0; i < n; i++) poseur.ajouter('comptoir_module', x0 + i * 0.81, 0, cz, 0);
     for (let x = cx0 + 1.75; x < cx1; x += 3.5) poseur.ajouter('barre_comptoir', x, 0, cz + 0.42, 0);
@@ -58,23 +63,33 @@ export function construireCafe(d: Donnees, mats: Record<string, THREE.Material>,
     boite(cx1 - cx0 + 0.12, 0.05, 0.74, (cx0 + cx1) / 2, 1.045, cz + 0.04, 'zinc');
     const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, cx1 - cx0, 8), mats.laiton); rail.rotation.z = Math.PI / 2; rail.position.set((cx0 + cx1) / 2, 0.16, cz + 0.42); g.add(rail);
   }
-  murs.push({ p: [[cx0, cz - 0.32], [cx1, cz - 0.32], [cx1, cz + 0.35], [cx0, cz + 0.35]], y0: 0, y1: 1.1 });
+  if (sf5) {   // collisions du comptoir en L de SF5GASP : une boîte par module posé au sol
+    const tablesJeu = d.lieux.filter(l => l.Type === 'table').map(l => [l.Y / 100, -l.X / 100]);
+    for (const o of (mobilier as { cafe: { n: string; m: number[] }[] }).cafe) {
+      if (/^sm_Counter_01_/.test(o.n) && o.m[13] < 0.5) murs.push({ p: carre(o.m[12], o.m[14], 0.45, 0.45), y0: 0, y1: 1.1 });
+      if (/^sm_Table_01/.test(o.n) && !tablesJeu.some(([x, z]) => Math.hypot(o.m[12] - x, o.m[14] - z) < 1.5)) murs.push({ p: carre(o.m[12], o.m[14], 0.33, 0.33), y0: 0, y1: 0.77 });
+      if (/^sm_Lounge_01/.test(o.n)) murs.push({ p: carre(o.m[12], o.m[14], 0.5, 0.5), y0: 0, y1: 0.9 });
+    }
+  } else murs.push({ p: [[cx0, cz - 0.32], [cx1, cz - 0.32], [cx1, cz + 0.35], [cx0, cz + 0.35]], y0: 0, y1: 1.1 });
   // Sur le comptoir
+  if (!sf5) {
   poseur.ajouter('percolateur', cx1 - 0.6, 1.07, cz, 0);
   poseur.ajouter('caisse_enregistreuse', cx0 + 0.5, 1.07, cz, 0);
   for (let i = 0; i < 8; i++) poseur.ajouter('verre', c.x - 1.2 + (i % 4) * 0.09, 1.07, cz - 0.15 + Math.floor(i / 4) * 0.09, 0);
   poseur.ajouter('bouteille_verte', c.x + 0.9, 1.07, cz - 0.1); poseur.ajouter('bouteille_claire', c.x + 1.05, 1.07, cz - 0.05);
   poseur.ajouter('pain', c.x - 2.4, 1.07, cz, 0.3, 0.8);
+  }
 
   // Arrière-bar : miroir et étagères chargées de bouteilles
-  const miroir = new THREE.Mesh(new THREE.PlaneGeometry(cx1 - cx0 - 0.6, 1.1), new THREE.MeshStandardNodeMaterial({ color: 0x9aa4a6, roughness: 0.08, metalness: 0.9 })); miroir.position.set((cx0 + cx1) / 2, 2.1, Z0 + 0.04); g.add(miroir);
-  boite(cx1 - cx0 - 0.4, 1.4, 0.06, (cx0 + cx1) / 2, 2.1, Z0 + 0.02, 'bois_fonce').scale.set(1, 1, 0.5);
+  const [ax0, ax1] = sf5 ? [-12.7, -8.6] : [cx0, cx1];   // derrière le comptoir en U de SF5GASP
+  const miroir = new THREE.Mesh(new THREE.PlaneGeometry(ax1 - ax0 - 0.6, 1.1), new THREE.MeshStandardNodeMaterial({ color: 0x9aa4a6, roughness: 0.08, metalness: 0.9 })); miroir.position.set((ax0 + ax1) / 2, 2.1, Z0 + 0.04); g.add(miroir);
+  boite(ax1 - ax0 - 0.4, 1.4, 0.06, (ax0 + ax1) / 2, 2.1, Z0 + 0.02, 'bois_fonce').scale.set(1, 1, 0.5);
   const sortes = ['bouteille_verte', 'bouteille_brune', 'bouteille_claire'];
   for (const [k, y] of [1.25, 1.65, 2.05].entries()) {
-    boite(cx1 - cx0 - 0.5, 0.03, 0.26, (cx0 + cx1) / 2, y, Z0 + 0.15, 'bois');
-    for (let x = cx0 + 0.45; x < cx1 - 0.4; x += 0.11) if (Math.sin(x * 37 + k * 11) > -0.6) poseur.ajouter(sortes[Math.abs(Math.round(x * 7 + k)) % 3], x, y + 0.015, Z0 + 0.14 + Math.sin(x * 13) * 0.04, 0);
+    boite(ax1 - ax0 - 0.5, 0.03, 0.26, (ax0 + ax1) / 2, y, Z0 + 0.15, 'bois');
+    for (let x = ax0 + 0.45; x < ax1 - 0.4; x += 0.11) if (Math.sin(x * 37 + k * 11) > -0.6) poseur.ajouter(sortes[Math.abs(Math.round(x * 7 + k)) % 3], x, y + 0.015, Z0 + 0.14 + Math.sin(x * 13) * 0.04, 0);
   }
-  murs.push({ p: [[cx0 - 0.3, Z0], [cx1 + 0.3, Z0], [cx1 + 0.3, Z0 + 0.3], [cx0 - 0.3, Z0 + 0.3]], y0: 0, y1: 2.6 });
+  murs.push({ p: [[ax0 - 0.3, Z0], [ax1 + 0.3, Z0], [ax1 + 0.3, Z0 + 0.3], [ax0 - 0.3, Z0 + 0.3]], y0: 0, y1: 2.6 });
 
   // Coin épicerie, mur ouest : étagères de bocaux et de conserves, comptoir avec la balance, sacs et tonneaux
   for (const [k, y] of [0.9, 1.35, 1.8, 2.25].entries()) {

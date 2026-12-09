@@ -6,9 +6,9 @@ cour,lieu,La cour,-1750,2550,0,,,
 anfractuosite,lieu,Le mur de la cour,-1240,2250,0,Mur intact,Pierre descellée,Pierre descellée
 place,lieu,La place,300,2600,0,"Animée, petits métiers",Contrôles renforcés,Patrouille
 bougnat,lieu,Le Bougnat,-1460,-640,0,,,
-bougnat_comptoir,comptoir,Le comptoir,-1070,-1450,0,,,
-derriere_comptoir,poste,Derrière le comptoir,-900,-1480,0,,,
-bougnat_table1,table,Table près de la vitre,-1150,-950,0,,,
+bougnat_comptoir,comptoir,Le comptoir,-1250,-1110,0,,,
+derriere_comptoir,poste,Derrière le comptoir,-1010,-1090,0,,,
+bougnat_table1,table,Table de la banquette,-1450,-1680,0,,,
 bougnat_table2,table,Table du fond,-1500,-2100,0,,,
 bougnat_table3,table,Table du milieu,-1300,-1500,0,,,
 bougnat_table4,table,Table de la porte,-1550,-1100,0,,,
