@@ -31,6 +31,8 @@ export interface Quartier {
   suivre(pos: THREE.Vector3): void;
   /** Saturation propre au jour (1939 franche, 1941 désaturée). */
   saturationJour(): number;
+  /** Teinte d'étalonnage de l'année (multiplie l'image) : 1939 doré, 1941 froid et terne, 1942 pâle. */
+  teinteJour(): [number, number, number];
   /** Toutes les affiches collées (archives) : on peut lire de près celles qui sont visibles. */
   affiches: Affiche[];
 }
@@ -79,6 +81,9 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   const parGroupe = new Map<string, THREE.Object3D[]>();
   // Vrais modèles de la map d'Eloi (pack Paris exporté), à la transformation exacte du relevé ; collisions inchangées (murs du relevé).
   { const parNom = new Map<string, THREE.Matrix4[]>();
+    // Fenêtre de rez-de-chaussée Hero là où le jeu pose une porte (decor.csv, devanture : chez Minot) : la porte l'emporte.
+    const portes = d.decor.filter(l => l.Objet === 'devanture').map(l => [l.Y / 100, -l.X / 100]);
+    const ruesHero = (mobilier as { rue: { n: string; m: number[] }[] }).rue.filter(o => !(o.m[13] < 2.5 && /RDC|BriseBise|TrappeCave|Soupirail|ArretVolet/.test(o.n) && portes.some(([x, z]) => Math.hypot(o.m[12] - x, o.m[14] - z) < 1.1)));
     // Tables et chaises de SF5GASP qui tomberaient sur une table de jeu (lieux.csv, Type table) : on garde celles du jeu, où l'on s'assoit.
     const tablesJeu = d.lieux.filter(l => l.Type === 'table').map(l => [l.Y / 100, -l.X / 100]);
     const tousCafe = (mobilier as { cafe: { n: string; m: number[] }[] }).cafe;
@@ -87,7 +92,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
       && !(/WickerChair|Wooden_Chair/.test(o.n) && tablesSf5.some(([x, z]) => Math.hypot(o.m[12] - x, o.m[14] - z) < 0.4)));   // chaise rangée sous une table, coincée
     // Dans la cour d'immeuble : ni devanture, ni encadrement de porte, ni store de boutique venus du relevé.
     const lc = d.lieux.find(l => l.Name === 'cour'), dansCour = (x: number, z: number) => !!lc && Math.hypot(x - lc.Y / 100, z + lc.X / 100) < 10.5;
-    for (const o of [...q.modeles.filter(o => !sousHero(o.m[12], o.m[14], 0.2) && !(dansCour(o.m[12], o.m[14]) && /Shopfront|RestaurantFront|Door|WindowUmbrella|SignBoard|Combined_72913C9C/.test(o.n))), ...cafeSf5, ...(mobilier as { rue: { n: string; m: number[] }[] }).rue]) if (PROPS.has(o.n)) (parNom.get(o.n) ?? parNom.set(o.n, []).get(o.n)!).push(new THREE.Matrix4().fromArray(o.m));
+    for (const o of [...q.modeles.filter(o => !sousHero(o.m[12], o.m[14], 0.2) && !(dansCour(o.m[12], o.m[14]) && /Shopfront|RestaurantFront|Door|WindowUmbrella|SignBoard|Combined_72913C9C/.test(o.n))), ...cafeSf5, ...ruesHero]) if (PROPS.has(o.n)) (parNom.get(o.n) ?? parNom.set(o.n, []).get(o.n)!).push(new THREE.Matrix4().fromArray(o.m));
     for (const [n, liste] of parNom) piecesModele(PROPS.get(n)!).then(pcs => { for (const pc of pcs ?? []) {
       // Enduit des immeubles Hero de SF5GASP : l'enduit patiné du jeu, projeté dans le monde (le matériau d'Unreal est procédural).
       const mat = (pc.mat as THREE.Material).name === 'MI_HER_Enduit' ? mats.parGenre.immeuble : pc.mat;
@@ -274,7 +279,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   const ciel = new THREE.Mesh(new THREE.SphereGeometry(450, 24, 12), matCiel); ciel.renderOrder = -1; groupe.add(ciel);
   const brume = new THREE.Fog(0xdfe6e8, 40, 520);
 
-  const dirSoleil = new THREE.Vector3(0.3, 0.8, 0.3); let moment = ''; let satJour = 1;
+  const dirSoleil = new THREE.Vector3(0.3, 0.8, 0.3); let moment = ''; let satJour = 1; let teinteJ: [number, number, number] = [1, 1, 1];
   const tous = [...q.murs, ...mursMeubles];
   return {
     groupe, affiches: afficheur.liste,
@@ -287,11 +292,13 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
       const az = a.soleil[0] * Math.PI / 180, h = a.soleil[1] * Math.PI / 180; dirSoleil.set(Math.sin(az) * Math.cos(h), Math.sin(h), Math.cos(az) * Math.cos(h));
       soleil.color.set(a.couleur); soleil.intensity = a.force; hemi.intensity = a.ambiante * 0.4; hemi.color.set(a.ciel).lerp(new THREE.Color(0xffffff), 0.55);
       cZenith.value.set(a.ciel); cHorizon.value.set(a.horizon); brume.color.set(a.horizon); cNuages.value = jour === '1939' ? 0.45 : 0.8;
-      saturation.value = satJour = a.saturation; mats.calfeutre.value = jour === '1939' ? 0 : 1; immeubles.calfeutrer(jour !== '1939'); defensePassive(jour !== '1939');
+      saturation.value = satJour = a.saturation;
+      teinteJ = jour === '1939' ? [1.03, 1.0, 0.95] : jour.startsWith('1941') ? [0.95, 0.98, 1.04] : [1.02, 1.02, 1.0]; mats.calfeutre.value = jour === '1939' ? 0 : 1; immeubles.calfeutrer(jour !== '1939'); defensePassive(jour !== '1939');
       for (const maj of majPanneaux) maj(annee(jour));
       if (groupe.parent) { const sc = groupe.parent as THREE.Scene; sc.fog = brume; sc.environmentIntensity = a.env ?? 0.75; }
     },
     saturationJour: () => satJour,
+    teinteJour: () => teinteJ,
     suivre(pos) {
       immeubles.suivre(pos.x, pos.z);
       ciel.position.copy(pos);

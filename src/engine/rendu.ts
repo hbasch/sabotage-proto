@@ -11,6 +11,7 @@ export interface Rendu {
   renderer: THREE.WebGPURenderer; scene: THREE.Scene; camera: THREE.PerspectiveCamera; canvas: HTMLCanvasElement; moteur: string;
   /** 1 = couleurs normales, 0 = noir et blanc. */
   saturation: { value: number };
+  teinte: { value: THREE.Color };
   dessiner(): void;
 }
 
@@ -43,6 +44,7 @@ export async function creerRendu(parent: HTMLElement): Promise<Rendu> {
   new HDRLoader().load(`${RACINE}textures/ciel_couvert.hdr`, hdr => { hdr.mapping = THREE.EquirectangularReflectionMapping; scene.environment = hdr; }, undefined, () => {});
 
   const sat = uniform(1);
+  const teinteAnnee = uniform(new THREE.Color(1, 1, 1));   // étalonnage de l'année (quartier.teinteJour)
   let dessiner = () => renderer.render(scene, camera);
   let effets = 'sans effets';
   try {
@@ -66,10 +68,10 @@ export async function creerRendu(parent: HTMLElement): Promise<Rendu> {
     const lum = dot(base, vec3(0.2126, 0.7152, 0.0722));
     const teinte = mix(vec3(0.94, 0.98, 1.05), vec3(1.05, 1.0, 0.92), smoothstep(0.05, 0.7, lum));
     const etalonne = base.mul(teinte).max(0).div(0.18).pow(1.08).mul(0.18);   // contraste autour du gris moyen (image linéaire)
-    chaine.outputNode = saturation(etalonne, sat.mul(0.92)).mul(coins).add(grain);
+    chaine.outputNode = saturation(etalonne.mul(teinteAnnee), sat.mul(0.92)).mul(coins).add(grain);
     dessiner = () => chaine.render(); effets = 'occlusion';
   } catch (e) { console.warn('Effets d’image indisponibles, rendu simple.', e); }
   // Fenêtre repliée (taille nulle) : rien à dessiner, et WebGPU refuse les cibles vides.
   const dessinerSiVisible = () => { if (canvas.width > 0 && canvas.height > 0) dessiner(); };
-  return { renderer, scene, camera, canvas, moteur: `${webgpu ? 'WebGPU' : 'WebGL2'} · ${effets}`, saturation: sat, dessiner: dessinerSiVisible };
+  return { renderer, scene, camera, canvas, moteur: `${webgpu ? 'WebGPU' : 'WebGL2'} · ${effets}`, saturation: sat, teinte: teinteAnnee, dessiner: dessinerSiVisible };
 }

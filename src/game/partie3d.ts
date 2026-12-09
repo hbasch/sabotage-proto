@@ -186,7 +186,7 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
         if (e.Type === 'controle' && (v.genre !== 'etape' || dist < 6)) tCible = v.genre === 'etape' ? Math.max(tCible, 0.7) : 1;
       }
       tension += (Math.min(1, tCible) - tension) * Math.min(1, dt * (tCible > tension ? 1.5 : 0.6));
-      hud.tension(tension); audio.coeur(tension); rendu.saturation.value = quartier.saturationJour() * (1 - tension * 0.45);
+      hud.tension(tension); audio.coeur(tension); rendu.saturation.value = quartier.saturationJour() * (1 - tension * 0.45); rendu.teinte.value.setRGB(...quartier.teinteJour());
       const prochePlanque = discret && dist < 6;
       salutT -= dt; if (salutT <= 0 || v.genre !== 'etape') salut = '';
       hud.ambiance(enEcoute ? ecoute.clarte : 1, salut || regardee && ecoute.regard > 0.6 ? jeu.d.textes.on_te_regarde : enEcoute && e.Jour === '1939' ? jeu.d.textes.aide_ecoute : prochePlanque ? (vue ? jeu.d.textes.on_te_voit : jeu.d.textes.personne) : '');
