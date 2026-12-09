@@ -1,7 +1,7 @@
 // Rendu three.js : WebGPU quand le navigateur le permet, sinon WebGL2 (le repli est géré par WebGPURenderer).
 // Chaîne d'image : scène, puis occlusion ambiante (assombrit les creux et les angles), puis saturation réglable.
 import * as THREE from 'three/webgpu';
-import { dot, float, length, mix, mrt, normalView, output, pass, rand, saturation, screenUV, smoothstep, time, uniform, vec3 } from 'three/tsl';
+import { dot, float, select, vec4, length, mix, mrt, normalView, output, pass, rand, saturation, screenUV, smoothstep, time, uniform, vec3 } from 'three/tsl';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { denoise } from 'three/addons/tsl/display/DenoiseNode.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
@@ -59,9 +59,12 @@ export async function creerRendu(parent: HTMLElement): Promise<Rendu> {
     const grain = rand(screenUV.mul(1000).add(time.mul(37.1).fract())).sub(0.5).mul(0.02);
     const coins = mix(float(0.8), float(1), smoothstep(0.78, 0.32, length(screenUV.sub(0.5))));
     // Halo des sources fortes seulement (lampes, vitrines éclairées, reflets du soleil) : seuil haut, rayon court.
-    const eclat = bloom(image.clamp(0, 8), 0.35, 0.25, 0.85);
+    // Un pixel NaN (normale dégénérée d'un modèle) suffirait à noircir tout le halo : on l'écarte avant le flou.
+    const lumBrute = dot(image, vec3(0.333));
+    const propre: any = select(lumBrute.greaterThanEqual(0).and(lumBrute.lessThan(64)), image, vec4(0, 0, 0, 1));
+    const eclat = bloom(propre, 0.2, 0.2, 1.3);
     // Étalonnage léger, façon pellicule : ombres un peu froides, hautes lumières chaudes, contraste doux.
-    const base: any = image.mul(facteur.r).add(eclat);
+    const base: any = propre.mul(facteur.r).add(eclat);
     const lum = dot(base, vec3(0.2126, 0.7152, 0.0722));
     const teinte = mix(vec3(0.94, 0.98, 1.05), vec3(1.05, 1.0, 0.92), smoothstep(0.05, 0.7, lum));
     const etalonne = base.mul(teinte).max(0).div(0.18).pow(1.08).mul(0.18);   // contraste autour du gris moyen (image linéaire)

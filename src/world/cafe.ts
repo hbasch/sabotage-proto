@@ -28,6 +28,13 @@ export function construireCafe(d: Donnees, mats: Record<string, THREE.Material>,
   // Lambris : panneaux de bois jusqu'à 1,1 m, avec une cimaise ; sauf la porte et la vitrine (façade est).
   const lambris = (x0: number, z0: number, x1: number, z1: number) => {
     const long = Math.hypot(x1 - x0, z1 - z0), ry = Math.atan2(z1 - z0, x1 - x0) * -1; const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    if (PROPS.has('lambris_panneau')) {           // lambris à lames du pack Paris (3,01 m × 1,30 m), étiré juste ce qu'il faut
+      const n = Math.max(1, Math.round(long / 3.01)), s = long / (n * 3.01);
+      const versSalle = Math.sin(ry) * ((X0 + X1) / 2 - cx) + Math.cos(ry) * ((Z0 + Z1) / 2 - cz) > 0 ? ry + Math.PI : ry;   // la face à lames du modèle regarde son -z
+      const dedans = versSalle === ry ? 1 : -1, ox = -Math.sin(ry) * 0.1 * dedans, oz = -Math.cos(ry) * 0.1 * dedans;   // décollé du mur vers la salle
+      for (let i = 0; i < n; i++) { const k = (i + 0.5) / n - 0.5; poseur.ajouter('lambris_panneau', cx + (x1 - x0) * k + ox, 0, cz + (z1 - z0) * k + oz, versSalle, s, 0.85); }
+      return;
+    }
     boite(long, 1.1, 0.03, cx, 0.55, cz, 'bois_fonce', ry); boite(long, 0.05, 0.06, cx, 1.12, cz, 'bois', ry);
     for (let t = 0.6; t < long - 0.3; t += 1.2) { const k = t / long - 0.5; boite(0.02, 0.86, 0.035, cx + (x1 - x0) * k, 0.55, cz + (z1 - z0) * k, 'bois_fonce', ry); }
   };
