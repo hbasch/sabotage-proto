@@ -151,6 +151,16 @@ export function tablier(couleur: string, femme: boolean): THREE.Object3D {
 
 // ---------- Accessoires. Chacun reçoit des repères mesurés sur le modèle au repos (bras écartés), en mètres dans le
 // repère du personnage (devant vers +z, gauche du personnage vers +x), et dit à quel os il s'attache.
+/** Balai vu à la première personne (étapes « balayer ») : dans le repère de la caméra, la main droite en bas à droite
+ *  de l'image, la paille au sol un mètre devant. */
+export function balaiEnMain(): THREE.Object3D {
+  const g = new THREE.Group(), bois = etoffe(0x8a6a44, { grain: 0.15 }), paille = etoffe(0x7a6038, { grain: 0.3 });
+  const main = v3(0.34, -0.5, -0.6), bas = v3(0.06, -0.78, -1.45), axe = bas.clone().sub(main).normalize();
+  g.add(barre(main.clone().addScaledVector(axe, -0.15), bas, 0.011, bois, 8));
+  g.add(barre(bas, bas.clone().addScaledVector(axe, 0.38), 0.035, paille, 10, 0.1));
+  g.add(barre(bas.clone().addScaledVector(axe, 0.02), bas.clone().addScaledVector(axe, 0.06), 0.04, etoffe(0x2a2520), 10));
+  g.traverse(o => { o.frustumCulled = false; }); return g;
+}
 export interface Reperes {
   taille: THREE.Vector3; poitrine: THREE.Vector3; epauleG: THREE.Vector3; epauleD: THREE.Vector3;
   mainD: THREE.Vector3; mainG: THREE.Vector3; avantBrasD: THREE.Vector3; avantBrasG: THREE.Vector3;

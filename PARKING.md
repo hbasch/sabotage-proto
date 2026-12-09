@@ -28,3 +28,4 @@ Idées hors périmètre du proto. Rien ici n'est dans le code.
 - Toits Hero presque blancs vus d'en haut ; enduit et soubassement trop propres (coulures sous les appuis).
 - Bord de carte : grand plan beige visible au-delà des toits depuis la hauteur.
 - « CAFÉ CASSE-CROÛTE » de la vitrine peut-être à l'envers vu de la rue.
+- Récupérer de vraies émissions de radio d'époque pour le poste (demandé par Hadrien le 2026-12-09)

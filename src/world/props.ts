@@ -314,7 +314,7 @@ export class Poseur {
     const g = new THREE.Group(); g.name = 'objets';
     const instancier = (geo: THREE.BufferGeometry, mat: THREE.Material, liste: THREE.Matrix4[], ombre: boolean) => {
       const im = new THREE.InstancedMesh(geo, mat, liste.length);
-      liste.forEach((m, i) => im.setMatrixAt(i, m)); im.instanceMatrix.needsUpdate = true; im.castShadow = ombre; im.receiveShadow = true; im.frustumCulled = false; g.add(im);
+      liste.forEach((m, i) => im.setMatrixAt(i, m)); im.instanceMatrix.needsUpdate = true; im.castShadow = ombre; im.receiveShadow = true; im.computeBoundingSphere(); g.add(im);
     };
     const procedural = (nom: string, liste: THREE.Matrix4[]) => { for (const p of OBJETS[nom]?.() ?? []) instancier(p.geo, mats[p.mat] ?? mats.bois, liste, !p.mat.startsWith('verre')); };
     for (const [nom, liste] of this.poses) {

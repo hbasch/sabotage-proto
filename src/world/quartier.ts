@@ -76,7 +76,9 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   const BATI = new Set(['immeuble', 'fenetre', 'toit', 'garde', 'bati', 'gouttiere', 'fond', 'porte', 'devanture']);
   for (const p of q.pieces) { if (p.k === 'feuillage' || p.k === 'tronc' || p.k === 'sacs' || p.k === 'reverbere' || p.k === 'lanterne' ||   // réverbères du relevé : candélabres du pack (decor.csv)
        estDevantureDuReleve(p) || remplacee(p)) continue;
-    if (BATI.has(p.k) && sousHero(p.m[12], p.m[14])) continue; if (meubleDuReleve(p)) continue; const hautBox = Math.max(Math.abs(p.m[1]), Math.abs(p.m[5]), Math.abs(p.m[9]));   // hauteur de la boîte (axe vertical quel qu'il soit)
+    if (BATI.has(p.k) && sousHero(p.m[12], p.m[14])) continue; if (meubleDuReleve(p)) continue;
+    if (p.k === 'toit' && p.m[13] < 3) continue;   // « toits » au ras du sol du relevé (appentis de blockout) : de grands plans de zinc inclinés contre les murs de la cour
+ const hautBox = Math.max(Math.abs(p.m[1]), Math.abs(p.m[5]), Math.abs(p.m[9]));   // hauteur de la boîte (axe vertical quel qu'il soit)
     const c = `${p.k === 'bati' && hautBox < 4.5 ? 'cloture' : p.k}|${p.g ?? ''}`; (parCle.get(c) ?? parCle.set(c, []).get(c)!).push(p); }
   const parGroupe = new Map<string, THREE.Object3D[]>();
   // Vrais modèles de la map d'Eloi (pack Paris exporté), à la transformation exacte du relevé ; collisions inchangées (murs du relevé).
@@ -93,18 +95,31 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
     // Dans la cour d'immeuble : ni devanture, ni encadrement de porte, ni store de boutique venus du relevé.
     const lc = d.lieux.find(l => l.Name === 'cour'), dansCour = (x: number, z: number) => !!lc && Math.hypot(x - lc.Y / 100, z + lc.X / 100) < 10.5;
     for (const o of [...q.modeles.filter(o => !sousHero(o.m[12], o.m[14], 0.2) && !(dansCour(o.m[12], o.m[14]) && /Shopfront|RestaurantFront|Door|WindowUmbrella|SignBoard|Combined_72913C9C/.test(o.n))), ...cafeSf5, ...ruesHero]) if (PROPS.has(o.n)) (parNom.get(o.n) ?? parNom.set(o.n, []).get(o.n)!).push(new THREE.Matrix4().fromArray(o.m));
-    for (const [n, liste] of parNom) piecesModele(PROPS.get(n)!).then(pcs => { for (const pc of pcs ?? []) {
+    // Modèles répétés moins de 60 fois (immeubles Hero, détails de façade, mobilier du café) : fusionnés par matériau et par carré de 24 m,
+    // pour dessiner quelques centaines d'objets au lieu de plus d'un millier (le jeu ramait). Les autres restent instanciés.
+    type Lot = { geos: THREE.BufferGeometry[]; mat: THREE.Material; ombre: boolean };
+    const lots = new Map<string, Lot>(); const CARRE = 24;
+    const signature = (g: THREE.BufferGeometry) => Object.keys(g.attributes).sort().join(',') + (g.index ? '|i' : '|n');
+    void Promise.all([...parNom].map(([n, liste]) => piecesModele(PROPS.get(n)!).then(pcs => { for (const pc of pcs ?? []) {
       // Enduit des immeubles Hero de SF5GASP : l'enduit patiné du jeu, projeté dans le monde (le matériau d'Unreal est procédural).
       const mat = (pc.mat as THREE.Material).name === 'MI_HER_Enduit' ? mats.parGenre.immeuble : pc.mat;
+      if (liste.length <= 60 && pc.geo.attributes.position.count * liste.length < 400000) {
+        for (const m of liste) { const cle = `${mat.uuid}|${signature(pc.geo)}|${Math.floor(m.elements[12] / CARRE)},${Math.floor(m.elements[14] / CARRE)}|${pc.role !== 'verre'}`;
+          const lot = lots.get(cle) ?? lots.set(cle, { geos: [], mat, ombre: pc.role !== 'verre' }).get(cle)!; lot.geos.push(pc.geo.clone().applyMatrix4(m)); }
+        continue;
+      }
       const im = new THREE.InstancedMesh(pc.geo, mat, liste.length); liste.forEach((m, i) => im.setMatrixAt(i, m));
-      im.instanceMatrix.needsUpdate = true; im.castShadow = pc.role !== 'verre'; im.receiveShadow = true; im.frustumCulled = false; groupe.add(im);
+      im.instanceMatrix.needsUpdate = true; im.castShadow = pc.role !== 'verre'; im.receiveShadow = true; im.computeBoundingSphere(); groupe.add(im);   // découpé hors champ (sphère de tous ses exemplaires)
+    } }))).then(() => { for (const lot of lots.values()) {
+      const g = lot.geos.length === 1 ? lot.geos[0] : mergeGeometries(lot.geos); if (!g) { console.warn('Fusion impossible', lot.mat.name); continue; }
+      const me = new THREE.Mesh(g, lot.mat); me.castShadow = lot.ombre; me.receiveShadow = true; me.matrixAutoUpdate = false; groupe.add(me);
     } }); }
   const m4 = new THREE.Matrix4();
   for (const [cle, pieces] of parCle) {
     const [k, g] = cle.split('|');
     const mesh = new THREE.InstancedMesh(boite, mats.parGenre[k] ?? mats.parGenre.immeuble, pieces.length);
     pieces.forEach((p, i) => mesh.setMatrixAt(i, m4.fromArray(p.m)));
-    mesh.instanceMatrix.needsUpdate = true; mesh.frustumCulled = false; mesh.castShadow = k !== 'vitre'; mesh.receiveShadow = true;
+    mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere(); mesh.castShadow = k !== 'vitre'; mesh.receiveShadow = true;
     groupe.add(mesh);
     if (g) (parGroupe.get(g) ?? parGroupe.set(g, []).get(g)!).push(mesh);
   }
@@ -147,7 +162,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
       const hc = 2.6 + h() * 1.4; combles.push(new THREE.Matrix4().compose(new THREE.Vector3(px, -38 + ht, pz), tourne, new THREE.Vector3(l, hc, p)));
       for (let c = 0; c < 2; c++) souches.push(new THREE.Matrix4().compose(new THREE.Vector3(px + (h() - 0.5) * l * 0.6, -38 + ht + hc - 0.4, pz + (h() - 0.5) * p * 0.6), new THREE.Quaternion(), new THREE.Vector3(1.6 + h() * 2.4, 2.2, 0.8)));
     }
-    const pose = (g: THREE.BufferGeometry, m: THREE.Material, l: THREE.Matrix4[]) => { const im = new THREE.InstancedMesh(g, m, l.length); l.forEach((x, i) => im.setMatrixAt(i, x)); im.frustumCulled = false; groupe.add(im); };
+    const pose = (g: THREE.BufferGeometry, m: THREE.Material, l: THREE.Matrix4[]) => { const im = new THREE.InstancedMesh(g, m, l.length); l.forEach((x, i) => im.setMatrixAt(i, x)); im.computeBoundingSphere(); groupe.add(im); };
     const comble = new THREE.CylinderGeometry(0.5, Math.SQRT1_2, 1, 4, 1).rotateY(Math.PI / 4).translate(0, 0.5, 0);   // tronc de pyramide de base 1 × 1
     pose(comble, new THREE.MeshStandardNodeMaterial({ color: 0x77828c, roughness: 0.45, metalness: 0.35, flatShading: true }), combles);
     pose(geo, new THREE.MeshStandardNodeMaterial({ color: 0x9a6a55, roughness: 0.9 }), souches);
@@ -266,7 +281,8 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   const hemi = new THREE.HemisphereLight(0xcfe0f2, 0x8a8172, 1.0); groupe.add(hemi);
   const soleil = new THREE.DirectionalLight(0xffffff, 3); soleil.castShadow = true;
   soleil.shadow.mapSize.set(2048, 2048); soleil.shadow.bias = -0.0004; soleil.shadow.normalBias = 0.06;
-  const oc = soleil.shadow.camera; oc.left = oc.bottom = -75; oc.right = oc.top = 75; oc.near = 1; oc.far = 400;
+  const oc = soleil.shadow.camera; oc.left = oc.bottom = -45; oc.right = oc.top = 45;   // ombres sur 90 m autour de Suzanne : moins d'objets dans la passe d'ombre oc.near = 1; oc.far = 400;
+  soleil.shadow.autoUpdate = false; let imagesOmbre = 0, momentOmbre = '';
   groupe.add(soleil, soleil.target);
   const bougnat = d.lieux.find(l => l.Name === 'bougnat_table3');
   if (bougnat) { const p = posLieu(bougnat); for (const dz of [-3.5, 3.5]) { const l = new THREE.PointLight(0xffd9a0, 14, 14, 1.6); l.position.set(p.x, 2.7, p.z + dz * 0); l.position.x += dz; groupe.add(l); } }
@@ -275,6 +291,14 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   for (const l of d.decor) if (l.Objet === 'doublage') {
     const p = posDecor(l); const b = new THREE.Mesh(new THREE.BoxGeometry(l.Largeur, l.Hauteur, 0.05), mats.parGenre.chambre);
     b.position.set(p.x, p.y + l.Hauteur / 2, p.z); b.rotation.y = p.ry; b.receiveShadow = true; groupe.add(b);
+  }
+  // Murs pleins (decor.csv, Objet « mur ») : enduit des immeubles, Largeur × Hauteur en m, 30 cm d'épaisseur, avec collision.
+  // Bouchent les trous du relevé (cour fermée).
+  for (const l of d.decor) if (l.Objet === 'mur') {
+    const p = posDecor(l); const b = new THREE.Mesh(new THREE.BoxGeometry(l.Largeur, l.Hauteur, 0.3), mats.parGenre.immeuble);
+    b.position.set(p.x, p.y + l.Hauteur / 2, p.z); b.rotation.y = p.ry; b.castShadow = b.receiveShadow = true; groupe.add(b);
+    const c = Math.cos(p.ry), sn = Math.sin(p.ry), coin = (u: number, w: number): [number, number] => [p.x + c * u + sn * w, p.z - sn * u + c * w];
+    mursMeubles.push({ p: [coin(-l.Largeur / 2, -0.15), coin(l.Largeur / 2, -0.15), coin(l.Largeur / 2, 0.15), coin(-l.Largeur / 2, 0.15)], y0: p.y, y1: p.y + l.Hauteur });
   }
   const chambre = d.lieux.find(l => l.Name === 'chambre');
   if (chambre) { const p = posLieu(chambre); const l = new THREE.PointLight(0xffe2b8, 9, 10, 1.6); l.position.set(p.x, p.y + 2, p.z); groupe.add(l); }
@@ -313,7 +337,12 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
     suivre(pos) {
       immeubles.suivre(pos.x, pos.z);
       ciel.position.copy(pos);
-      soleil.target.position.set(Math.round(pos.x / 4) * 4, 0, Math.round(pos.z / 4) * 4);
+      const tx = Math.round(pos.x / 4) * 4, tz = Math.round(pos.z / 4) * 4;
+      // Carte d'ombre recalculée seulement quand elle doit changer (Suzanne a fait 4 m, le moment a changé) et quatre fois
+      // par seconde pour les gens qui marchent : la passe d'ombre coûtait les deux tiers des dessins de chaque image.
+      imagesOmbre++;
+      if (tx !== soleil.target.position.x || tz !== soleil.target.position.z || moment !== momentOmbre || imagesOmbre >= 15) { soleil.shadow.needsUpdate = true; imagesOmbre = 0; momentOmbre = moment; }
+      soleil.target.position.set(tx, 0, tz);
       soleil.position.copy(soleil.target.position).addScaledVector(dirSoleil, 200);
     },
   };

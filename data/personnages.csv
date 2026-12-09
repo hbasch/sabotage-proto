@@ -3,7 +3,7 @@ suzanne,Suzanne,,,,0,0,0,,femme,,,,,,,
 suzanne_agee,"Suzanne, des années plus tard",,,,0,0,0,,femme,,,,,,,
 marcel,Marcel,derriere_comptoir,derriere_comptoir,derriere_comptoir,0,0,0,,homme,Business_Male_06,,,beret,#2c3d5c,,"Marcel lève le menton sans lâcher son torchon : « Pas maintenant, petite. »"
 emile,Émile,bougnat,librairie,bougnat,0,0,0,emile_arrete=0,homme,Male_Adult_02,,,casquette,,,"Émile te sourit, mais il a la tête ailleurs."
-gardienne,La gardienne,cour,cour,cour,1,90,1000,,femme,Female_Adult_02,balaye,escalier,,#6a6258,balai,La gardienne hoche la tête et retourne à son balai.
+gardienne,La gardienne,cour,cour,cour,1,90,1000,,femme,Female_Adult_02,ronde,escalier,,#6a6258,balai,La gardienne hoche la tête et retourne à son balai.
 mme_minot,Madame Minot,bougnat_table1,minot,bougnat_table1,0,0,0,,femme,Business_Female_03,,,bibi,,sac,Madame Minot te répond d’un signe de tête. Elle a l’air pressée.
 m_minot,Monsieur Minot,bougnat_table1,,,0,0,0,,homme,Business_Male_03,,,feutre,,,Monsieur Minot soulève à peine son chapeau.
 blum,Monsieur Blum,bougnat_comptoir,bougnat_table3,bougnat_table3,0,0,0,,homme,Business_Male_04,,,feutre,,etoile@1942,"Monsieur Blum te salue poliment, sans engager la conversation."

@@ -13,3 +13,4 @@ blum42_cafe,blum,bougnat_table3,J42_100,J42_110,,Monsieur Blum entre
 blum42_parti,blum,,J42_115,J42_120,,Il remet son chapeau et sort
 blum42_soir,blum,blum,J42_130,J42_160,blum_servi=0,Il attend chez lui les papiers
 blum42_soir_servi,blum,,J42_130,FIN_010,blum_servi=1,
+emile39_entre,emile,bougnat_entree,J39_090,J39_090,,Émile passe la porte du café

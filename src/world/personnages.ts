@@ -28,13 +28,15 @@ export interface Acteur {
   pose: Pose;
   /** Avance l'animation. regard : direction (angle, en radians dans le monde) que la tête doit suivre, ou null. */
   maj(dt: number, regard: number | null): void;
+  /** Marche sur place (clip « marche ») pendant qu'on le déplace ; retour à l'attente sinon. */
+  marcher(oui: boolean): void;
   parler(oui: boolean): void;
 }
 
 export function creerActeur(nomModele: string, silhouette: string, pose: Pose, decalage: number, secours: () => THREE.Object3D, tenue: Tenue = {}): Acteur {
   const groupe = new THREE.Group();
   let mixer: THREE.AnimationMixer | null = null; let actions: Record<string, THREE.AnimationAction> = {}; let cou: THREE.Object3D | null = null;
-  let parle = false, tete = 0;
+  let parle = false, marche = false, tete = 0;
   const pret = (async () => {
     const src = nomModele ? await modele(nomModele) : null;
     if (!src) { groupe.add(secours()); return false; }
@@ -60,7 +62,13 @@ export function creerActeur(nomModele: string, silhouette: string, pose: Pose, d
       tete += (cible - tete) * Math.min(1, dt * 4);
       if (cou && Math.abs(tete) > 0.01) { groupe.updateMatrixWorld(true); (cou as THREE.Object3D).getWorldPosition(vec); (cou as THREE.Object3D).rotateOnWorldAxis(axe, tete); }
     },
+    marcher(oui) {
+      if (oui === marche || pose !== 'debout' || !actions.marche || !actions.debout) return; marche = oui;
+      const [de, vers] = oui ? [parle && actions.parle ? actions.parle : actions.debout, actions.marche] : [actions.marche, actions.debout];
+      vers.reset().play(); vers.crossFadeFrom(de, 0.3, false); if (oui) parle = false;
+    },
     parler(oui) {
+      if (marche) return;
       if (oui === parle || pose !== 'debout' || !actions.parle || !actions.debout) return; parle = oui;
       if (oui) { actions.parle.reset().play(); actions.parle.crossFadeFrom(actions.debout, 0.4, false); }
       else { actions.debout.reset().play(); actions.debout.crossFadeFrom(actions.parle, 0.4, false); }

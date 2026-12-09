@@ -18,7 +18,7 @@ export interface Rendu {
 export async function creerRendu(parent: HTMLElement): Promise<Rendu> {
   const renderer = new THREE.WebGPURenderer({ antialias: true });
   await renderer.init();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(1);   // pas de rendu en 2x sur les écrans haute densité : l'occlusion et le débruitage coûtent par pixel
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;   // le tonemapper filmique d'Unreal
   const canvas = renderer.domElement; parent.append(canvas);

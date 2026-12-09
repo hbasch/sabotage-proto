@@ -27,7 +27,6 @@ borne_sud_1,borne,-1800,-660,0,180,1,,,,
 borne_sud_2,borne,-2200,-660,0,180,1,,,,
 affiche_sud,affiche,-1725,-1400,170,180,1,,ARC_A011 ;; ARC_A257 ;; ARC_A079,1.0,1.3
 affiche_sud_2,affiche,-1725,-1050,170,180,1,,;; ARC_A065 > ARC_A046 ;; ARC_A086,0.9,1.2
-fontaine_place,fontaine_wallace,950,2050,0,180,1,,,,
 banc_place_1,banc,1290,1400,0,0,1,,,,
 banc_place_2,banc,1290,2700,0,0,1,,,,
 lampadaire_place_0,lampadaire,620,1100,0,180,1,,,,
@@ -97,3 +96,4 @@ lampadaire_releve_3,lampadaire,-5719,3378,0,0,1,,,,
 lampadaire_releve_4,lampadaire,-2979,5578,0,0,1,,,,
 lanterne_blum,lanterne_murale,-4000,-4190,160,180,1,,,,
 porte_minot,devanture,926,528,0,180,1,,DEV_PORTE_MINOT,,
+mur_cour_ouest,mur,-1845,2060,0,90,1,,,7.8,2.9

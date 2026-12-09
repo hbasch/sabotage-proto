@@ -15,6 +15,7 @@ import { creerDebug } from '../ui/debug';
 import { lieuDuPersonnage } from './presences';
 import { accessoiresDuJour, creerActeur, RACINE, type Acteur } from '../world/personnages';
 import { creerTemoin, majTemoin, masque, type Temoin } from './temoins';
+import { balaiEnMain } from '../world/costumes';
 
 // Écoute : rayon où l'on entend une table, secondes de prétexte données par un geste, secondes avant que la table se taise.
 const RAYON_ECOUTE = 3.2, PRETEXTE = 4.5, PATIENCE = 4;
@@ -63,6 +64,8 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
   let acteurs: { nom: string; acteur: Acteur }[] = [];
   let temoins: Temoin[] = [];
   const balcon = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 0.7), new THREE.MeshStandardNodeMaterial({ color: 0x3c4042, roughness: 0.6 })); balcon.visible = false; scene.add(balcon);
+  // Balai tenu à la première personne pendant les étapes « balayer » : il balaie quand on marche ou qu'on appuie sur E.
+  const balai = balaiEnMain(); balai.visible = false; camera.add(balai); if (!camera.parent) scene.add(camera); let coupBalai = 0, phaseBalai = 0;
   function peupler(jour: string) {
     const cle = jour + (jeu.etape?.Name ?? '') + JSON.stringify({ ...jeu.flags, vu_maintenant: 0 });   /* vu_maintenant change à chaque image : hors de la clé */ if (cle === clePersos) return; clePersos = cle;
     persos.clear(); persosEtiquettes = []; assis = []; mursPersos = []; acteurs = [];
@@ -129,7 +132,7 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
 
     if (v.genre === 'fin') {
       if (E) { jeu.recommencer(); ouverts.clear(); dernierFondu = ''; }
-      audio.taire(); hud.ambiance(1, ''); hud.tension(0); tension = 0;
+      audio.taire(); hud.ambiance(1, ''); hud.tension(0); tension = 0; balai.visible = false;
     } else {
       const e = v.etape; const cible = lieu(e.Lieu); const pc = posLieu(cible);
       quartier.reglerMoment(e.Jour, e.Phase); peupler(e.Jour);
@@ -148,7 +151,8 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
         }
       }
       const yeuxSuzanne = new THREE.Vector3(pieds.x, pieds.y + 1.2, pieds.z); const mursVue = quartier.murs(e.Jour, ouverts);
-      for (const w of temoins) majTemoin(w, dt, yeuxSuzanne, mursVue);
+      const quiParle = v.genre === 'replique' ? v.replique.Locuteur : '';
+      for (const w of temoins) { majTemoin(w, dt, yeuxSuzanne, mursVue, quiParle === w.p.Name); acteurs.find(a => a.acteur.groupe === w.groupe)?.acteur.marcher(w.marche); }
       const vue = temoins.some(w => w.voit);
       jeu.flags.vu_maintenant = vue ? 1 : 0;
       const discret = v.genre === 'etape' && (e.Type === 'cacher' || e.Type === 'recuperer');
@@ -168,6 +172,13 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
         ecoute.clarte += (cible - ecoute.clarte) * Math.min(1, dt * 4);
         if (ecoute.t > 1.0 + v.texte.length * 0.045) jeu.agir();
       } else { ecoute.ligne = ''; ecoute.clarte = 1; }
+      const avecBalai = e.Type === 'balayer' && (v.genre === 'etape' || enEcoute);
+      balai.visible = avecBalai;
+      if (avecBalai) {
+        if (E || Math.hypot(...controles.deplacement(true)) > 0) coupBalai = 0.6;
+        coupBalai = Math.max(0, coupBalai - dt); if (coupBalai > 0) phaseBalai += dt * 9;
+        balai.position.set(Math.sin(phaseBalai) * 0.14 * Math.min(1, coupBalai * 3), 0, 0); balai.rotation.set(0, 0, Math.sin(phaseBalai) * 0.12 * Math.min(1, coupBalai * 3));
+      }
       // Les clients de la table se tournent vers Suzanne quand elle est plantée là.
       const parleur = v.genre === 'replique' ? v.replique.Locuteur : '';
       for (const [k, a] of assis.entries()) {
@@ -175,11 +186,7 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
         acteurs[k]?.acteur.maj(dt, regardee && a.lieu === e.Lieu ? versSuzanne : null);
         acteurs[k]?.acteur.parler(acteurs[k].nom === parleur);
       }
-      // Murmures : chaque table occupée bruisse ; celle qu'on écoute passe devant, les autres s'effacent.
-      for (const l of new Set(assis.map(a => a.lieu))) {
-        const pl = posLieu(lieu(l)); const dl = Math.abs(pieds.y - pl.y) < 2 ? Math.hypot(pieds.x - pl.x, pieds.z - pl.z) : 99; const base = Math.max(0, 1 - dl / 9) * 0.35;
-        audio.murmure(l, enEcoute ? (l === e.Lieu ? base + ecoute.clarte * 0.5 : base * 0.3) : base, enEcoute && l === e.Lieu ? ecoute.clarte : 0.2);
-      }
+      // Plus de murmures de tables : le brouhaha gênait et restait collé d'une année à l'autre (playtest du 9 décembre).
       // Objet porté : l'image se resserre et le cœur bat, plus fort près des soldats, quand on est vue, et au contrôle.
       const porte = jeu.flags.arme_en_main || jeu.flags.papiers_en_main;
       let tCible = 0;
@@ -193,7 +200,7 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
       hud.tension(tension); audio.coeur(tension); rendu.saturation.value = quartier.saturationJour() * (1 - tension * 0.45); rendu.teinte.value.setRGB(...quartier.teinteJour());
       const prochePlanque = discret && dist < 6;
       salutT -= dt; if (salutT <= 0 || v.genre !== 'etape') salut = '';
-      hud.ambiance(enEcoute ? ecoute.clarte : 1, salut || regardee && ecoute.regard > 0.6 ? jeu.d.textes.on_te_regarde : enEcoute && e.Jour === '1939' ? jeu.d.textes.aide_ecoute : prochePlanque ? (vue ? jeu.d.textes.on_te_voit : jeu.d.textes.personne) : '');
+      hud.ambiance(enEcoute ? ecoute.clarte : 1, salut ? salut : regardee && ecoute.regard > 0.6 ? jeu.d.textes.on_te_regarde : enEcoute && e.Jour === '1939' ? jeu.d.textes.aide_ecoute : prochePlanque ? (vue ? jeu.d.textes.on_te_voit : jeu.d.textes.personne) : '');
 
       if (v.genre === 'etape') {
         if (e.Type === 'fondu') { if (E) jeu.agir(); }

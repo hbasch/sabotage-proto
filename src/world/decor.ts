@@ -51,7 +51,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
       }
       continue;
     }
-    if (l.Objet === 'devanture' || l.Objet === 'doublage') continue;                                 // posée plus bas, avec le rez-de-chaussée des rues
+    if (l.Objet === 'devanture' || l.Objet === 'doublage' || l.Objet === 'mur') continue;                                 // posée plus bas, avec le rez-de-chaussée des rues
     if (l.Objet === 'arbre') { bloque(x, z, 0.3); continue; }                // platane ajouté : dessiné avec ceux du relevé (quartier.ts)
     const o = pivot(x, y, z, ry);
     if (l.Objet === 'enseigne' || l.Objet === 'plaque') {
