@@ -127,7 +127,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
     const ouverte = ANNEES.filter(an => !def.Fermee.split('|').includes(an));
     const tire = ouverte.filter(an => an === '1939' || hasard(graine++) < 0.4);
     if (def.Store === 'lambrequin') for (const an of ouverte) poseurs[an].ajouter('lambrequin_boulangerie', x, 2.5, z, ry, W / 2.9, 1);
-    else if (def.Store && tire.length) for (const an of tire) poseurs[an].ajouter(def.Store, x, 3.22, z, ry, Math.min(1.25, W / 1.76), 0.75);   // store du pack Paris (props.csv)
+    else if (def.Store && tire.length) for (const an of tire) poseurs[an].ajouter(def.Store, x, 3.22, z, ry, Math.min(1.0, W / 1.9), 0.62);   // store du pack Paris (props.csv)
     const pose = (nom: string, u: number, v: number, ans: string[], y = 0, r = 0, s = 1) => { const p = at(u, v); for (const an of ans) poseurs[an].ajouter(nom, p.x, y, p.z, ry + r, s); };
     const pleine = ouverte.filter(an => an === '1939'), maigre = ouverte.filter(an => an !== '1939');
     const u0 = -W / 2 + 0.45;
