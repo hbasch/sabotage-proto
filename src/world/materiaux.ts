@@ -67,6 +67,7 @@ export function creerMateriaux(ySolChambre = 8.63, boiteChambre: [number, number
   const matChambre = mat(mix(murCh, mix(platre, parquet, step(hCh, float(0.3))), step(0.6, normalWorld.y.abs())), 0.85);
   const parGenre: Record<string, THREE.Material> = {
     bati: facade, fond: facade,
+    cloture: mat(mix(uni(0.95, 0.92, 0.85), vec3(0.56, 0.53, 0.48).mul(grainEnduit), dessus)),   // mur de clôture bas : enduit, chaperon de pierre (pas de zinc)
     immeuble: mat(mix(uni(1.0, 0.97, 0.9), mix(murCh, platre, step(0.6, normalWorld.y.abs())), dansChambre)), chambre: matChambre, cafe: mat(vec3(0.93, 0.86, 0.72).mul(grainEnduit).mul(mix(float(0.8), float(1), smoothstep(0, 1.2, v)))),   // salle du Bougnat : enduit peint propre, sans enduit tombé
     plafond: plat(0xd8d2c2), carrelage: mat(texture(tCarrelage, positionWorld.xz.div(0.44)).rgb, 0.6),   // carreaux de ciment de 22 cm
     toit: mat(texture(tZinc, positionWorld.xz.add(positionWorld.y).div(2)).rgb), gouttiere: plat(0x5c6164), garde: plat(0x8d887c, 0.9), lanterne: mat(mix(c(0xe8e2c8), c(0x26304a), calfeutre), 0.4),

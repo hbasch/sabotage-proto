@@ -74,7 +74,8 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   const BATI = new Set(['immeuble', 'fenetre', 'toit', 'garde', 'bati', 'gouttiere', 'fond', 'porte', 'devanture']);
   for (const p of q.pieces) { if (p.k === 'feuillage' || p.k === 'tronc' || p.k === 'sacs' || p.k === 'reverbere' || p.k === 'lanterne' ||   // réverbères du relevé : candélabres du pack (decor.csv)
        estDevantureDuReleve(p) || remplacee(p)) continue;
-    if (BATI.has(p.k) && sousHero(p.m[12], p.m[14])) continue; if (meubleDuReleve(p)) continue; const c = `${p.k}|${p.g ?? ''}`; (parCle.get(c) ?? parCle.set(c, []).get(c)!).push(p); }
+    if (BATI.has(p.k) && sousHero(p.m[12], p.m[14])) continue; if (meubleDuReleve(p)) continue; const hautBox = Math.max(Math.abs(p.m[1]), Math.abs(p.m[5]), Math.abs(p.m[9]));   // hauteur de la boîte (axe vertical quel qu'il soit)
+    const c = `${p.k === 'bati' && hautBox < 4.5 ? 'cloture' : p.k}|${p.g ?? ''}`; (parCle.get(c) ?? parCle.set(c, []).get(c)!).push(p); }
   const parGroupe = new Map<string, THREE.Object3D[]>();
   // Vrais modèles de la map d'Eloi (pack Paris exporté), à la transformation exacte du relevé ; collisions inchangées (murs du relevé).
   { const parNom = new Map<string, THREE.Matrix4[]>();
