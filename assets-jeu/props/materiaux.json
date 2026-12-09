@@ -173,7 +173,9 @@
    "orm": "t_Window_01_Frame_01_m_orm.jpg"
   },
   "mi_Glass_01_03_Interiors": {
-   "garder": true
+   "couleur": "#3e474e",
+   "rugosite": 0.08,
+   "metal": 0.0
   },
   "mi_Roof_02_Chimney_01": {
    "rugosite": 0.91,
@@ -200,7 +202,9 @@
    "normale": "t_ShopFront_03_02_n.jpg"
   },
   "mi_Glass_01_02_NoTransparent": {
-   "garder": true
+   "couleur": "#3e474e",
+   "rugosite": 0.08,
+   "metal": 0.0
   },
   "mi_ShopFront_02_03": {
    "rugosite": 0.63,

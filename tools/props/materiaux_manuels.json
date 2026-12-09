@@ -58,5 +58,15 @@
  },
  "mi_WindowUmbrella_02_01": {
   "teinte": "#cdb9a0"
+ },
+ "mi_Glass_01_03_Interiors": {
+  "couleur": "#3e474e",
+  "rugosite": 0.08,
+  "metal": 0.0
+ },
+ "mi_Glass_01_02_NoTransparent": {
+  "couleur": "#3e474e",
+  "rugosite": 0.08,
+  "metal": 0.0
  }
 }

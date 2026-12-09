@@ -73,7 +73,6 @@ doublage_embrasure_1d,doublage,-2609,2333,863,279.5,1,,,0.36,1.77
 doublage_linteau_2,doublage,-2665,2561,1040,189.5,1,,,1.32,0.48
 doublage_embrasure_2g,doublage,-2637,2499,863,279.5,1,,,0.36,1.77
 doublage_embrasure_2d,doublage,-2658,2629,863,279.5,1,,,0.36,1.77
-porte_cour,devanture,-2260,2900,0,300,1,,DEV_PORTE_COUR,,
 cour_pierre,pierre_descellee,-1278,2256,75,169.9,1,1941|1942,,,
 arbre_place_1,arbre,600,1650,0,0,1,,,,
 arbre_place_2,arbre,660,2150,0,0,1,,,,

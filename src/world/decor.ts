@@ -206,7 +206,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
   const horsBoutiques = d.lieux.filter(l => SANS_BOUTIQUES[l.Name]).map(l => ({ x: l.Y / 100, z: -l.X / 100, r: SANS_BOUTIQUES[l.Name] }));
   // Devantures du relevé : seulement celles dont le vrai modèle n'est pas posé (quartier.ts)
   for (const g of grouperDevantures(pieces.filter(p => !(p.n && PROPS.has(p.n))))) {
-    if (couvert(d, g.c.x, g.c.z) || horsBoutiques.some(l => Math.hypot(l.x - g.c.x, l.z - g.c.z) < l.r)) continue;
+    if (couvert(d, g.c.x, g.c.z) || sousHero(g.c.x, g.c.z) || horsBoutiques.some(l => Math.hypot(l.x - g.c.x, l.z - g.c.z) < l.r)) continue;
     let n = g.n.clone(); if (!dehors(g.c.x + n.x * 1.2, g.c.z + n.z * 1.2)) n.negate();
     const base = g.c.clone().addScaledVector(n, -g.mince / 2);
     { const def = boutiques[nb++ % boutiques.length], W = Math.max(2.2, Math.min(g.w, 6)), ry = Math.atan2(n.x, n.z); poserBoutique(def, base.x, base.z, ry, W); garnir(def, base.x + n.x * 0.16, base.z + n.z * 0.16, ry, W); }

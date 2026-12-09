@@ -79,8 +79,13 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   { const parNom = new Map<string, THREE.Matrix4[]>();
     // Tables et chaises de SF5GASP qui tomberaient sur une table de jeu (lieux.csv, Type table) : on garde celles du jeu, où l'on s'assoit.
     const tablesJeu = d.lieux.filter(l => l.Type === 'table').map(l => [l.Y / 100, -l.X / 100]);
-    const cafeSf5 = (mobilier as { cafe: { n: string; m: number[] }[] }).cafe.filter(o => !(/Table_01|WickerChair|Wooden_Chair/.test(o.n) && tablesJeu.some(([x, z]) => Math.hypot(o.m[12] - x, o.m[14] - z) < 1.5)));
-    for (const o of [...q.modeles.filter(o => !sousHero(o.m[12], o.m[14], 0.2)), ...cafeSf5, ...(mobilier as { rue: { n: string; m: number[] }[] }).rue]) if (PROPS.has(o.n)) (parNom.get(o.n) ?? parNom.set(o.n, []).get(o.n)!).push(new THREE.Matrix4().fromArray(o.m));
+    const tousCafe = (mobilier as { cafe: { n: string; m: number[] }[] }).cafe;
+    const tablesSf5 = tousCafe.filter(o => /Table_01/.test(o.n)).map(o => [o.m[12], o.m[14]]);
+    const cafeSf5 = tousCafe.filter(o => !(/Table_01|WickerChair|Wooden_Chair/.test(o.n) && tablesJeu.some(([x, z]) => Math.hypot(o.m[12] - x, o.m[14] - z) < 1.5))
+      && !(/WickerChair|Wooden_Chair/.test(o.n) && tablesSf5.some(([x, z]) => Math.hypot(o.m[12] - x, o.m[14] - z) < 0.4)));   // chaise rangée sous une table, coincée
+    // Dans la cour d'immeuble : ni devanture, ni encadrement de porte, ni store de boutique venus du relevé.
+    const lc = d.lieux.find(l => l.Name === 'cour'), dansCour = (x: number, z: number) => !!lc && Math.hypot(x - lc.Y / 100, z + lc.X / 100) < 10.5;
+    for (const o of [...q.modeles.filter(o => !sousHero(o.m[12], o.m[14], 0.2) && !(dansCour(o.m[12], o.m[14]) && /Shopfront|RestaurantFront|Door|WindowUmbrella|SignBoard|Combined_72913C9C/.test(o.n))), ...cafeSf5, ...(mobilier as { rue: { n: string; m: number[] }[] }).rue]) if (PROPS.has(o.n)) (parNom.get(o.n) ?? parNom.set(o.n, []).get(o.n)!).push(new THREE.Matrix4().fromArray(o.m));
     for (const [n, liste] of parNom) piecesModele(PROPS.get(n)!).then(pcs => { for (const pc of pcs ?? []) {
       // Enduit des immeubles Hero de SF5GASP : l'enduit patiné du jeu, projeté dans le monde (le matériau d'Unreal est procédural).
       const mat = (pc.mat as THREE.Material).name === 'MI_HER_Enduit' ? mats.parGenre.immeuble : pc.mat;
