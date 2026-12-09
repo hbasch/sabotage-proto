@@ -94,12 +94,14 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
       const iH = cols.reduce((a, c, i) => (Math.abs(c.y) > Math.abs(cols[a].y) ? i : a), 0); const hz = cols.filter((_, i) => i !== iH).sort((a, b) => b.length() - a.length());
       const L = hz[0].length(), E = hz[1].length(), Ht = cols[iH].length(), dir = hz[0].clone().normalize(), nrm = hz[1].clone().normalize();
       const c = new THREE.Vector3().setFromMatrixPosition(m); const y0 = c.y - Ht / 2, ry = Math.atan2(-dir.z, dir.x);
-      const rangs = Math.max(1, Math.round(Ht / 0.19)), prof = Math.max(1, Math.round(E / 0.34)), l = parG.get(p.g ?? '') ?? parG.set(p.g ?? '', []).get(p.g ?? '')!;
+      if (L < 0.9) continue;                                   // bloc étroit et haut : ferait une colonne de sacs, pas un muret
+      const Hm = Math.min(Ht, L < 2 ? 0.6 : 0.95);             // muret : 3 à 5 rangs, jamais plus haut que la poitrine
+      const rangs = Math.max(1, Math.round(Hm / 0.19)), prof = Math.max(1, Math.round(E / 0.34)), l = parG.get(p.g ?? '') ?? parG.set(p.g ?? '', []).get(p.g ?? '')!;
       for (let r = 0; r < rangs; r++) { const n = Math.max(1, Math.round(L / 0.62)) - (r % 2); for (let i = 0; i < n; i++) for (let k = 0; k < prof; k++) {
         const t = (i + 0.5) / n - 0.5, e = prof > 1 ? (k + 0.5) / prof - 0.5 : 0;
-        const pos = c.clone().setY(y0 + (r + 0.5) * Ht / rangs).addScaledVector(dir, t * (L - (r % 2) * 0.3)).addScaledVector(nrm, e * E);
+        const pos = c.clone().setY(y0 + (r + 0.5) * Hm / rangs).addScaledVector(dir, t * (L - (r % 2) * 0.3)).addScaledVector(nrm, e * E);
         if (pos.x > -23.8 && pos.x < -6.35 && pos.z > 7.7 && pos.z < 17.8) continue;   // le bloc du relevé mord sur le café : pas de sacs à l'intérieur
-        const g = sac.clone(); g.applyMatrix4(new THREE.Matrix4().compose(pos, new THREE.Quaternion().setFromEuler(new THREE.Euler((h() - 0.5) * 0.12, ry + (h() - 0.5) * 0.25, (h() - 0.5) * 0.1)), new THREE.Vector3(0.33 + h() * 0.03, Ht / rangs * 0.62, Math.min(0.2, E / prof * 0.6))));
+        const g = sac.clone(); g.applyMatrix4(new THREE.Matrix4().compose(pos, new THREE.Quaternion().setFromEuler(new THREE.Euler((h() - 0.5) * 0.12, ry + (h() - 0.5) * 0.25, (h() - 0.5) * 0.1)), new THREE.Vector3(0.33 + h() * 0.03, Hm / rangs * 0.62, Math.min(0.2, E / prof * 0.6))));
         l.push(g);
       } }
     }
@@ -141,10 +143,11 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
       bois.push(g.toNonIndexed());
     };
     // Platanes du relevé, plus ceux ajoutés dans decor.csv (Objet « arbre »)
+    const cour = d.lieux.find(l => l.Name === 'cour');   // pas de platane municipal dans une cour d'immeuble
     // Un platane du relevé pris dans un bâtiment (à moins d'1 m d'une façade) n'est pas planté.
     const grands = q.murs.filter(m => m.y0 < 1.2 && m.y1 > 2 && Math.max(Math.max(...m.p.map(v => v[0])) - Math.min(...m.p.map(v => v[0])), Math.max(...m.p.map(v => v[1])) - Math.min(...m.p.map(v => v[1]))) > 1.6);
     const contreMur = (x: number, z: number) => grands.some(m => dansPolygone(m.p, x, z) || m.p.some((a, i) => { const b = m.p[(i + 1) % m.p.length]; const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L)); return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz) < 1; }));
-    const troncs = [...q.pieces.filter(p => p.k === 'tronc').map(p => [p.m[12], p.m[14]]).filter(([x, z]) => !contreMur(x, z)), ...d.decor.filter(l => l.Objet === 'arbre').map(l => [l.Y / 100, -l.X / 100])];
+    const troncs = [...q.pieces.filter(p => p.k === 'tronc').map(p => [p.m[12], p.m[14]]).filter(([x, z]) => !contreMur(x, z) && !(cour && Math.hypot(x - cour.Y / 100, z + cour.X / 100) < 7)), ...d.decor.filter(l => l.Objet === 'arbre').map(l => [l.Y / 100, -l.X / 100])];
     for (const [x, z] of troncs) { const base = new THREE.Vector3(x, 0, z), fourche = new THREE.Vector3(x, 3.3, z);
       tige(base, fourche, 0.24, 0.17);
       pieds.push(new THREE.Matrix4().makeTranslation(x, 0.012, z));

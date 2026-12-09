@@ -65,7 +65,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
       const m2 = m.clone(); m2.rotation.y = Math.PI; m2.position.z = -0.02; o.add(m2);
     } else if (l.Objet === 'bandes') {                                     // bandes de papier gommé en croix sur une vitre (contre les éclats)
       const W = l.Largeur, H = l.Hauteur, e = 0.05, n = Math.max(1, Math.round(W / H)), pw = W / n;
-      const papier = new THREE.MeshStandardNodeMaterial({ color: 0xd8ccae, roughness: 0.95, side: THREE.DoubleSide });
+      const papier = new THREE.MeshStandardNodeMaterial({ color: 0x9c8460, roughness: 1, side: THREE.DoubleSide });
       const bande = (x: number, y: number, long: number, a: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(long, e), papier); m.position.set(x, y, 0); m.rotation.z = a; o.add(m); };
       const diag = Math.hypot(pw, H), a = Math.atan2(H, pw);
       for (let k = 0; k < n; k++) { const cx = -W / 2 + pw * (k + 0.5); bande(cx, 0, diag, a); bande(cx, 0, diag, -a); }

@@ -86,7 +86,7 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
       if (Number(p.Temoin) && p.RegardCible) { const c = posLieu(lieu(p.RegardCible)); g.rotation.y = Math.atan2(c.x - g.position.x, c.z - g.position.z); temoins.push(creerTemoin(p, g, c, 1.6, scene, p.Regard === 'ronde' ? posLieu(lieu('anfractuosite')) : undefined)); }
     }
   }
-  const lieuxEtiquettes = jeu.d.lieux.filter(l => l.Type === 'lieu' && !l.Name.startsWith('bougnat_')).map(l => ({ texte: l.Libelle, pos: posLieu(l).setY(l.Z / 100 + 2.6) }));
+  const lieuxEtiquettes = jeu.d.lieux.filter(l => l.Type === 'lieu' && !l.Name.startsWith('bougnat_')).map(l => ({ nom: l.Name, texte: l.Libelle, pos: posLieu(l).setY(l.Z / 100 + 2.6) }));
 
   // --- Boucle
   const ecoute = { ligne: '', t: 0, pretexte: 0, regard: 0, clarte: 0 };
@@ -247,8 +247,10 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
       const d = pos.distanceTo(camera.position); v3.copy(pos).project(camera);
       liste.push({ texte, genre, x: (v3.x + 1) / 2 * w, y: (1 - v3.y) / 2 * h, visible: v2.genre !== 'fin' && d < portee && v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1 && Math.abs(pos.y - camera.position.y) < 6 });
     };
-    for (const p of persosEtiquettes) projeter(p.texte, p.pos, 'perso', 9);
-    for (const l of lieuxEtiquettes) projeter(l.texte, l.pos, 'lieu', 28);
+    // Peu d'étiquettes : les gens à moins de 6 m ; le lieu de l'objectif de loin, les autres lieux seulement tout près.
+    const but = v2.genre === 'etape' ? v2.etape.Lieu : '';
+    for (const p of persosEtiquettes) projeter(p.texte, p.pos, 'perso', 6);
+    for (const l of lieuxEtiquettes) projeter(l.texte, l.pos, 'lieu', l.nom === but ? 28 : 5);
     hud.etiqueter(liste);
     quartier.suivre(pieds); rendu.dessiner();
   }

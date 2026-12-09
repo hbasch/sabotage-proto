@@ -68,7 +68,7 @@ export function creerMateriaux(ySolChambre = 8.63, boiteChambre: [number, number
   const parGenre: Record<string, THREE.Material> = {
     bati: facade, fond: facade,
     immeuble: mat(mix(uni(1.0, 0.97, 0.9), mix(murCh, platre, step(0.6, normalWorld.y.abs())), dansChambre)), chambre: matChambre, cafe: mat(vec3(0.93, 0.86, 0.72).mul(grainEnduit).mul(mix(float(0.8), float(1), smoothstep(0, 1.2, v)))),   // salle du Bougnat : enduit peint propre, sans enduit tombé
-    plafond: plat(0xd8d2c2), carrelage: mat(texture(tCarrelage, positionWorld.xz.div(0.8)).rgb, 0.6),
+    plafond: plat(0xd8d2c2), carrelage: mat(texture(tCarrelage, positionWorld.xz.div(0.44)).rgb, 0.6),   // carreaux de ciment de 22 cm
     toit: mat(texture(tZinc, positionWorld.xz.add(positionWorld.y).div(2)).rgb), gouttiere: plat(0x5c6164), garde: plat(0x8d887c, 0.9), lanterne: mat(mix(c(0xe8e2c8), c(0x26304a), calfeutre), 0.4),
     fenetre: mat(mix(c(0x46525a), c(0x1c2230), calfeutre), 0.35), // Vitrine du café : claire en 1939, passée au bleu de la défense passive ensuite (plus opaque).
     vitre: Object.assign(mat(mix(c(0x8fa3a8), c(0x2f4f86), calfeutre), 0.1), { transparent: true, depthWrite: false, opacityNode: mix(float(0.32), float(0.8), calfeutre) }),
