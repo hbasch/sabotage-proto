@@ -12,13 +12,13 @@ import { creerHud, type Etiquette } from '../ui/hud';
 import { Audio } from '../engine/audio';
 import { creerMemoire } from '../ui/memoire';
 import { creerDebug } from '../ui/debug';
+import { lieuDuPersonnage } from './presences';
 import { accessoiresDuJour, creerActeur, RACINE, type Acteur } from '../world/personnages';
 import { creerTemoin, majTemoin, masque, type Temoin } from './temoins';
 
 // Écoute : rayon où l'on entend une table, secondes de prétexte données par un geste, secondes avant que la table se taise.
 const RAYON_ECOUTE = 3.2, PRETEXTE = 4.5, PATIENCE = 4;
 const PORTEE_E = 2.8, PORTEE_ALLER = 2.5, PORTEE_PORTE = 1.8, YEUX = HAUTEUR_JOUEUR - 0.1;
-const colonneJour = (jour: string) => (jour === '1939' ? 'Lieu1939' : jour.startsWith('1941') ? 'Lieu1941' : 'Lieu1942') as 'Lieu1939' | 'Lieu1941' | 'Lieu1942';
 
 export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
   racine.innerHTML = ''; const cadre = document.createElement('div'); cadre.className = 'jeu3d'; racine.append(cadre);
@@ -64,21 +64,25 @@ export async function lancerPartie3d(racine: HTMLElement, jeu: Jeu) {
   let temoins: Temoin[] = [];
   const balcon = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 0.7), new THREE.MeshStandardNodeMaterial({ color: 0x3c4042, roughness: 0.6 })); balcon.visible = false; scene.add(balcon);
   function peupler(jour: string) {
-    const cle = jour + JSON.stringify({ ...jeu.flags, vu_maintenant: 0 });   /* vu_maintenant change à chaque image : hors de la clé */ if (cle === clePersos) return; clePersos = cle;
+    const cle = jour + (jeu.etape?.Name ?? '') + JSON.stringify({ ...jeu.flags, vu_maintenant: 0 });   /* vu_maintenant change à chaque image : hors de la clé */ if (cle === clePersos) return; clePersos = cle;
     persos.clear(); persosEtiquettes = []; assis = []; mursPersos = []; acteurs = [];
     for (const w of temoins) scene.remove(w.cone); temoins = []; balcon.visible = false;
-    const parLieu = new Map<string, number>(); const col = colonneJour(jour);
+    const parLieu = new Map<string, number>();
     for (const p of jeu.d.personnages) {
-      const l = p[col]; if (!l || !evaluer(p.Condition, jeu)) continue;
+      const l = lieuDuPersonnage(jeu.d, p, jour, jeu.etape?.Name, c => evaluer(c, jeu)); if (!l) continue;
       const n = parLieu.get(l) ?? 0; parLieu.set(l, n + 1);
       const L = lieu(l); const base = posLieu(L);
       // Aux tables : sur les deux chaises (mêmes angles que le mobilier), puis debout autour. Ailleurs : en cercle.
       const surChaise = L.Type === 'table' && n < 2;
       const a = surChaise ? [0.5, 3.4][n] : n * 2.1 + 0.6; const r = surChaise ? 0.72 : L.Type === 'table' ? 1.15 : L.Type === 'poste' && n === 0 ? 0 : 1.05;
-      const x = base.x + Math.cos(a) * r, z = base.z + Math.sin(a) * r;
+      let x = base.x + Math.cos(a) * r, z = base.z + Math.sin(a) * r;
+      // Lieu de groupe (lieux.csv, colonne Groupe = lacet en degrés, comme decor.csv) : deux rangs face à ce lacet, 2,5 m derrière le lieu.
+      const face = L.Groupe ? Math.PI - Number(L.Groupe) * Math.PI / 180 : NaN;
+      if (!isNaN(face)) { const fx = Math.sin(face), fz = Math.cos(face), rang = n % 2, u = (Math.floor(n / 2) - 1.5 + rang * 0.5) * 0.75, recul = 2.5 + rang * 0.7;
+        x = base.x - fx * recul + fz * u; z = base.z - fz * recul - fx * u; }
       const acteur = creerActeur(p.Modele, p.Silhouette, surChaise ? 'assis' : 'debout', (n * 0.37) % 1, () => mannequin(p.Silhouette, persos.children.length), { chapeau: p.Chapeau, tablier: p.Tablier, femme: p.Silhouette === 'femme', texte: c => jeu.d.textes[c] ?? c, accessoires: accessoiresDuJour(p.Accessoires, jour) });
       const g = acteur.groupe; g.position.set(x, base.y, z);
-      g.rotation.y = r === 0 ? 0 : Math.atan2(base.x - x, base.z - z);   // face au centre du lieu (un poste regarde vers le sud)
+      g.rotation.y = !isNaN(face) ? face : r === 0 ? 0 : Math.atan2(base.x - x, base.z - z);   // face au centre du lieu (un poste regarde vers le sud)
       persos.add(g); acteurs.push({ nom: p.Name, acteur }); assis.push({ lieu: l, m: g, repos: g.rotation.y });
       const rr = 0.22; mursPersos.push({ p: [[x - rr, z - rr], [x + rr, z - rr], [x + rr, z + rr], [x - rr, z + rr]], y0: base.y, y1: base.y + 1.7 });
       persosEtiquettes.push({ texte: p.Libelle, pos: new THREE.Vector3(x, base.y + (surChaise ? 1.6 : 2.0), z) });

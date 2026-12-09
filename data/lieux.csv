@@ -1,27 +1,27 @@
-Name,Type,Libelle,X,Y,Z,Etat1939,Etat1941,Etat1942
-chambre,lieu,Chambre de bonne,-2800,2400,863,Lucarne ouverte,Lucarne calfeutrée,Lucarne calfeutrée
-chambre_porte,lieu,Porte de la chambre,-2820,2930,863,,,
-escalier,lieu,Porte de l’immeuble,-2199,2786,0,,,
-cour,lieu,La cour,-1750,2550,0,,,
-anfractuosite,lieu,Le mur de la cour,-1240,2250,0,Mur intact,Pierre descellée,Pierre descellée
-place,lieu,La place,300,2600,0,"Animée, petits métiers",Contrôles renforcés,Patrouille
-bougnat,lieu,Le Bougnat,-1460,-640,0,,,
-bougnat_comptoir,comptoir,Le comptoir,-1250,-1110,0,,,
-derriere_comptoir,poste,Derrière le comptoir,-1010,-1090,0,,,
-bougnat_table1,table,Table de la banquette,-1450,-1680,0,,,
-bougnat_table2,table,Table du fond,-1500,-2100,0,,,
-bougnat_table3,table,Table du milieu,-1300,-1500,0,,,
-bougnat_table4,table,Table de la porte,-1550,-1100,0,,,
-librairie,lieu,Librairie d’Eduardo,220,-900,0,,,
-minot,lieu,Chez Madame Minot,860,450,0,,,
-blum,lieu,Chez les Blum,-4000,-4300,0,,,
-controle41,lieu,Coin du café,-600,-450,0,Rien,Soldat et sacs de sable,Soldat et sacs de sable
-barrage,lieu,Entrée de la ruelle,-4100,-2450,0,Rien,Rien,Barrage posé
-photo,lieu,Devant le Bougnat,-1460,-250,0,,,
-ardoise,decor,Ardoise du Bougnat,-855,-1980,150,"Café 1 F / Vin rouge 1,50 F / Limonade 1 F / Omelette 4 F / Plat du jour 8 F / Charbon, bois, livraisons","Café national 1,50 F / Vin 3 F / Plat du jour 14 F / Charbon : sur inscription","Café national / Plat du jour : tickets exigés / Jours sans alcool : mardi, jeudi, samedi"
-affiches,decor,Affiches et colonne Morris,460,1260,0,ARC_A017 | ARC_A011 | ARC_A015,ARC_A065 > ARC_A257 | ARC_A057 | ARC_A222,ARC_A092 | ARC_A065 | ARC_A131
-vitres,decor,Vitres,0,0,0,Normales,Calfeutrées,Calfeutrées
-reverberes,decor,Réverbères,850,200,0,Normaux,Peints,Peints
-lumiere,decor,Lumière,0,0,0,Été franc,Été légèrement désaturé,"Printemps, oiseaux"
-fenetre_voisine,temoin,Fenêtre de la voisine,-1950,2740,520,,,
-patrouille_b,temoin,Bout de la ronde,-1300,2650,0,,,
+Name,Type,Libelle,X,Y,Z,Etat1939,Etat1941,Etat1942,Groupe
+chambre,lieu,Chambre de bonne,-2800,2400,863,Lucarne ouverte,Lucarne calfeutrée,Lucarne calfeutrée,
+chambre_porte,lieu,Porte de la chambre,-2820,2930,863,,,,
+escalier,lieu,Porte de l’immeuble,-2199,2786,0,,,,
+cour,lieu,La cour,-1750,2550,0,,,,
+anfractuosite,lieu,Le mur de la cour,-1240,2250,0,Mur intact,Pierre descellée,Pierre descellée,
+place,lieu,La place,300,2600,0,"Animée, petits métiers",Contrôles renforcés,Patrouille,
+bougnat,lieu,Le Bougnat,-1460,-640,0,,,,
+bougnat_comptoir,comptoir,Le comptoir,-1250,-1110,0,,,,
+derriere_comptoir,poste,Derrière le comptoir,-1010,-1090,0,,,,
+bougnat_table1,table,Table de la banquette,-1450,-1680,0,,,,
+bougnat_table2,table,Table du fond,-1500,-2100,0,,,,
+bougnat_table3,table,Table du milieu,-1300,-1500,0,,,,
+bougnat_table4,table,Table de la porte,-1550,-1100,0,,,,
+librairie,lieu,Librairie d’Eduardo,220,-900,0,,,,
+minot,lieu,Chez Madame Minot,860,450,0,,,,
+blum,lieu,Chez les Blum,-4000,-4300,0,,,,
+controle41,lieu,Coin du café,-600,-450,0,Rien,Soldat et sacs de sable,Soldat et sacs de sable,
+barrage,lieu,Entrée de la ruelle,-4100,-2450,0,Rien,Rien,Barrage posé,
+photo,lieu,Devant le Bougnat,-1460,-250,0,,,,90
+ardoise,decor,Ardoise du Bougnat,-855,-1980,150,"Café 1 F / Vin rouge 1,50 F / Limonade 1 F / Omelette 4 F / Plat du jour 8 F / Charbon, bois, livraisons","Café national 1,50 F / Vin 3 F / Plat du jour 14 F / Charbon : sur inscription","Café national / Plat du jour : tickets exigés / Jours sans alcool : mardi, jeudi, samedi",
+affiches,decor,Affiches et colonne Morris,460,1260,0,ARC_A017 | ARC_A011 | ARC_A015,ARC_A065 > ARC_A257 | ARC_A057 | ARC_A222,ARC_A092 | ARC_A065 | ARC_A131,
+vitres,decor,Vitres,0,0,0,Normales,Calfeutrées,Calfeutrées,
+reverberes,decor,Réverbères,850,200,0,Normaux,Peints,Peints,
+lumiere,decor,Lumière,0,0,0,Été franc,Été légèrement désaturé,"Printemps, oiseaux",
+fenetre_voisine,temoin,Fenêtre de la voisine,-1950,2740,520,,,,
+patrouille_b,temoin,Bout de la ronde,-1300,2650,0,,,,

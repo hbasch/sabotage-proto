@@ -45,6 +45,13 @@ export function verifier(d: Donnees): string[] {
   for (const m of d.memoire) cond(m.Condition, `memoire ${m.Name}`);
   for (const p of d.personnages) for (const l of [p.Lieu1939, p.Lieu1941, p.Lieu1942]) if (l && !lieux.has(l)) err.push(`personnages ${p.Name} : Lieu inconnu "${l}"`);
   for (const p of d.personnages) cond(p.Condition, `personnages ${p.Name}`);
+  unique(d.presences.map(p => p.Name), 'presences');
+  for (const p of d.presences) {
+    if (!persos.has(p.Personnage)) err.push(`presences ${p.Name} : Personnage inconnu "${p.Personnage}"`);
+    if (p.Lieu && !lieux.has(p.Lieu)) err.push(`presences ${p.Name} : Lieu inconnu "${p.Lieu}"`);
+    for (const e of [p.De, p.A]) if (!etapes.has(e)) err.push(`presences ${p.Name} : étape inconnue "${e}"`);
+    cond(p.Condition, `presences ${p.Name}`);
+  }
   for (const p of d.portes) for (const l of [p.LieuA, p.LieuB]) if (!lieux.has(l)) err.push(`portes ${p.Name} : Lieu inconnu "${l}"`);
   // Archives : types connus, liens depuis les dialogues, les affiches du décor et la colonne Morris
   unique(d.archives.map(a => a.Name), 'archives');

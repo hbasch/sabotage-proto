@@ -10,6 +10,8 @@ blum,Monsieur Blum,bougnat_comptoir,bougnat_table3,bougnat_table3,0,0,0,,homme,B
 eduardo,Eduardo,bougnat_table2,librairie,bougnat,0,0,0,,homme,Male_Adult_07,,,beret,,,Eduardo te fait un clin d’œil et reprend sa lecture.
 voisine,La voisine,,fenetre_voisine,fenetre_voisine,1,60,2000,,femme,Female_Adult_11,intermittent,anfractuosite,fichu,,,La voisine fait semblant de ne pas t’avoir vue.
 soldat,Soldat,,controle41,barrage,1,90,1500,,soldat,Police_Male_03,balaye,librairie,casque,,ceinturon|fusil,"Le soldat te regarde passer, sans un mot."
+soldat_cafe_1,Soldat,,,,0,0,0,,soldat,Police_Male_03,,,casque,,ceinturon,Le soldat lève à peine les yeux de son verre.
+soldat_cafe_2,Soldat,,,,0,0,0,,soldat,Police_Male_03,,,casque,,ceinturon,Le soldat lève à peine les yeux de son verre.
 patrouille,Patrouille,,,place,1,90,1800,,soldat,Police_Male_03,ronde,patrouille_b,casque,,ceinturon|fusil,Mieux vaut ne pas s’attarder.
 habitue_1,Un habitué,bougnat_table2,bougnat_table1,,0,0,0,,homme,Gardener_Male_01,,,casquette,,,L’habitué grommelle un bonjour dans son verre.
 habitue_2,Un habitué,bougnat_table2,bougnat_table2,bougnat_table2,0,0,0,,homme,Business_Male_05,,,feutre,,,L’habitué hausse les épaules.

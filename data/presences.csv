@@ -1,0 +1,15 @@
+Name,Personnage,Lieu,De,A,Condition,Note
+photo39_marcel,marcel,photo,J39_100,J39_100,,Tout le quartier devant le Bougnat pour la photo
+photo39_emile,emile,photo,J39_100,J39_100,,
+photo39_gardienne,gardienne,photo,J39_100,J39_100,,
+photo39_mme_minot,mme_minot,photo,J39_100,J39_100,,
+photo39_m_minot,m_minot,photo,J39_100,J39_100,,
+photo39_blum,blum,photo,J39_100,J39_100,,
+photo39_eduardo,eduardo,photo,J39_100,J39_100,,
+soldats41_1,soldat_cafe_1,bougnat_table4,J41_070,J41_080,,Des soldats entrent et s'assoient à la table de la porte
+soldats41_2,soldat_cafe_2,bougnat_table4,J41_070,J41_080,,
+blum42_absent,blum,,J42_000,J42_090,,Monsieur Blum n'est pas encore arrivé
+blum42_cafe,blum,bougnat_table3,J42_100,J42_110,,Monsieur Blum entre
+blum42_parti,blum,,J42_115,J42_120,,Il remet son chapeau et sort
+blum42_soir,blum,blum,J42_130,J42_160,blum_servi=0,Il attend chez lui les papiers
+blum42_soir_servi,blum,,J42_130,FIN_010,blum_servi=1,
