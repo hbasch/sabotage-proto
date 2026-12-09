@@ -39,7 +39,8 @@ export async function creerRendu(parent: HTMLElement): Promise<Rendu> {
     scene.environment = new THREE.PMREMGenerator(renderer).fromScene(env, 0.02).texture; scene.environmentIntensity = 0.35;
   } catch (e) { console.warn('Pas de carte d’environnement.', e); }
   // Puis le ciel couvert d'Unreal (Poly Haven « kloofendal overcast ») : lumière d'ambiance et reflets, comme la SkyLight.
-  new HDRLoader().load(`${RACINE}textures/ciel_couvert.hdr`, hdr => { hdr.mapping = THREE.EquirectangularReflectionMapping; scene.environment = hdr; scene.environmentIntensity = 0.75; }, undefined, () => {});
+  // Intensité de ce ciel réglée selon le moment de la journée (quartier.ts, reglerMoment).
+  new HDRLoader().load(`${RACINE}textures/ciel_couvert.hdr`, hdr => { hdr.mapping = THREE.EquirectangularReflectionMapping; scene.environment = hdr; }, undefined, () => {});
 
   const sat = uniform(1);
   let dessiner = () => renderer.render(scene, camera);

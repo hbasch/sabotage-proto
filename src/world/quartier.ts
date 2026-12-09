@@ -40,7 +40,7 @@ const present = (g: string | undefined, jour: string) => !g || !PRESENCE[g] || P
 const annee = (jour: string) => (jour === '1939' ? 'Etat1939' : jour.startsWith('1941') ? 'Etat1941' : 'Etat1942') as 'Etat1939' | 'Etat1941' | 'Etat1942';
 
 // Ambiances. soleil : [azimut, hauteur] en degrés. La saturation baisse avec les années (photo documentaire).
-interface Ambiance { soleil: [number, number]; couleur: number; force: number; ciel: number; horizon: number; ambiante: number; saturation: number }
+interface Ambiance { soleil: [number, number]; couleur: number; force: number; ciel: number; horizon: number; ambiante: number; saturation: number; env?: number }
 const JOURS: Record<string, { couleur: number; force: number; ciel: number; horizon: number; saturation: number }> = {
   '1939': { couleur: 0xfff0d2, force: 3.4, ciel: 0x6f9fd6, horizon: 0xdfe6e8, saturation: 1.0 },
   '1941': { couleur: 0xf3ead9, force: 3.0, ciel: 0x8a9bb0, horizon: 0xd9d9d2, saturation: 0.62 },
@@ -48,7 +48,7 @@ const JOURS: Record<string, { couleur: number; force: number; ciel: number; hori
 };
 function ambiance(jour: string, phase: string): Ambiance {
   const j = JOURS[jour === '1941b' ? '1941' : jour === 'fin' ? '1942' : jour];
-  if (phase === 'retour') return { ...j, soleil: [-70, 14], couleur: 0xffc890, force: j.force * 0.9, horizon: 0xe8cdb0, ambiante: 1.05 };   // soir, avant le couvre-feu
+  if (phase === 'retour') return { ...j, soleil: [-70, 9], couleur: 0xffa35a, force: j.force * 0.85, ciel: 0x4f6690, horizon: 0xf0b07a, ambiante: 0.7, env: 0.3 };   // soir, avant le couvre-feu : soleil rasant orangé, ciel plus sombre
   if (phase === 'journee' || phase === 'fin') return { ...j, soleil: [25, 58], ambiante: 1.0 };
   return { ...j, soleil: [110, 30], ambiante: 0.9 };                                                                                    // matin
 }
@@ -271,7 +271,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
       cZenith.value.set(a.ciel); cHorizon.value.set(a.horizon); brume.color.set(a.horizon); cNuages.value = jour === '1939' ? 0.45 : 0.8;
       saturation.value = satJour = a.saturation; mats.calfeutre.value = jour === '1939' ? 0 : 1; immeubles.calfeutrer(jour !== '1939'); defensePassive(jour !== '1939');
       for (const maj of majPanneaux) maj(annee(jour));
-      if (groupe.parent) (groupe.parent as THREE.Scene).fog = brume;
+      if (groupe.parent) { const sc = groupe.parent as THREE.Scene; sc.fog = brume; sc.environmentIntensity = a.env ?? 0.75; }
     },
     saturationJour: () => satJour,
     suivre(pos) {
