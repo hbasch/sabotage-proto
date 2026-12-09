@@ -1800,14 +1800,6 @@
     0.85
    ]
   },
-  "coffee_pot": {
-   "chemin": "/Game/Sabotage/Cafe/Props/coffee_pot/StaticMeshes/coffee_pot",
-   "taille_m": [
-    5.01,
-    5.52,
-    8.8
-   ]
-  },
   "sm_Beadboard_01_02": {
    "chemin": "/Game/Paris/Environment/Restaurant/Beadboard_01/sm_Beadboard_01_02",
    "taille_m": [

@@ -59,7 +59,7 @@ chambre_valise,valise,-2975,2185,1061,93,1,,,,
 chambre_toilette,toilette,-2663,2409,863,189.5,1,,,0.7,0.42
 chambre_chaise,chaise,-2735,2252,863,270,1,,,,
 chambre_tapis,tapis,-2860,2670,863,90,1,,,,
-chambre_lampe,lampe_suspendue,-2800,2450,1003,180,1,,,,
+chambre_lampe,lampe_suspendue,-2800,2450,1040,180,0.55,,,,
 chambre_affiche,affiche,-2880,2162,1023,90,1,,ARC_A008,0.5,0.7
 chambre_lucarne_39,lucarne_claire,-3050,2406,863,180,1,1939,,1.9,0.3
 chambre_lucarne_41,lucarne_bleue,-3050,2406,863,180,1,1941|1942,,1.9,0.3

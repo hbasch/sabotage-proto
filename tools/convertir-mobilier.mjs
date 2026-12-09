@@ -13,7 +13,8 @@ function quat([roll, pitch, yaw]) {
 }
 const C = v => [v[1], v[2], -v[0]], Ci = v => [-v[2], v[0], v[1]];
 // Mobilier et décor intérieur du café (pack Paris « Restaurant », cafetière, journaux, chaise en bois)
-const GARDER = /\/Restaurant\/|coffee_pot|Newspaper|Wooden_Chair/, SOL = /FloorTiles|FloorWoodPlanks|Slab_01|CeilingPanel/;   // sol et plafond : ceux du jeu
+// (la cafetière de SF5GASP est écartée : 34 Mo pour un objet de table)
+const GARDER = /\/Restaurant\/|Newspaper|Wooden_Chair/, SOL = /FloorTiles|FloorWoodPlanks|Slab_01|CeilingPanel/;   // sol et plafond : ceux du jeu
 const cafe = [];
 for (const p of src) {
   if (!GARDER.test(p.mesh) || SOL.test(p.mesh)) continue;
