@@ -278,7 +278,8 @@
    "rugosite": 0.72,
    "metal": 0.0,
    "base": "t_WindowUmbrella_02_01_bc.jpg",
-   "normale": "t_WindowUmbrella_02_01_n.jpg"
+   "normale": "t_WindowUmbrella_02_01_n.jpg",
+   "couleur": "#cdb9a0"
   },
   "mi_Shutters_01_02": {
    "rugosite": 0.72,
