@@ -44,19 +44,22 @@
    "rugosite": 0.7,
    "metal": 0.0,
    "base": "t_CanalWall_01_04_bc.jpg",
-   "normale": "t_CanalWall_01_04_n.jpg"
+   "normale": "t_CanalWall_01_04_n.jpg",
+   "couleur": "#e8d9bd"
   },
   "mi_CanalWall_01_05": {
    "rugosite": 0.7,
    "metal": 0.0,
    "base": "t_CanalWall_01_05_bc.jpg",
-   "normale": "t_CanalWall_01_05_n.jpg"
+   "normale": "t_CanalWall_01_05_n.jpg",
+   "couleur": "#e8d9bd"
   },
   "mi_CanalWall_01_06": {
    "rugosite": 0.7,
    "metal": 0.0,
    "base": "t_CanalWall_01_06_bc.jpg",
-   "normale": "t_CanalWall_01_06_n.jpg"
+   "normale": "t_CanalWall_01_06_n.jpg",
+   "couleur": "#e8d9bd"
   },
   "mi_Chest_01_01": {
    "rugosite": 1.0,

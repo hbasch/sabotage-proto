@@ -46,5 +46,14 @@
   "couleur": "#56626c",
   "rugosite": 0.1,
   "metal": 0.0
+ },
+ "mi_CanalWall_01_04": {
+  "teinte": "#e8d9bd"
+ },
+ "mi_CanalWall_01_05": {
+  "teinte": "#e8d9bd"
+ },
+ "mi_CanalWall_01_06": {
+  "teinte": "#e8d9bd"
  }
 }

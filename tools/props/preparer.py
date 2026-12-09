@@ -137,6 +137,9 @@ def main():
     # Matériaux donnés à la main (textures dans le graphe Unreal, pas en paramètres) : tools/props/materiaux_manuels.json
     manuels = json.load(open(os.path.join(ICI, 'materiaux_manuels.json'), encoding='utf-8'))
     for mi, t in manuels.items():
+        if 'teinte' in t and not mi.startswith('_'):           # textures d'Unreal gardées, multipliées par une teinte
+            if mi in mats: mats[mi]['couleur'] = t['teinte']
+            continue
         if 'couleur' in t and not mi.startswith('_'):          # simple peinture unie
             mats[mi] = {'couleur': t['couleur'], 'rugosite': t.get('rugosite', 0.7), 'metal': 0.0}; continue
         if mi.startswith('_') or lire(src, t['base']) is None:
