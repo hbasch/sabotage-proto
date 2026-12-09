@@ -25,7 +25,7 @@ const SANS_AFFICHES: Record<string, number> = { cour: 8, escalier: 5, anfractuos
 /** Pas de boutiques du relevé dans la cour (rayon en m) : c'est une cour d'immeuble, ses panneaux du relevé y donnaient des enseignes enfouies ou à l'envers. */
 const SANS_BOUTIQUES: Record<string, number> = { cour: 10.5, escalier: 6 };
 
-export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: number, z: number) => boolean, afficheur: Afficheur, mursRue: Mur[]) {
+export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: number, z: number) => boolean, afficheur: Afficheur, mursRue: Mur[], sousHero: (x: number, z: number) => boolean = () => false) {
   const mats = creerMateriauxObjets();
   const groupe = new THREE.Group(); groupe.name = 'decor';
   const murs: Mur[] = [];
@@ -171,7 +171,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
       const u0 = centreFace.x * tg.x + centreFace.z * tg.z; const debut = Math.ceil((u0 - larg / 2 - 1.5) / 3) * 3 + 1.5;
       for (let u = debut; u <= u0 + larg / 2 - 1; u += 3) {
         const du = u - u0; const base = centreFace.clone().addScaledVector(tg, du);
-        if (!dehors(base.x + n.x * 1.2, base.z + n.z * 1.2)) continue;
+        if (!dehors(base.x + n.x * 1.2, base.z + n.z * 1.2) || sousHero(base.x, base.z)) continue;
         for (let k = 0; k < etages; k++) {
           const y = 3.4 + k * 3.1 + 0.8; const h = hasard(graine++);
           if (k === 0 && h < 0.18) poseurs.tous.ajouter('balcon', base.x, y - 0.12, base.z, ry);
@@ -232,7 +232,7 @@ export function construireDecor(d: Donnees, pieces: Piece[], estLibre: (x: numbe
       }
       for (let u = (L % 3) / 2 + 1.5; u <= L - 1.2; u += 3) {
         const x = ax + tx * u, z = az + tz * u;
-        if (!presDuJeu(x, z) || interdit(x, z) || !dehors(x + nx * 1.2, z + nz * 1.2) || !dehors(x + nx * 0.3, z + nz * 0.3) || pres(x, z) || couvert(d, x, z)) { precedente = null; continue; }
+        if (!presDuJeu(x, z) || sousHero(x, z) || interdit(x, z) || !dehors(x + nx * 1.2, z + nz * 1.2) || !dehors(x + nx * 0.3, z + nz * 0.3) || pres(x, z) || couvert(d, x, z)) { precedente = null; continue; }
         const h = hasard(graine++);
         if (!auCafe(x, z) && !presDe(x, z, 3) && u > 1.6 && u < L - 1.6) {
           if (h < 0.3 && boutiques.length) { const def = boutiques[nb++ % boutiques.length]; poserBoutique(def, x, z, ry, 2.9); garnir(def, x + nx * 0.16, z + nz * 0.16, ry, 2.9); precedente = null; continue; }

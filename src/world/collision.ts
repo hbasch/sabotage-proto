@@ -6,7 +6,7 @@ export const HAUTEUR_JOUEUR = 1.7, RAYON_JOUEUR = 0.3;
 export const murGene = (m: Mur, piedsY: number) => m.y0 < piedsY + HAUTEUR_JOUEUR - 0.1 && m.y1 > piedsY + 0.35;
 
 /** Point le plus proche sur le polygone, et distance signée (négative à l'intérieur). */
-function versPolygone(p: [number, number][], x: number, z: number) {
+export function versPolygone(p: [number, number][], x: number, z: number) {
   let dedans = true, meilleur = Infinity, bx = 0, bz = 0;
   for (let i = 0; i < p.length; i++) {
     const [ax, az] = p[i], [cx, cz] = p[(i + 1) % p.length];

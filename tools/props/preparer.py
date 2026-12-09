@@ -56,10 +56,18 @@ def materiau(src, s, cote):
         else:
             m['couleur'] = '#9aa3a0'
         return m
-    if p in ('M_MTM_Simple', 'M_MTM_Mur'):                      # kit Montmartre (SF5GASP) : teinte unie, rugosité et métal en paramètres
+    if p in ('M_MTM_Simple', 'M_MTM_Mur', 'M_HER_Peint'):       # kit Montmartre et éléments « Hero » (SF5GASP) : teinte unie en paramètre
         c = v.get('Teinte', [0.8, 0.8, 0.8])[:3]
-        return {'couleur': '#%02x%02x%02x' % tuple(int(x * 255) for x in lin_srgb(c)),
-                'rugosite': float(sc.get('Rugosite', 0.9)), 'metal': float(sc.get('Metal', 0.0))}
+        r = {'couleur': '#%02x%02x%02x' % tuple(int(x * 255) for x in lin_srgb(c)),
+             'rugosite': float(sc.get('Rugosite', 0.9)), 'metal': float(sc.get('Metal', 0.0))}
+        alb = t.get('Albedo')
+        if alb and alb != 'WhiteSquareTexture' and 'Recadrage' not in v and lire(src, alb) is not None:   # Recadrage : bout de texture, on garde la teinte
+            r['base'] = ecrire(lire(src, alb).convert('RGB'), alb, 512); r['couleur'] = '#ffffff'
+        return r
+    if p == 'M_HER_Masque':                                     # dentelle des brise-bise, affiche peinte : texture à transparence
+        tc = t.get('Tex_Couleur'); r = {'rugosite': float(sc.get('Rugosite', 0.9)), 'metal': 0.0, 'decoupe': True}
+        if tc and lire(src, tc) is not None: r['base'] = ecrire(lire(src, tc), tc, 512)
+        return r
     if p.startswith('mi_ColumnAdvertising') or s['mi'].endswith('_motion'):
         return {'role': 'affiche', 'rugosite': 0.9, 'metal': 0, 'couleur': '#9d937c'}  # papier passé entre les affiches
     if not t and p.startswith('FBXLegacy'):

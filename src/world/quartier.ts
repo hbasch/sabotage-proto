@@ -4,7 +4,7 @@ import { float, mix, mx_fractal_noise_float, normalize, positionLocal, smoothste
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import brut from './quartier.json';
 import mobilier from './mobilier.json';   // café de SF5GASP (tools/convertir-mobilier.mjs)
-import { dansPolygone, type Mur } from './collision';
+import { dansPolygone, versPolygone, type Mur } from './collision';
 import { construireDecor, posDecor } from './decor';
 import { PROPS, declarerProps, defensePassive, piecesModele } from './modeles';
 import { Afficheur, type Affiche } from './affiches';
@@ -68,16 +68,23 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   const mats = creerMateriaux(q.solChambre.y, [Math.min(...xs) + 1.5, Math.min(...zs), Math.max(...xs) - 1, 31]);
   const boite = new THREE.BoxGeometry(1, 1, 1);
   const parCle = new Map<string, Piece[]>();
-  for (const p of q.pieces) { if (p.k === 'feuillage' || p.k === 'tronc' || p.k === 'sacs' || estDevantureDuReleve(p) || remplacee(p)) continue; if (meubleDuReleve(p)) continue; const c = `${p.k}|${p.g ?? ''}`; (parCle.get(c) ?? parCle.set(c, []).get(c)!).push(p); }
+  // Immeubles Hero de SF5GASP (mobilier.json, emprises) : là où ils sont posés, le bâti dessiné du relevé disparaît.
+  const emprises = (mobilier as unknown as { emprises: { p: [number, number][]; y1: number }[] }).emprises;
+  const sousHero = (x: number, z: number, marge = 0.4) => emprises.some(e => versPolygone(e.p, x, z).d < marge);
+  const BATI = new Set(['immeuble', 'fenetre', 'toit', 'garde', 'bati', 'gouttiere', 'fond', 'porte', 'devanture']);
+  for (const p of q.pieces) { if (p.k === 'feuillage' || p.k === 'tronc' || p.k === 'sacs' || estDevantureDuReleve(p) || remplacee(p)) continue;
+    if (BATI.has(p.k) && sousHero(p.m[12], p.m[14])) continue; if (meubleDuReleve(p)) continue; const c = `${p.k}|${p.g ?? ''}`; (parCle.get(c) ?? parCle.set(c, []).get(c)!).push(p); }
   const parGroupe = new Map<string, THREE.Object3D[]>();
   // Vrais modèles de la map d'Eloi (pack Paris exporté), à la transformation exacte du relevé ; collisions inchangées (murs du relevé).
   { const parNom = new Map<string, THREE.Matrix4[]>();
     // Tables et chaises de SF5GASP qui tomberaient sur une table de jeu (lieux.csv, Type table) : on garde celles du jeu, où l'on s'assoit.
     const tablesJeu = d.lieux.filter(l => l.Type === 'table').map(l => [l.Y / 100, -l.X / 100]);
     const cafeSf5 = (mobilier as { cafe: { n: string; m: number[] }[] }).cafe.filter(o => !(/Table_01|WickerChair|Wooden_Chair/.test(o.n) && tablesJeu.some(([x, z]) => Math.hypot(o.m[12] - x, o.m[14] - z) < 1.5)));
-    for (const o of [...q.modeles, ...cafeSf5]) if (PROPS.has(o.n)) (parNom.get(o.n) ?? parNom.set(o.n, []).get(o.n)!).push(new THREE.Matrix4().fromArray(o.m));
+    for (const o of [...q.modeles.filter(o => !sousHero(o.m[12], o.m[14], 0.2)), ...cafeSf5, ...(mobilier as { rue: { n: string; m: number[] }[] }).rue]) if (PROPS.has(o.n)) (parNom.get(o.n) ?? parNom.set(o.n, []).get(o.n)!).push(new THREE.Matrix4().fromArray(o.m));
     for (const [n, liste] of parNom) piecesModele(PROPS.get(n)!).then(pcs => { for (const pc of pcs ?? []) {
-      const im = new THREE.InstancedMesh(pc.geo, pc.mat, liste.length); liste.forEach((m, i) => im.setMatrixAt(i, m));
+      // Enduit des immeubles Hero de SF5GASP : l'enduit patiné du jeu, projeté dans le monde (le matériau d'Unreal est procédural).
+      const mat = (pc.mat as THREE.Material).name === 'MI_HER_Enduit' ? mats.parGenre.immeuble : pc.mat;
+      const im = new THREE.InstancedMesh(pc.geo, mat, liste.length); liste.forEach((m, i) => im.setMatrixAt(i, m));
       im.instanceMatrix.needsUpdate = true; im.castShadow = pc.role !== 'verre'; im.receiveShadow = true; im.frustumCulled = false; groupe.add(im);
     } }); }
   const m4 = new THREE.Matrix4();
@@ -199,7 +206,7 @@ export function construireQuartier(d: Donnees, saturation: { value: number }): Q
   const mursSol = q.murs.filter(m => m.y0 < 1.2 && m.y1 > 0.4);
   const estLibre = (x: number, z: number) => !mursSol.some(m => { const xs = m.p.map(v => v[0]), zs = m.p.map(v => v[1]); return x >= Math.min(...xs) && x <= Math.max(...xs) && z >= Math.min(...zs) && z <= Math.max(...zs) && dansPolygone(m.p, x, z); });
   const afficheur = new Afficheur(d); groupe.add(afficheur.groupe);
-  const decor = construireDecor(d, q.pieces, estLibre, afficheur, mursSol); groupe.add(decor.groupe); mursMeubles.push(...decor.murs);
+  const decor = construireDecor(d, q.pieces, estLibre, afficheur, mursSol, (x, z) => sousHero(x, z, 1.2)); groupe.add(decor.groupe); mursMeubles.push(...decor.murs);
   const immeubles = construireImmeubles(d); groupe.add(immeubles.groupe); mursMeubles.push(...immeubles.murs);
 
   // Panneaux dont le texte change selon l'année : ardoise du café, colonne d'affiches
