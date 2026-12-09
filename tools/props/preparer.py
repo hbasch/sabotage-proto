@@ -41,7 +41,7 @@ def ecrire(im, nom, cote):
 
 def materiau(src, s, cote):
     """Traduit une Material Instance d'Unreal en paramètres MeshStandardMaterial."""
-    p, t, v, sc = s['parent'], s['tex'], s['vec'], s['scal']
+    p, t, v, sc = s['parent'], {k.strip(): x for k, x in s['tex'].items()}, s['vec'], s['scal']   # noms de paramètres parfois suivis d'une espace (« Albedo  »)
     m = {'rugosite': 0.7, 'metal': 0.0}
     base = t.get('Albedo') or t.get('albedo') or t.get('Diffuse') or t.get('DiffuseColorMap')
     normale = t.get('NormalMap') or t.get('normal') or t.get('Normal')

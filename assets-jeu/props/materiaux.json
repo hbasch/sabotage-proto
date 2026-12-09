@@ -811,21 +811,25 @@
   "MI_Bed_NN_02b": {
    "rugosite": 0.72,
    "metal": 0.0,
+   "base": "TX_Bed_NN_02b_ALB.jpg",
    "normale": "TX_Bed_NN_02b_NRM.jpg"
   },
   "MI_Stove_NN_01a": {
    "rugosite": 0.72,
    "metal": 0.0,
+   "base": "TX_Stove_NN_01a_ALB.jpg",
    "normale": "TX_Stove_NN_01a_NRM.jpg"
   },
   "MI_Small_Table_NN_01a": {
    "rugosite": 0.72,
    "metal": 0.0,
+   "base": "TX_TableSmall_NN_01a_ALB.jpg",
    "normale": "TX_TableSmall_NN_01a_NRM.jpg"
   },
   "MI_Table_NN_01a": {
    "rugosite": 0.72,
    "metal": 0.0,
+   "base": "TX_Table_NN_01a_ALB.jpg",
    "normale": "TX_Table_NN_01a_NRM.jpg"
   },
   "defaultMat": {

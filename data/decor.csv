@@ -47,7 +47,7 @@ poubelle_cour,tonneau,-2400,2700,0,180,0.8,,,,
 jardiniere_minot,jardiniere,985,575,0,180,1,,,,
 porte_minot,devanture,1000,450,0,180,1,,DEV_PORTE_MINOT,,
 porte_blum,devanture,-4000,-4300,0,180,1,,DEV_PORTE_BLUM,,
-chambre_table,table_bois,-2730,2195,863,90,1,,,,
+chambre_table,table_chambre,-2730,2195,863,90,1,,,,
 chambre_poste,poste_tsf,-2712,2192,937,90,1,,,,
 comptoir_journal,document,-990,-1420,107,163,1,1941,ARC_JOURNAL_COMPTOIR_1941,0.36,0.49
 cadre_cafe_1,cadre,-1697,-1960,185,0,1,,ARC_A006 ;; ARC_A114 ;; ARC_A114,0.6,0.9
