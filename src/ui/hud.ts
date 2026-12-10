@@ -16,7 +16,7 @@ export function creerHud(parent: HTMLElement, jeu: Jeu, moteur: string) {
   const lien = document.createElement('a'); lien.className = 'lien'; lien.href = '#texte'; lien.textContent = t('mode_texte');
   // Bouton pour couper le son (aussi touche M)
   const son = document.createElement('button'); son.className = 'son'; son.type = 'button';
-  hud.append(vignette, etiquettes, viseur, haut, el('moteur', moteur), invite, alerte, bas, fondu, lien, son); parent.append(hud);
+  hud.append(vignette, etiquettes, viseur, haut, el('moteur', `${t('proto_court')} · ${moteur}`), invite, alerte, bas, fondu, lien, son); parent.append(hud);
   const lecteur = creerLecteur(hud, t); let afficheLue: Archive | null = null;
   const archive = (n: string) => jeu.d.archives.find(a => a.Name === n);
   let cle = '';

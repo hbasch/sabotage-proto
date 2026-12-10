@@ -61,3 +61,7 @@ son_couper,Couper le son (touche M)
 son_remettre,Remettre le son (touche M)
 pas_encore,D’abord :
 verbe_saluer,saluer
+proto_court,Prototype en cours de création
+proto_avertissement,"Ce n’est pas le jeu final : c’est un prototype en cours de création. Décors provisoires, voix et sons incomplets, bugs possibles."
+chargement,Chargement du quartier
+chargement_pret,Cliquer pour entrer
